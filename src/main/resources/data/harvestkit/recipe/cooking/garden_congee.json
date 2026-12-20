@@ -1,0 +1,21 @@
+{
+  "type": "farmersdelight:cooking",
+  "recipe_book_tab": "meals",
+  "ingredients": [
+    {
+      "tag": "harvestkit:leafy_greens"
+    },
+    {
+      "item": "farmersdelight:rice"
+    },
+    {
+      "tag": "harvestkit:legumes"
+    }
+  ],
+  "cookingtime": 200,
+  "experience": 1.0,
+  "result": {
+    "id": "harvestkit:garden_congee",
+    "count": 1
+  }
+}

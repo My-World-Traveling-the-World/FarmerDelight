@@ -1,0 +1,12 @@
+{
+  "type": "harvestkit:fermenting",
+  "category": "food",
+  "ingredient": {
+    "tag": "c:crops/cabbage"
+  },
+  "cookingtime": 1200,
+  "result": {
+    "id": "harvestkit:sauerkraut",
+    "count": 1
+  }
+}

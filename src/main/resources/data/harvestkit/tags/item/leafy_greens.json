@@ -1,0 +1,16 @@
+{
+  "replace": false,
+  "values": [
+    "harvestkit:spinach",
+    "harvestkit:lettuce",
+    "harvestkit:leaf_lettuce",
+    "harvestkit:chinese_cabbage",
+    "harvestkit:kale",
+    "harvestkit:celery",
+    "harvestkit:water_spinach",
+    "harvestkit:garland_chrysanthemum",
+    "harvestkit:endive",
+    "harvestkit:mustard_green",
+    "harvestkit:amaranth"
+  ]
+}

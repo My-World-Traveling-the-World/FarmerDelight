@@ -1,0 +1,24 @@
+{
+  "type": "farmersdelight:cooking",
+  "recipe_book_tab": "meals",
+  "ingredients": [
+    {
+      "item": "harvestkit:fermented_beans"
+    },
+    {
+      "item": "farmersdelight:rice"
+    },
+    {
+      "item": "harvestkit:chili_paste"
+    },
+    {
+      "item": "farmersdelight:onion"
+    }
+  ],
+  "cookingtime": 200,
+  "experience": 1.0,
+  "result": {
+    "id": "harvestkit:spicy_bean_rice",
+    "count": 1
+  }
+}

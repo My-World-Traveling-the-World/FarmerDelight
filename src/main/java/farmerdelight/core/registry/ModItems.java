@@ -1,69 +1,89 @@
 package farmerdelight.core.registry;
 
-import net.minecraft.block.Block;
 import net.minecraft.component.type.FoodComponent;
+import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
+import net.minecraft.registry.entry.RegistryEntry;
+import vectorwing.farmersdelight.common.item.ConsumableItem;
+import vectorwing.farmersdelight.common.item.DrinkableItem;
+import vectorwing.farmersdelight.common.registry.ModEffects;
 
-/**
- * 物品注册表：登记方块物品、调料与酒类。食物属性直接使用原版 FoodComponent。
- */
+import java.util.ArrayList;
+import java.util.List;
+
 public final class ModItems {
+    private static final List<Item> ITEMS = new ArrayList<>();
 
-    public static final Item DRYING_RACK = registerBlock("drying_rack", ModBlocks.DRYING_RACK);
-    public static final Item PRESS_BARREL = registerBlock("press_barrel", ModBlocks.PRESS_BARREL);
-    public static final Item FERMENTATION_BARREL = registerBlock("fermentation_barrel", ModBlocks.FERMENTATION_BARREL);
-    public static final Item AGING_BARREL = registerBlock("aging_barrel", ModBlocks.AGING_BARREL);
-    public static final Item HEARTH = registerBlock("hearth", ModBlocks.HEARTH);
-    public static final Item WOK = registerBlock("wok", ModBlocks.WOK);
-    public static final Item STEW_POT = registerBlock("stew_pot", ModBlocks.STEW_POT);
-    public static final Item STEAMER = registerBlock("steamer", ModBlocks.STEAMER);
-    public static final Item GRILL = registerBlock("grill", ModBlocks.GRILL);
-    public static final Item BAKING_OVEN = registerBlock("baking_oven", ModBlocks.BAKING_OVEN);
+    private ModItems() {}
 
-    public static final Item SALT = register("salt", new Item(new Item.Settings()));
-    public static final Item PLANT_OIL = register("plant_oil", new Item(new Item.Settings().maxCount(16)));
-    public static final Item JUICE = register("juice", new Item(drinkSettings(2, 0.2F, false)));
-    public static final Item VINEGAR = register("vinegar", new Item(drinkSettings(1, 0.1F, false)));
-    public static final Item WINE_BOTTLE = register("wine_bottle", new Item(wineSettings()));
-
-    private ModItems() {
+    public static List<Item> all() {
+        return List.copyOf(ITEMS);
     }
 
-    /**
-     * 登记全部模组物品。依赖 {@link ModBlocks} 已完成方块注册。
-     */
     public static void register() {
-        // 静态字段初始化即完成注册
+        bowl("lotus_pork_soup", 10, ModEffects.COMFORT);
+        bowl("sauerkraut_fish", 10, ModEffects.COMFORT);
+        bowl("spicy_bean_rice", 11, ModEffects.NOURISHMENT);
+        bowl("basil_pasta", 10, ModEffects.NOURISHMENT);
+        bowl("garden_congee", 7, ModEffects.COMFORT);
+        bowl("chili_chicken", 12, ModEffects.NOURISHMENT);
+        bowl("red_bean_soup", 6, ModEffects.COMFORT);
+        bowl("winter_melon_soup", 8, ModEffects.COMFORT);
+        bowl("root_stew", 9, ModEffects.COMFORT);
+        bowl("herb_noodles", 9, ModEffects.NOURISHMENT);
+        bowl("cucumber_salad", 6, null);
+        bowl("berry_yogurt", 6, null);
+        drink("juice", 4, null);
+        drink("ginger_tea", 3, ModEffects.COMFORT);
+
+        snack("cucumber_slices", 1);
+        snack("lotus_slices", 1);
+        snack("eggplant_slices", 1);
+        snack("chopped_chili", 1);
+        snack("dried_tomato", 4);
+        snack("raisins", 4);
+        snack("dried_berries", 4);
+        snack("dried_chili", 2);
+        snack("pickled_cucumber", 4);
+        snack("sauerkraut", 4);
+        snack("fermented_beans", 4);
+        snack("chili_paste", 2);
+        snack("grilled_eggplant", 3);
+        snack("lotus_chips", 3);
+        snack("roasted_yam", 5);
+        add("raw_vegetable_skewer", new Item(new Item.Settings()));
+        snack("vegetable_skewer", 7);
+        snack("raisin_bread", 7);
+        snack("berry_cookie", 3);
+        snack("pickle_sandwich", 9);
     }
 
-    private static Item register(String path, Item item) {
-        return Registry.register(Registries.ITEM, ModIdentifier.of(path), item);
+    private static void snack(String id, int nutrition) {
+        add(id, new Item(new Item.Settings().food(food(nutrition, 0.5F, null).build())));
     }
 
-    private static Item registerBlock(String path, Block block) {
-        return register(path, new BlockItem(block, new Item.Settings()));
+    // The pot reads recipeRemainder; Farmer's Delight returns that same container after eating.
+    private static void bowl(String id, int nutrition, RegistryEntry<StatusEffect> effect) {
+        add(id, new ConsumableItem(new Item.Settings().maxCount(16).recipeRemainder(Items.BOWL)
+                .food(food(nutrition, 0.7F, effect).build()), effect != null));
     }
 
-    private static Item.Settings drinkSettings(int nutrition, float saturation, boolean applySlowness) {
-        FoodComponent.Builder food = new FoodComponent.Builder()
-                .nutrition(nutrition)
-                .saturationModifier(saturation)
-                .alwaysEdible()
-                .usingConvertsTo(Items.GLASS_BOTTLE);
-        if (applySlowness) {
-            // 微醺直接使用原版缓慢，持续 5 秒、I 级
-            food.statusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 100, 0), 1.0F);
-        }
-        return new Item.Settings().maxCount(16).food(food.build());
+    private static void drink(String id, int nutrition, RegistryEntry<StatusEffect> effect) {
+        add(id, new DrinkableItem(new Item.Settings().maxCount(16).recipeRemainder(Items.GLASS_BOTTLE)
+                .food(food(nutrition, 0.4F, effect).alwaysEdible().build()), effect != null));
     }
 
-    private static Item.Settings wineSettings() {
-        return drinkSettings(2, 0.3F, true);
+    private static FoodComponent.Builder food(int nutrition, float saturation, RegistryEntry<StatusEffect> effect) {
+        var food = new FoodComponent.Builder().nutrition(nutrition).saturationModifier(saturation);
+        if (effect != null) food.statusEffect(new StatusEffectInstance(effect, 20 * 60), 1.0F);
+        return food;
+    }
+
+    private static void add(String id, Item item) {
+        ITEMS.add(Registry.register(Registries.ITEM, ModIdentifier.of(id), item));
     }
 }

@@ -1,0 +1,24 @@
+{
+  "type": "farmersdelight:cooking",
+  "recipe_book_tab": "meals",
+  "ingredients": [
+    {
+      "item": "harvestkit:sauerkraut"
+    },
+    {
+      "tag": "c:foods/raw_fish"
+    },
+    {
+      "item": "harvestkit:ginger"
+    },
+    {
+      "item": "harvestkit:dried_chili"
+    }
+  ],
+  "cookingtime": 200,
+  "experience": 1.0,
+  "result": {
+    "id": "harvestkit:sauerkraut_fish",
+    "count": 1
+  }
+}

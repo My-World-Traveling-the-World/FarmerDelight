@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    "#harvestkit:leafy_greens",
+    "#harvestkit:roots",
+    "#harvestkit:legumes",
+    "harvestkit:cherry_tomato",
+    "harvestkit:cucumber",
+    "harvestkit:zucchini",
+    "harvestkit:winter_melon",
+    "harvestkit:luffa",
+    "harvestkit:bitter_melon",
+    "harvestkit:eggplant",
+    "harvestkit:bell_pepper",
+    "harvestkit:chili_pepper",
+    "harvestkit:chives",
+    "harvestkit:garlic",
+    "harvestkit:ginger",
+    "harvestkit:leek"
+  ]
+}

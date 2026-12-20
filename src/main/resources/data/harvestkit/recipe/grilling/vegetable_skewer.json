@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "ingredient": {
+    "item": "harvestkit:raw_vegetable_skewer"
+  },
+  "cookingtime": 400,
+  "experience": 0.35,
+  "result": {
+    "id": "harvestkit:vegetable_skewer",
+    "count": 1
+  }
+}

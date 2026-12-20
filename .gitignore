@@ -1,6 +1,35 @@
-build/
-gradle/
-.openidea/
+# Gradle and compiled output (keep the wrapper in version control)
 .gradle/
+build/
+out/
+*.class
+*.jar
+!/gradle/wrapper/gradle-wrapper.jar
+
+# Fabric development runs: worlds, logs, account caches and local mods
+/run/
+/runClient/
+/runServer/
+*.log
+*.hprof
+
+# Local IDE and OS files
+.idea/
+.openidea/
+.vscode/
+*.iml
+.classpath
+.project
+.settings/
+.DS_Store
+Thumbs.db
+
+# Local tooling and private settings
 skills/
 .tmp-ref/
+.env
+.env.*
+!.env.example
+local.properties
+*.jks
+*.keystore

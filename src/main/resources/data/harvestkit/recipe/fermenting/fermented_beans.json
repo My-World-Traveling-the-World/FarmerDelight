@@ -1,0 +1,12 @@
+{
+  "type": "harvestkit:fermenting",
+  "category": "food",
+  "ingredient": {
+    "tag": "harvestkit:legumes"
+  },
+  "cookingtime": 1200,
+  "result": {
+    "id": "harvestkit:fermented_beans",
+    "count": 1
+  }
+}

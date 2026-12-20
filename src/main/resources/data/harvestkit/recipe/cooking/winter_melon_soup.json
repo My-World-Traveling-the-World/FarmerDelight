@@ -1,0 +1,21 @@
+{
+  "type": "farmersdelight:cooking",
+  "recipe_book_tab": "meals",
+  "ingredients": [
+    {
+      "item": "harvestkit:winter_melon"
+    },
+    {
+      "item": "farmersdelight:bacon"
+    },
+    {
+      "item": "harvestkit:ginger"
+    }
+  ],
+  "cookingtime": 200,
+  "experience": 1.0,
+  "result": {
+    "id": "harvestkit:winter_melon_soup",
+    "count": 1
+  }
+}

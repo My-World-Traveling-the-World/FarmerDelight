@@ -1,0 +1,21 @@
+{
+  "type": "farmersdelight:cooking",
+  "recipe_book_tab": "drinks",
+  "ingredients": [
+    {
+      "tag": "harvestkit:berries"
+    },
+    {
+      "tag": "harvestkit:fruit"
+    },
+    {
+      "item": "minecraft:sugar"
+    }
+  ],
+  "cookingtime": 200,
+  "experience": 1.0,
+  "result": {
+    "id": "harvestkit:juice",
+    "count": 1
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "harvestkit:soybean",
+    "harvestkit:mung_bean",
+    "harvestkit:red_bean",
+    "harvestkit:broad_bean",
+    "harvestkit:pea",
+    "harvestkit:cowpea",
+    "harvestkit:lentil"
+  ]
+}

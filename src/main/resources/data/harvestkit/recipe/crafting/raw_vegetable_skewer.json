@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "tag": "harvestkit:skewer_vegetables"
+    },
+    {
+      "tag": "harvestkit:skewer_vegetables"
+    },
+    {
+      "tag": "harvestkit:skewer_vegetables"
+    },
+    {
+      "item": "minecraft:stick"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:raw_vegetable_skewer",
+    "count": 1
+  }
+}

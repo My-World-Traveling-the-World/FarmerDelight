@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "harvestkit:coriander",
+    "harvestkit:basil",
+    "harvestkit:mint",
+    "harvestkit:parsley",
+    "harvestkit:fennel",
+    "harvestkit:perilla"
+  ]
+}

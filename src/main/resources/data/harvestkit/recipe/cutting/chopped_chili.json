@@ -1,0 +1,28 @@
+{
+  "type": "farmersdelight:cutting",
+  "ingredients": [
+    {
+      "item": "harvestkit:chili_pepper"
+    }
+  ],
+  "tool": {
+    "fabric:type": "fabric:any",
+    "ingredients": [
+      {
+        "fabric:type": "farmersdelight:item_ability",
+        "action": "knife_dig"
+      },
+      {
+        "tag": "c:tools/knife"
+      }
+    ]
+  },
+  "result": [
+    {
+      "item": {
+        "id": "harvestkit:chopped_chili",
+        "count": 2
+      }
+    }
+  ]
+}

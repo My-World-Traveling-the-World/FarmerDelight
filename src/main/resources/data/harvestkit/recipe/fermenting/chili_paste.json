@@ -1,0 +1,12 @@
+{
+  "type": "harvestkit:fermenting",
+  "category": "food",
+  "ingredient": {
+    "item": "harvestkit:chopped_chili"
+  },
+  "cookingtime": 1200,
+  "result": {
+    "id": "harvestkit:chili_paste",
+    "count": 1
+  }
+}

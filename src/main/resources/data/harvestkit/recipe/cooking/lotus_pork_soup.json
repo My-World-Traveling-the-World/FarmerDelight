@@ -1,0 +1,24 @@
+{
+  "type": "farmersdelight:cooking",
+  "recipe_book_tab": "meals",
+  "ingredients": [
+    {
+      "item": "harvestkit:lotus_slices"
+    },
+    {
+      "item": "minecraft:porkchop"
+    },
+    {
+      "item": "harvestkit:ginger"
+    },
+    {
+      "item": "farmersdelight:onion"
+    }
+  ],
+  "cookingtime": 200,
+  "experience": 1.0,
+  "result": {
+    "id": "harvestkit:lotus_pork_soup",
+    "count": 1
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "harvestkit:white_radish",
+    "harvestkit:green_radish",
+    "harvestkit:red_radish",
+    "harvestkit:yam",
+    "harvestkit:lotus_root",
+    "harvestkit:turnip",
+    "harvestkit:cassava"
+  ]
+}

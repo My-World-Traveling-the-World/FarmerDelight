@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "ingredient": {
+    "item": "harvestkit:lotus_slices"
+  },
+  "cookingtime": 400,
+  "experience": 0.35,
+  "result": {
+    "id": "harvestkit:lotus_chips",
+    "count": 1
+  }
+}

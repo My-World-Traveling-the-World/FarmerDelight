@@ -1,0 +1,12 @@
+{
+  "type": "harvestkit:fermenting",
+  "category": "food",
+  "ingredient": {
+    "item": "harvestkit:cucumber"
+  },
+  "cookingtime": 1200,
+  "result": {
+    "id": "harvestkit:pickled_cucumber",
+    "count": 1
+  }
+}

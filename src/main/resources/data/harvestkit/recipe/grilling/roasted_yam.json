@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "ingredient": {
+    "item": "harvestkit:yam"
+  },
+  "cookingtime": 400,
+  "experience": 0.35,
+  "result": {
+    "id": "harvestkit:roasted_yam",
+    "count": 1
+  }
+}

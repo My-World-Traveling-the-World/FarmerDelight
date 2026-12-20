@@ -1,5 +1,5 @@
 plugins {
-    id 'fabric-loom' version '1.7.4'
+    id 'net.fabricmc.fabric-loom-remap' version '1.16.3'
     id 'maven-publish'
 }
 
@@ -12,6 +12,10 @@ base {
 
 repositories {
     maven { url = 'https://maven.fabricmc.net/' }
+    maven {
+        url = 'https://api.modrinth.com/maven/'
+        content { includeGroup 'maven.modrinth' }
+    }
     mavenCentral()
 }
 
@@ -20,16 +24,26 @@ dependencies {
     mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+
+    // 前置：农夫乐事。本模组只做增强，不重复实现灶台、锅、砧板等设备。
+    modImplementation "maven.modrinth:farmers-delight-refabricated:${project.farmersdelight_version}"
 }
 
-loom {
-    accessWidenerPath = file("src/main/resources/harvestkit.accesswidener")
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = 'harvestkit_test'
+        enableGameTests = true
+        enableClientGameTests = false
+        eula = false
+    }
 }
 
 processResources {
-    inputs.property "version", project.version
-    filesMatching("fabric.mod.json") {
-        expand "version": project.version
+    def metadata = [version: project.version, mod_name: project.mod_name]
+    inputs.properties(metadata)
+    filesMatching('fabric.mod.json') {
+        expand(metadata)
     }
     filteringCharset = "UTF-8"
 }

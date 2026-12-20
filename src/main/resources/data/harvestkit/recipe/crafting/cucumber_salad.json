@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "harvestkit:cucumber_slices"
+    },
+    {
+      "item": "harvestkit:garlic"
+    },
+    {
+      "item": "harvestkit:chopped_chili"
+    },
+    {
+      "item": "minecraft:bowl"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:cucumber_salad",
+    "count": 1
+  }
+}

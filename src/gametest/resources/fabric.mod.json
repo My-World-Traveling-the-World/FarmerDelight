@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "harvestkit_test",
+  "version": "1.0.0",
+  "entrypoints": {
+    "fabric-gametest": ["farmerdelight.HarvestKitGameTest"]
+  },
+  "depends": { "harvestkit": "*" }
+}

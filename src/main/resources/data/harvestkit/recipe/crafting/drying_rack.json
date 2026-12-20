@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SSS",
+    "P P",
+    "PSP"
+  ],
+  "key": {
+    "S": {
+      "item": "farmersdelight:rope"
+    },
+    "P": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "id": "harvestkit:drying_rack",
+    "count": 1
+  }
+}

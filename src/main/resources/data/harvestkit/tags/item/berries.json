@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "harvestkit:blueberry",
+    "harvestkit:raspberry",
+    "harvestkit:blackberry",
+    "harvestkit:strawberry"
+  ]
+}

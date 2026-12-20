@@ -1,0 +1,12 @@
+{
+  "type": "harvestkit:drying",
+  "category": "food",
+  "ingredient": {
+    "item": "harvestkit:chili_pepper"
+  },
+  "cookingtime": 600,
+  "result": {
+    "id": "harvestkit:dried_chili",
+    "count": 1
+  }
+}

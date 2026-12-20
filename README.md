@@ -1,256 +1,54 @@
-# 农夫乐事-次时代（harvestkit）
+# 农夫乐事：丰饶（Harvest Kit）
 
-休闲农场厨房模组，目标版本为 Minecraft 1.21.1 + Fabric。Java 源码按领域分包：`core`、`crop`、`processing`、`cooking`、`compatibility`。
+Minecraft 1.21.1 Fabric 版 [Farmer’s Delight Refabricated](https://modrinth.com/mod/farmers-delight-refabricated) 的附属模组。使用前置的砧板、刀、炉灶、煎锅、厨锅和厨锅配方书，补充 50 种作物、34 种食材与餐饮物品，以及风干和发酵两种加工方式。
 
-下文按当前仓库中的类型整理继承 / 实现关系，并用汉语说明每个类型做什么。`abstract` 表示抽象基类，具体设备不得直接实例化基类。
+## 安装与升级
 
----
+客户端和服务器都需要 Java 21、Minecraft 1.21.1、Fabric Loader、Fabric API、Farmer’s Delight Refabricated 和本模组。已验证组合为 Loader `0.19.2`、Fabric API `0.116.11+1.21.1`、Refabricated `1.21.1-3.3.6`。把三个模组的运行 JAR 放入 `mods/`，不要安装 `-sources.jar`，也不要同时保留 Harvest Kit 1.x。
 
-## 1. 入口
+**1.x 存档请先备份并在副本上试用。** 2.0 保留 `harvestkit` 命名空间和 50 种作物的 ID。旧版的灶台、炒锅、炖锅、蒸架、烧烤架、烘焙炉、压榨桶、陈化桶、占位调料和酒类已移除。番茄、洋葱改用前置物品，不会把旧 ID 自动转换为前置 ID。旧风干架与发酵桶的方块实体格式也已变更。升级前请取出物品并拆掉旧设备，避免丢失库存；推荐新世界。
 
-| 类型 | 关系 | 说明 |
-|---|---|---|
-| `HarvestKit` | `implements ModInitializer` | 公共初始化入口。加载配置并依次注册方块、物品、作物目录、方块实体、配方、界面、创造栏、进度条件和网络。 |
-| `HarvestKitClient` | `implements ClientModInitializer` | 客户端入口。绑定烹饪界面，并把作物方块设为镂空渲染。 |
-| `HarvestKitDataGenerator` | `implements DataGeneratorEntrypoint` | 数据生成入口。当前创建各生成器实例，尚未把它们挂到 Fabric 数据提供器。 |
+## 生存入门
 
----
+1. 不用剪刀破坏矮草或蕨。每次有 12.5% 的概率额外获得一种随机种子，最多一份。种在耕地上，按原版作物规则生长，成熟后收获果实和种子。
+2. 在农夫乐事砧板上用刀处理莲藕、茄子、黄瓜或辣椒，每次得到两份藕片、茄片、黄瓜片或碎辣椒。
+3. 把藕片放上点燃的炉灶或煎锅可做脆藕片。也可以把藕片、生猪排、生姜、前置洋葱分别放入加热的厨锅，煮好后用碗盛出莲藕排骨汤。
+4. 厨锅餐食用碗，饮品用玻璃瓶。食用后返还容器；部分餐食提供前置的舒适或滋养效果。拿到关键食材可解锁对应厨锅或工作台配方。
 
-## 2. 继承与实现总览
+## 两种新设备
 
-Minecraft / Fabric 自带类型写在箭头左侧，本模组类型写在右侧。
+- **风干架**：工作台第一排放三根农夫乐事绳子，第二排左右放木棍，第三排放木棍、绳子、木棍。露天且未淋雨时每份需 30 秒，遮挡或淋雨会暂停。番茄、葡萄、莓果、辣椒分别做成番茄干、葡萄干、莓果干、干辣椒。
+- **发酵桶**：农夫乐事帆布、原版木桶、黏液球从上到下排成一列。每份需 60 秒，不用热源。黄瓜、卷心菜类、豆类、碎辣椒分别做成酸黄瓜、酸菜、豆豉、辣椒酱。
 
-### 2.1 加工方块
+主手持原料右键投入一份，再次右键查看剩余时间。空手潜行右键取消并取回原料。完成时设备变绿并发声，右键领取成品。计时只在区块活动时推进。拆除时只掉落当前原料或成品，不同时产出两者。
 
-```mermaid
-classDiagram
-    Block <|-- BlockWithEntity
-    BlockWithEntity <|-- BaseProcessingBlock
-    BaseProcessingBlock <|-- HeatProcessingBlock
-    HeatProcessingBlock <|-- HearthMountedBlock
-    HeatProcessingBlock <|-- BakingOvenBlock
-    BaseProcessingBlock <|-- DryingRackBlock
-    BaseProcessingBlock <|-- PressBarrelBlock
-    BaseProcessingBlock <|-- FermentationBarrelBlock
-    BaseProcessingBlock <|-- AgingBarrelBlock
-    HearthMountedBlock <|-- WokBlock
-    HearthMountedBlock <|-- StewPotBlock
-    HearthMountedBlock <|-- SteamerBlock
-    HearthMountedBlock <|-- GrillBlock
-    Block <|-- HearthBlock
-```
+## 菜谱速查
 
-灶台 `HearthBlock` 直接继承原版 `Block`，只负责供热。被动加工设备继承 `BaseProcessingBlock`。加热烹饪设备走 `HeatProcessingBlock`：烘焙炉自带炉膛；炒锅、炖锅、蒸架、烧烤架还必须放在灶台上。
+厨锅每格一份原料，顺序不限；两份同种食材需分槽。以下 12 道菜和饮品均使用前置厨锅：
 
-### 2.2 加工方块实体
+- 莲藕排骨汤：藕片、生猪排、生姜、洋葱。
+- 酸菜鱼：酸菜、生鱼、生姜、干辣椒。
+- 豆豉辣椒炒饭：豆豉、稻米、辣椒酱、洋葱。
+- 罗勒番茄意面：番茄干、罗勒、生意面、番茄酱。
+- 田园菜粥：叶菜、稻米、豆类。
+- 辣子鸡：干辣椒、生鸡肉丁、大蒜、彩椒。
+- 红豆汤：红豆、糖、稻米。
+- 冬瓜汤：冬瓜、生培根、生姜。
+- 根蔬炖菜：两份根茎蔬菜、洋葱、棕色蘑菇。
+- 香草拌面：香草、生意面、大蒜、黄瓜片。
+- 混合莓果汁：莓果、水果、糖。第二份水果可以是另一份莓果。
+- 姜茶：生姜、薄荷、糖。
 
-```mermaid
-classDiagram
-    BlockEntity <|-- BaseProcessingBlockEntity
-    BaseProcessingBlockEntity <|-- TimedRecipeBlockEntity
-    TimedRecipeBlockEntity <|-- PassiveProcessingBlockEntity
-    TimedRecipeBlockEntity <|-- HeatProcessingBlockEntity
-    PassiveProcessingBlockEntity <|-- DryingRackBlockEntity
-    PassiveProcessingBlockEntity <|-- PressBarrelBlockEntity
-    PassiveProcessingBlockEntity <|-- FermentationBarrelBlockEntity
-    PassiveProcessingBlockEntity <|-- AgingBarrelBlockEntity
-    HeatProcessingBlockEntity <|-- WokBlockEntity
-    HeatProcessingBlockEntity <|-- StewPotBlockEntity
-    HeatProcessingBlockEntity <|-- SteamerBlockEntity
-    HeatProcessingBlockEntity <|-- GrillBlockEntity
-    HeatProcessingBlockEntity <|-- BakingOvenBlockEntity
-    SimpleInventory <|-- ProcessingInventory
-```
+炉灶、煎锅或营火还可烤茄片、山药和生蔬菜串。生蔬菜串用三份适合串烤的蔬菜和一根木棍无序合成。工作台还能做葡萄干面包、莓果曲奇、酸黄瓜三明治、拍黄瓜和莓果酸奶。
 
-物品栏、进度、存档和 tick 由方块实体基类统一处理。风干架、压榨桶、发酵桶、陈化桶走被动加工；五种烹饪设备走加热加工。
+## 开发与验证
 
-### 2.3 作物、配方与界面
+将 `JAVA_HOME` 指向 JDK 21。使用项目的 Gradle Wrapper（9.4.1）和 Loom 1.16.3；旧 Loom 不能读取本版前置的 `classTweaker v2`。首次构建需要联网下载依赖。
 
-```mermaid
-classDiagram
-    CropBlock <|-- HarvestKitCropBlock
+- Windows：`./gradlew.bat build`。Linux/macOS：`sh ./gradlew build`。运行包位于 `build/libs/harvestkit-2.0.0.jar`。
+- `./gradlew.bat runGameTest` 仅运行服务端集成测试；`build` 也会执行。测试源集为 `src/gametest`，测试世界在 `build/run/gameTest`，不读取日常 `run/saves`。测试模组不会打入运行包。
+- `./gradlew.bat runClient` 用于手动检查客户端模型、界面与交互。请新建测试世界。
 
-    Recipe <|-- HarvestRecipe
-    HarvestRecipe <|.. SimpleProcessingRecipe
-    HarvestRecipe <|.. CookingRecipe
+配方放在 `src/main/resources/data/harvestkit/recipe/`。厨锅和切配直接用 `farmersdelight:cooking`、`farmersdelight:cutting`；炉灶和煎锅读取 `minecraft:campfire_cooking`。只有 `harvestkit:drying` 和 `harvestkit:fermenting` 是新增配方类型，复用原版单食材配方格式，`cookingtime` 按游戏刻计。每批次开始时确定产物，数据包重载只影响新批次。
 
-    RecipeInput <|.. HarvestRecipeInput
-    HarvestRecipeInput <|-- CookingRecipeInput
-
-    RecipeSerializer <|.. SimpleProcessingRecipeSerializer
-    RecipeSerializer <|.. CookingRecipeSerializer
-
-    ScreenHandler <|-- CookingMenu
-    HandledScreen <|-- CookingScreen
-```
-
-`HarvestRecipe` 是本模组配方的公共接口。预处理配方和烹饪配方都实现它。烹饪输入在通用加工输入上多带一个站点字段。
-
-### 2.4 无自定义父类的类型
-
-下列类型不继承本模组或原版业务基类，只作为 `record`、`enum` 或普通工具类存在：
-
-- `record`：`SizedIngredient`、`CropDefinition`、`SeasoningRule`、`ProcessingProgressPayload`
-- `enum`：`ProcessingKind`、`CookingStation`、`CropCategory`
-- 普通类：各类注册表、配置、数据生成器、网络入口、兼容占位，以及 `ProcessingProgress`、`RecipeInputFactory`、`RecipeMatchUtil`
-
----
-
-## 3. 加工模块 `processing`
-
-### 3.1 基类 `processing.base`
-
-| 类型 | 关系 | 说明 |
-|---|---|---|
-| `BaseProcessingBlock` | `abstract`，继承原版 `BlockWithEntity` | 加工方块公共逻辑：创建方块实体、服务端 ticker、右键占位、破坏时掉落物品栏，工作状态使用原版 `lit`。 |
-| `HeatProcessingBlock` | `abstract`，继承 `BaseProcessingBlock` | 加热加工方块。默认检查下方热源；自带热源的设备可覆盖 `requiresExternalHeat()`。 |
-| `BaseProcessingBlockEntity` | `abstract`，继承原版 `BlockEntity` | 加工方块实体公共逻辑：物品栏、进度、NBT、掉落、比较器与服务端 tick。默认找不到配方，由具体设备查询。 |
-| `TimedRecipeBlockEntity` | `abstract`，继承 `BaseProcessingBlockEntity` | 强调“匹配配方 → 计时 → 完成”。提供配方时长读取和当前配方是否仍匹配。 |
-| `PassiveProcessingBlockEntity` | `abstract`，继承 `TimedRecipeBlockEntity` | 被动加工实体。不需要热源；子类可要求露天或通风。 |
-| `HeatProcessingBlockEntity` | `abstract`，继承 `TimedRecipeBlockEntity` | 加热加工实体。没有热源时暂停进度，并按是否在加工更新 `lit`。 |
-| `ProcessingInventory` | 继承原版 `SimpleInventory` | 加工设备物品栏。约定末槽为输出槽，并判断产物能否放入。 |
-| `ProcessingProgress` | 无继承 | 保存当前 tick 与总时长，支持开始、推进、重置和从存档恢复。 |
-
-`BaseProcessingBlockEntity` 内部还有私有辅助类 `ItemStackMerger`，只负责把产物合并进输出槽。
-
-### 3.2 被动加工设备
-
-| 类型 | 关系 | 说明 |
-|---|---|---|
-| `DryingRackBlock` | 继承 `BaseProcessingBlock` | 风干架方块。被动把生鲜加工成干货。 |
-| `DryingRackBlockEntity` | 继承 `PassiveProcessingBlockEntity` | 风干架实体。要求露天，按烘干配方计时。 |
-| `PressBarrelBlock` | 继承 `BaseProcessingBlock` | 压榨桶方块。把油料或水果加工成植物油、果汁或果浆。 |
-| `PressBarrelBlockEntity` | 继承 `PassiveProcessingBlockEntity` | 压榨桶实体。 |
-| `FermentationBarrelBlock` | 继承 `BaseProcessingBlock` | 发酵桶方块。同时承担腌菜与果酒发酵。 |
-| `FermentationBarrelBlockEntity` | 继承 `PassiveProcessingBlockEntity` | 发酵桶实体。 |
-| `AgingBarrelBlock` | 继承 `BaseProcessingBlock` | 陈化木桶方块。按陈化配方把新酒加工成成品酒。 |
-| `AgingBarrelBlockEntity` | 继承 `PassiveProcessingBlockEntity` | 陈化木桶实体。 |
-
-### 3.3 配方 `processing.recipe`
-
-| 类型 | 关系 | 说明 |
-|---|---|---|
-| `HarvestRecipe` | `interface`，继承原版 `Recipe<HarvestRecipeInput>` | 本模组加工配方公共接口。统一加工时间和展示产物，并给出 `craft`、`getResult`、`fits` 的默认实现。 |
-| `HarvestRecipeInput` | `implements RecipeInput` | 把设备物品栏快照成只读槽位列表。 |
-| `SimpleProcessingRecipe` | `record`，`implements HarvestRecipe` | 轻量加工配方。烘干、压榨、腌制、酿酒、陈化共用，用 `kind` 区分。 |
-| `SimpleProcessingRecipeSerializer` | `implements RecipeSerializer<SimpleProcessingRecipe>` | 轻量加工配方序列化器。当前编解码仍是占位。 |
-| `SizedIngredient` | `record` | 带数量的原料。补足原版 `Ingredient` 不能表达个数的缺口。 |
-| `RecipeInputFactory` | 无继承，工具类 | 从物品栏复制槽位，构造不会改到真实库存的配方输入。 |
-| `ProcessingKind` | `enum` | 轻量加工种类：`DRYING` 风干、`PRESSING` 压榨、`PICKLING` 腌制、`BREWING` 酿酒、`AGING` 陈化。 |
-
----
-
-## 4. 烹饪模块 `cooking`
-
-### 4.1 方块 `cooking.block`
-
-| 类型 | 关系 | 说明 |
-|---|---|---|
-| `HearthBlock` | 继承原版 `Block` | 灶台。本模组的加热底座，自身不加工配方。用打火石或火焰弹点燃后，才能给上方工作方块供热。 |
-| `HearthMountedBlock` | `abstract`，继承 `HeatProcessingBlock` | 只能放在灶台上的工作方块。热源只认下方已点燃的灶台。 |
-| `WokBlock` | 继承 `HearthMountedBlock` | 炒锅方块。放在灶台上的快炒设备。 |
-| `StewPotBlock` | 继承 `HearthMountedBlock` | 炖锅方块。用于汤、炖菜与杂煲。 |
-| `SteamerBlock` | 继承 `HearthMountedBlock` | 蒸架方块。用于蒸蔬菜、根茎与半成品。 |
-| `GrillBlock` | 继承 `HearthMountedBlock` | 烧烤架方块。用于烤蔬菜、菌菇与烤串。 |
-| `BakingOvenBlock` | 继承 `HeatProcessingBlock` | 烘焙炉方块。用于派、面包与点心。自带炉膛，无需放在灶台上。 |
-
-### 4.2 方块实体 `cooking.entity`
-
-| 类型 | 关系 | 说明 |
-|---|---|---|
-| `WokBlockEntity` | 继承 `HeatProcessingBlockEntity` | 炒锅实体，站点为 `WOK`。 |
-| `StewPotBlockEntity` | 继承 `HeatProcessingBlockEntity` | 炖锅实体，站点为 `STEW_POT`。 |
-| `SteamerBlockEntity` | 继承 `HeatProcessingBlockEntity` | 蒸架实体，站点为 `STEAMER`。 |
-| `GrillBlockEntity` | 继承 `HeatProcessingBlockEntity` | 烧烤架实体，站点为 `GRILL`。 |
-| `BakingOvenBlockEntity` | 继承 `HeatProcessingBlockEntity` | 烘焙炉实体，站点为 `BAKING_OVEN`。 |
-
-### 4.3 配方与菜单
-
-| 类型 | 关系 | 说明 |
-|---|---|---|
-| `CookingRecipe` | `record`，`implements HarvestRecipe` | 五种烹饪设备共用的配方。通过 `station` 过滤，并带主料、调料、产物、容器返还和时长。 |
-| `CookingRecipeInput` | 继承 `HarvestRecipeInput` | 烹饪输入。在通用加工输入上附带当前站点。 |
-| `CookingRecipeSerializer` | `implements RecipeSerializer<CookingRecipe>` | 烹饪配方序列化器。当前编解码仍是占位。 |
-| `CookingStation` | `enum` | 烹饪站点：炒锅、炖锅、蒸架、烧烤架、烘焙炉。 |
-| `SeasoningRule` | `record` | 调料规则。`optional` 为真时，缺少该调料仍可产出基础菜品。 |
-| `CookingMenu` | 继承原版 `ScreenHandler` | 烹饪菜单。加热设备共用槽位：前三格输入，末槽输出，再接玩家物品栏。 |
-| `CookingScreen` | 继承原版 `HandledScreen<CookingMenu>` | 烹饪界面。当前绘制基础背景，后续再换独立 GUI 贴图。 |
-
----
-
-## 5. 作物模块 `crop`
-
-| 类型 | 关系 | 说明 |
-|---|---|---|
-| `HarvestKitCropBlock` | 继承原版 `CropBlock` | 通用作物方块。生长、骨粉、光照、湿度和收获全部沿用原版作物逻辑。种子通过 `Supplier` 延迟解析。 |
-| `CropDefinition` | `record` | 一种作物的身份信息：ID、分类、作物方块、种子、果实。 |
-| `CropCategory` | `enum` | 作物分类：叶菜、瓜果茄果、根茎、豆科、菌菇、浆果、香料。 |
-| `CropCatalog` | 无继承，工具类 | 以 `CropDefinition` 为单一数据源的作物目录，供注册、掉落和数据生成读取。 |
-| `ModCrops` | 无继承，注册表 | 为每种作物登记一块作物方块、一种种子和一种果实。生长规则不在这里另写。 |
-
-当前已登记叶菜、瓜果茄果、根茎、豆类和浆果；`CropCategory` 中的菌菇与香料尚未挂到目录。
-
----
-
-## 6. 核心模块 `core`
-
-### 6.1 注册表 `core.registry`
-
-这些类型都不继承业务基类，只负责把内容写入游戏注册表。
-
-| 类型 | 说明 |
-|---|---|
-| `ModIdentifier` | 构造 `harvestkit` 命名空间下的资源位置，避免散落硬编码字符串。 |
-| `ModBlocks` | 登记风干架、压榨桶、发酵桶、陈化桶、灶台和五种烹饪方块。 |
-| `ModItems` | 登记方块物品，以及盐、植物油、果汁、醋、酒瓶。食物属性直接使用原版 `FoodComponent`。 |
-| `ModBlockEntities` | 为每个加工方块登记独立的 `BlockEntityType`。灶台没有方块实体。 |
-| `ModRecipeTypes` | 登记 `simple_processing` 与 `cooking` 两种配方类型。 |
-| `ModRecipeSerializers` | 登记与配方类型对应的序列化器。 |
-| `ModScreenHandlers` | 登记烹饪菜单，并在客户端绑定 `CookingScreen`。 |
-| `ModCreativeTabs` | 登记创造模式标签页，放入设备、调料、酒类以及作物种子和果实。 |
-| `ModCriteria` | 自定义进度条件的占位注册表，当前尚未接入具体触发器。 |
-
-### 6.2 配置、网络、工具与数据生成
-
-| 类型 | 关系 | 说明 |
-|---|---|---|
-| `HarvestKitConfig` | 无继承 | 模组配置。当前保留陈化开关和并行加工开关，加载仍使用代码默认值。 |
-| `ConfigCodec` | 无继承 | 把磁盘配置映射到 `HarvestKitConfig` 的占位编解码器。 |
-| `ModNetworking` | 无继承 | 网络注册入口。数据包登记尚未接线。 |
-| `ProcessingProgressPayload` | `record` | 加工进度同步包。把服务端进度推给正在查看该方块的客户端。当前尚未实现 `CustomPayload`。 |
-| `RecipeMatchUtil` | 无继承，工具类 | 按数量和 `Ingredient` 判断一组输入是否满足配方，顺序无关。 |
-| `CropModelGenerator` | 无继承 | 作物模型与方块状态 JSON 生成器，当前仅保留入口。 |
-| `CropLootTableGenerator` | 无继承 | 作物战利品表生成器，当前仅保留入口。 |
-| `CropRecipeGenerator` | 无继承 | 作物基础配方生成器，例如种子合成，当前仅保留入口。 |
-| `CropTagGenerator` | 无继承 | 按作物分类写出标签，当前仅保留入口。 |
-| `ProcessingRecipeGenerator` | 无继承 | 预处理与烹饪配方生成器，当前仅保留入口。 |
-| `LanguageGenerator` | 无继承 | 中英文本地化键生成器，当前仅保留入口。 |
-
----
-
-## 7. 兼容模块 `compatibility`
-
-| 类型 | 关系 | 说明 |
-|---|---|---|
-| `RecipeViewerPlugin` | 无继承 | 配方查看器兼容占位，后续对接 EMI / REI / JEI。 |
-| `ModMenuBridge` | 无继承 | ModMenu 兼容占位。`isAvailable()` 当前返回 `false`。 |
-
----
-
-## 8. 方块与方块实体对照
-
-每种加工方块都有独立方块类和方块实体类，公共流程走基类。
-
-| 方块 | 方块实体 | 加工方式 |
-|---|---|---|
-| `DryingRackBlock` | `DryingRackBlockEntity` | 被动，需露天 |
-| `PressBarrelBlock` | `PressBarrelBlockEntity` | 被动 |
-| `FermentationBarrelBlock` | `FermentationBarrelBlockEntity` | 被动 |
-| `AgingBarrelBlock` | `AgingBarrelBlockEntity` | 被动 |
-| `WokBlock` | `WokBlockEntity` | 加热，放在灶台上 |
-| `StewPotBlock` | `StewPotBlockEntity` | 加热，放在灶台上 |
-| `SteamerBlock` | `SteamerBlockEntity` | 加热，放在灶台上 |
-| `GrillBlock` | `GrillBlockEntity` | 加热，放在灶台上 |
-| `BakingOvenBlock` | `BakingOvenBlockEntity` | 加热，自带炉膛 |
-| `HearthBlock` | 无 | 只供热，不加工配方 |
-| `HarvestKitCropBlock` | 无 | 原版作物生长与收获 |
+增加食物时在 `ModItems` 注册，并添加物品模型、贴图、中英翻译和配方；需要解锁时同步添加 `advancement/recipes/`。增加作物时更新 `ModCrops`、种子和食材标签、方块状态、8 阶段模型及贴图、掉落和翻译。`src/gametest` 校验内置作物和配方数量，增减内容时一并更新期望值。

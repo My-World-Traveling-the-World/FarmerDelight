@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "harvestkit:block/barrel_lid_2",
+    "side": "harvestkit:block/fermentation_barrel_2",
+    "bottom": "harvestkit:block/barrel_lid_0"
+  }
+}

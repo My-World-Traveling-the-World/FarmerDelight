@@ -1,0 +1,12 @@
+{
+  "type": "harvestkit:drying",
+  "category": "food",
+  "ingredient": {
+    "tag": "c:crops/tomato"
+  },
+  "cookingtime": 600,
+  "result": {
+    "id": "harvestkit:dried_tomato",
+    "count": 1
+  }
+}

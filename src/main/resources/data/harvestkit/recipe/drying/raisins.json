@@ -1,0 +1,12 @@
+{
+  "type": "harvestkit:drying",
+  "category": "food",
+  "ingredient": {
+    "item": "harvestkit:grape"
+  },
+  "cookingtime": 600,
+  "result": {
+    "id": "harvestkit:raisins",
+    "count": 1
+  }
+}

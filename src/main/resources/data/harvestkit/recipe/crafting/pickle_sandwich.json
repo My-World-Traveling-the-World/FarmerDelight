@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "harvestkit:pickled_cucumber"
+    },
+    {
+      "item": "minecraft:bread"
+    },
+    {
+      "item": "farmersdelight:cooked_bacon"
+    },
+    {
+      "tag": "harvestkit:leafy_greens"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:pickle_sandwich",
+    "count": 1
+  }
+}
