@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/crop",
+  "textures": {
+    "crop": "harvestkit:block/green_radish_stage4"
+  }
+}

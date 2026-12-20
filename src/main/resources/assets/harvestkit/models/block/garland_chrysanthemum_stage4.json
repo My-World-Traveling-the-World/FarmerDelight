@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/crop",
+  "textures": {
+    "crop": "harvestkit:block/garland_chrysanthemum_stage4"
+  }
+}

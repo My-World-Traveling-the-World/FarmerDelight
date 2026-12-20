@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/crop",
+  "textures": {
+    "crop": "harvestkit:block/bitter_melon_stage5"
+  }
+}

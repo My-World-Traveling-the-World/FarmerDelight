@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/crop",
+  "textures": {
+    "crop": "harvestkit:block/pea_stage2"
+  }
+}

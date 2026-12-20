@@ -1,0 +1,6 @@
+build/
+gradle/
+.openidea/
+.gradle/
+skills/
+.tmp-ref/
