@@ -16,15 +16,23 @@ import vectorwing.farmersdelight.common.registry.ModEffects;
 import java.util.ArrayList;
 import java.util.List;
 
+/** 注册食材、餐食和饮品，统一处理饱和度、食用效果和容器返还。作物由独立的作物注册表管理。 */
 public final class ModItems {
+    /** 按登记顺序收集物品，供创造栏按同一顺序展示。 */
     private static final List<Item> ITEMS = new ArrayList<>();
 
     private ModItems() {}
 
+    /**
+     * 获取当前已注册的食材和餐饮物品。
+     *
+     * @return 按登记顺序排列的只读快照，不含作物和设备
+     */
     public static List<Item> all() {
         return List.copyOf(ITEMS);
     }
 
+    /** 在公共初始化时调用一次，登记各类食物和不可直接食用的中间原料。 */
     public static void register() {
         bowl("lotus_pork_soup", 10, ModEffects.COMFORT);
         bowl("sauerkraut_fish", 10, ModEffects.COMFORT);
@@ -161,23 +169,53 @@ public final class ModItems {
         add(id, new Item(new Item.Settings()));
     }
 
+    /**
+     * 注册不需要容器的小食，统一使用 0.5 的饱和度系数。
+     *
+     * @param id 未占用的物品路径，不能为 null
+     * @param nutrition 每份恢复的饥饿值，非负，1 点为半格
+     */
     private static void snack(String id, int nutrition) {
         add(id, new Item(new Item.Settings().food(food(nutrition, 0.5F, null).build())));
     }
 
-    // The pot reads recipeRemainder; Farmer's Delight returns that same container after eating.
+    /**
+     * 注册碗装餐食。厨锅根据 {@code recipeRemainder} 选择容器，食用后也返还同一种碗。
+     *
+     * @param id 未占用的物品路径，不能为 null
+     * @param nutrition 每份恢复的饥饿值，非负，1 点为半格
+     * @param effect 食用后获得的状态效果，传 null 表示不附加效果
+     */
     private static void bowl(String id, int nutrition, RegistryEntry<StatusEffect> effect) {
+        // 碗装餐食每组最多 16 份，饱和度系数高于便携小食。
         add(id, new ConsumableItem(new Item.Settings().maxCount(16).recipeRemainder(Items.BOWL)
                 .food(food(nutrition, 0.7F, effect).build()), effect != null));
     }
 
+    /**
+     * 注册瓶装饮品，允许饱食时饮用，喝完返还玻璃瓶。
+     *
+     * @param id 未占用的物品路径，不能为 null
+     * @param nutrition 每份恢复的饥饿值，非负，1 点为半格
+     * @param effect 食用后获得的状态效果，传 null 表示不附加效果
+     */
     private static void drink(String id, int nutrition, RegistryEntry<StatusEffect> effect) {
+        // 饮品和碗装餐食一样每组上限 16 份，但饱和度系数较低。
         add(id, new DrinkableItem(new Item.Settings().maxCount(16).recipeRemainder(Items.GLASS_BOTTLE)
                 .food(food(nutrition, 0.4F, effect).alwaysEdible().build()), effect != null));
     }
 
+    /**
+     * 生成共用的食物属性，保留由饮品单独启用饱食时饮用的选项。
+     *
+     * @param nutrition 每份恢复的饥饿值，非负，1 点为半格
+     * @param saturation 非负饱和度系数，同等饥饿值下越大越耐饿
+     * @param effect 食用后获得的状态效果，传 null 表示不附加效果
+     * @return 可继续配置食用条件的食物构建器
+     */
     private static FoodComponent.Builder food(int nutrition, float saturation, RegistryEntry<StatusEffect> effect) {
         var food = new FoodComponent.Builder().nutrition(nutrition).saturationModifier(saturation);
+        // 指定效果时每次食用必定触发，持续 60 秒（每秒 20 游戏刻）。
         if (effect != null) food.statusEffect(new StatusEffectInstance(effect, 20 * 60), 1.0F);
         return food;
     }

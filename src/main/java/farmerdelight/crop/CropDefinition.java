@@ -8,18 +8,28 @@ import net.minecraft.util.Identifier;
 import net.minecraft.world.biome.Biome;
 
 /**
- * 作物定义：一种作物的身份信息，是注册、战利品表与创造栏共用的单一数据源。
+ * 关联同一作物的耕地形态、野生形态和物品，供掉落、群系生成和创造栏共用。
  *
- * @param id       作物 ID，命名空间为 harvestkit
- * @param category 作物分类，决定生食数值与地图颜色
- * @param block    作物方块
- * @param seeds    播种物，豆类与收获物为同一物品
- * @param fruit    收获物物品
- * @param wild     可剪取、移植的野生植株
- * @param wildBiomes 自然生成的群系标签
+ * @param id 作物在 {@code harvestkit} 下的资源 ID，不能为 null
+ * @param category 决定生食属性和播种方式的分类，不能为 null
+ * @param block 耕地上的作物方块，不能为 null
+ * @param seeds 播种物，豆类与收获物为同一物品，不能为 null
+ * @param fruit 成熟时的收获物，不能为 null
+ * @param wild 可剪取和移植的野生植株，不能为 null
+ * @param wildBiomes 允许野生植株自然生成的群系标签，不能为 null
  */
 public record CropDefinition(Identifier id, CropCategory category, Block block, Item seeds, Item fruit,
                              Block wild, TagKey<Biome> wildBiomes) {
+    /**
+     * 按 {@code has_wild_<作物路径>} 的约定派生群系标签，保留作物 ID 的命名空间。
+     *
+     * @param id 作物在 {@code harvestkit} 下的资源 ID，不能为 null
+     * @param category 决定生食属性和播种方式的分类，不能为 null
+     * @param block 耕地上的作物方块，不能为 null
+     * @param seeds 播种物，豆类与收获物为同一物品，不能为 null
+     * @param fruit 成熟时的收获物，不能为 null
+     * @param wild 可剪取和移植的野生植株，不能为 null
+     */
     CropDefinition(Identifier id, CropCategory category, Block block, Item seeds, Item fruit, Block wild) {
         this(id, category, block, seeds, fruit, wild,
                 TagKey.of(RegistryKeys.BIOME, id.withPrefixedPath("has_wild_")));

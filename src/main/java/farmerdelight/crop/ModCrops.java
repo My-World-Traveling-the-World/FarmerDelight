@@ -33,7 +33,7 @@ public final class ModCrops {
     }
 
     /**
-     * 登记全部作物，并把种子挂到原版草类掉落表上。
+     * 登记全部作物，并挂载草类掉落和野生植株生成规则。重复调用不会重复注册。
      *
      * @return 已注册的作物定义，顺序与登记顺序一致
      */
@@ -71,7 +71,9 @@ public final class ModCrops {
     }
 
     /**
-     * @return 已注册的全部作物；未调用 {@link #register()} 时为空列表
+     * 获取供掉落、世界生成和创造栏共用的作物快照。
+     *
+     * @return 按登记顺序排列的不可变列表；未调用 {@link #register()} 时为空列表
      */
     public static List<CropDefinition> all() {
         return crops;
@@ -92,6 +94,7 @@ public final class ModCrops {
                 .saturationModifier(category.saturationModifier())
                 .build();
 
+        // 同组作物共用食物属性，但每种都要独立绑定耕地作物、播种物和野生植株。
         for (String path : paths) {
             Identifier id = ModIdentifier.of(path);
             Block block = Registry.register(Registries.BLOCK, id, new HarvestKitCropBlock(
@@ -99,14 +102,17 @@ public final class ModCrops {
             Item.Settings foodSettings = new Item.Settings().food(food);
             Identifier seedId = ModIdentifier.of(path + "_seeds");
             Item fruit;
+            // 豆粒同时需要食物属性和方块放置能力，不能再用普通物品注册收获物。
             if (category == CropCategory.LEGUME) {
                 fruit = Items.register(id, new AliasedBlockItem(block, foodSettings));
                 // 旧存档里的独立种子按豆粒读取，不再注册第二个物品。
                 Registries.ITEM.addAlias(seedId, id);
             } else {
+                // 其他作物只让种子指向方块，避免食用收获物时误种。
                 Items.register(seedId, new AliasedBlockItem(block, new Item.Settings()));
                 fruit = Registry.register(Registries.ITEM, id, new Item(foodSettings));
             }
+            // 野生植株沿用花类方块的可疑炖菜属性；饱和属于瞬时效果，时长参数按游戏刻计。
             Block wild = Registry.register(Registries.BLOCK, id.withPrefixedPath("wild_"),
                     new WildCropBlock(StatusEffects.SATURATION, 1, AbstractBlock.Settings.copy(Blocks.POPPY).mapColor(color)));
             Items.register(wild);

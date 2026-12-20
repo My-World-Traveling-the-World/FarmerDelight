@@ -53,31 +53,49 @@ import static vectorwing.farmersdelight.common.registry.ModBlocks.COOKING_POT;
 import static vectorwing.farmersdelight.common.registry.ModBlocks.SKILLET;
 import static vectorwing.farmersdelight.common.registry.ModBlocks.STOVE;
 
+/** 在服务端测试世界中用实际注册表、配方和方块交互验证本模组与农夫乐事的兼容性。 */
 public class HarvestKitGameTest implements FabricGameTest {
+    /** 测试结构内的相对坐标，设备下方预留两格放置水锅和热源。 */
     private static final BlockPos POS = new BlockPos(2, 2, 2);
 
+    /**
+     * 按本模组路径查找测试物品，缺失时立即中止用例。
+     *
+     * @param path 物品资源路径或旧版别名，不能为 null
+     * @return 已注册的物品实例
+     * @throws java.util.NoSuchElementException 指定路径未注册且没有可解析的别名时抛出
+     */
     private static Item item(String path) {
         return Registries.ITEM.getOrEmpty(ModIdentifier.of(path)).orElseThrow();
     }
 
+    /**
+     * 核对内置配方、设备和作物注册，检查代表性输入的匹配冲突、容器及成熟前后的掉落。
+     *
+     * @param test 框架提供的服务端测试上下文，不能为 null
+     */
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void recipesAndCrops(TestContext test) {
         var world = test.getWorld();
         var recipes = world.getRecipeManager();
         var ours = recipes.values().stream().filter(r -> r.id().getNamespace().equals("harvestkit")).toList();
+        // 用当前内置配方总数检查是否有资源漏装；下方的匹配检查还会考虑其他命名空间。
         test.assertEquals(ours.size(), 117, "Recipe count");
         for (var entry : ours) {
             var recipe = entry.value();
             test.assertTrue(!recipe.isEmpty(), "Unresolved ingredients: " + entry.id());
+            // 无序合成每个配料取首个候选，构造一组实际可放入工作台的输入。
             if (recipe instanceof ShapelessRecipe shapeless) {
                 List<ItemStack> stacks = new ArrayList<>();
                 for (var ingredient : shapeless.getIngredients()) stacks.add(ingredient.getMatchingStacks()[0].copy());
+                // 只补齐 3×3 工作台的空位，不额外复制任何原料。
                 while (stacks.size() < 9) stacks.add(ItemStack.EMPTY);
                 var input = CraftingRecipeInput.create(3, 3, stacks);
                 var matches = recipes.getAllMatches(RecipeType.CRAFTING, input, world);
                 test.assertTrue(matches.size() == 1 && matches.getFirst().id().equals(entry.id()),
                         "Conflicting crafting recipe: " + entry.id() + " -> " + matches);
             }
+            // 单原料配方可穷举标签中的所有物品，防止同一设备存在相互覆盖的配方。
             if (recipe instanceof PreservingRecipe batch) {
                 for (ItemStack stack : batch.getIngredients().getFirst().getMatchingStacks()) {
                     var input = new SingleStackRecipeInput(stack);
@@ -86,6 +104,7 @@ public class HarvestKitGameTest implements FabricGameTest {
                             "Conflicting batch: " + entry.id() + " for " + stack);
                 }
             }
+            // 厨锅有六个原料槽；重复食材也必须分槽，才能模拟实际投料。
             if (recipe instanceof CookingPotRecipe pot) {
                 var slots = new ItemStackHandler(6);
                 for (int i = 0; i < pot.getIngredients().size(); i++) {
@@ -94,16 +113,19 @@ public class HarvestKitGameTest implements FabricGameTest {
                 var matches = recipes.getAllMatches(ModRecipeTypes.COOKING.get(), new RecipeWrapper(slots), world);
                 test.assertTrue(matches.size() == 1 && matches.getFirst().id().equals(entry.id()),
                         "Conflicting pot recipe: " + entry.id() + " -> " + matches);
+                // 这四道厨锅饮品用玻璃瓶盛装，其余厨锅配方都应使用碗。
                 Item container = entry.id().getPath().matches("cooking/(juice|ginger_tea|eggnog|golden_milk)") ? Items.GLASS_BOTTLE : Items.BOWL;
                 test.assertTrue(pot.getOutputContainer().isOf(container), "Container: " + entry.id());
             }
         }
+        // 逐台检查设备的物品绑定和空设备掉落，避免拆除时丢失设备或重复掉落。
         for (var method : PreservingRecipe.Method.values()) {
             var block = method.station();
             test.assertTrue(block.asItem() != Items.AIR, "Missing station item: " + method);
             var drops = Block.getDroppedStacks(block.getDefaultState(), world, test.getAbsolutePos(POS), null);
             test.assertTrue(drops.size() == 1 && drops.getFirst().isOf(block.asItem()), "Station loot: " + method);
         }
+        // 作物总数按品种计，不把种子和野生变体另算作新品种。
         test.assertEquals(ModCrops.all().size(), 50, "Crop count");
         for (var crop : ModCrops.all()) {
             var state = crop.block().getDefaultState();
@@ -114,12 +136,15 @@ public class HarvestKitGameTest implements FabricGameTest {
                     "Pick block should return this crop's own seed: " + crop.id());
             var unripe = Block.getDroppedStacks(state, world, test.getAbsolutePos(POS), null);
             test.assertTrue(unripe.size() == 1 && unripe.getFirst().isOf(crop.seeds()), "Unripe: " + crop.id());
+            // 原版作物年龄从 0 到 7，最后一阶段才应掉落成熟收获物。
             var ripe = Block.getDroppedStacks(state.with(CropBlock.AGE, 7), world, test.getAbsolutePos(POS), null);
             test.assertTrue(ripe.stream().anyMatch(stack -> stack.isOf(crop.fruit())), "Ripe: " + crop.id());
+            // 成熟豆类只掉豆粒，至少两粒才能留种后仍有收成。
             if (crop.category() == CropCategory.LEGUME) {
                 test.assertTrue(ripe.stream().allMatch(stack -> stack.isOf(crop.fruit()))
                         && ripe.stream().mapToInt(ItemStack::getCount).sum() >= 2, "Ripe beans: " + crop.id());
             } else {
+                // 其他作物的收获物不能直接播种，必须另有种子掉落。
                 test.assertTrue(ripe.stream().anyMatch(stack -> stack.isOf(crop.seeds())), "No seeds: " + crop.id());
             }
         }
@@ -133,6 +158,11 @@ public class HarvestKitGameTest implements FabricGameTest {
         test.complete();
     }
 
+    /**
+     * 验证旧种子 ID 指向可食用的豆粒，且生存模式每次在耕地上只消耗一粒。
+     *
+     * @param test 框架提供的服务端测试上下文，不能为 null
+     */
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void plantAndEatBeans(TestContext test) {
         var player = test.createMockPlayer(GameMode.SURVIVAL);
@@ -140,8 +170,10 @@ public class HarvestKitGameTest implements FabricGameTest {
         var soil = test.getAbsolutePos(POS.down());
         var hit = new BlockHitResult(Vec3d.ofBottomCenter(soil.up()), Direction.UP, soil, false);
         for (var crop : ModCrops.all()) {
+            // 独立种子没有食用和旧 ID 兼容要求，只检查豆类。
             if (crop.category() != CropCategory.LEGUME) continue;
             test.assertTrue(item(crop.id().getPath() + "_seeds") == crop.fruit(), "Legacy seed: " + crop.id());
+            // 从两粒开始，便于区分未消耗、恰好消耗一粒和误扣整组。
             var beans = new ItemStack(crop.fruit(), 2);
             test.assertTrue(beans.contains(DataComponentTypes.FOOD), "Not edible: " + crop.id());
             test.assertTrue(beans.isIn(TagKey.of(RegistryKeys.ITEM, ModIdentifier.of("seeds"))), "Seed tag: " + crop.id());
@@ -154,6 +186,11 @@ public class HarvestKitGameTest implements FabricGameTest {
         test.complete();
     }
 
+    /**
+     * 验证野生植株的移植条件、兼容标签、采集方式和各栖息地的生成配置。
+     *
+     * @param test 框架提供的服务端测试上下文，不能为 null
+     */
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void wildCrops(TestContext test) {
         var world = test.getWorld();
@@ -170,10 +207,12 @@ public class HarvestKitGameTest implements FabricGameTest {
             test.assertTrue(crop.wild().asItem().getDefaultStack().isIn(TagKey.of(RegistryKeys.ITEM, wildTag)),
                     "Wild item tag: " + crop.id());
             var drops = Block.getDroppedStacks(state, world, pos, null);
+            // 野生豆类的一份食材和一份播种物合并为一栈两粒。
             if (crop.category() == CropCategory.LEGUME) {
                 test.assertTrue(drops.size() == 1 && drops.getFirst().isOf(crop.fruit())
                         && drops.getFirst().getCount() == 2, "Wild beans: " + crop.id());
             } else {
+                // 非豆类分别掉落种子与食材，剪取整株则另行验证。
                 test.assertTrue(drops.size() == 2 && drops.stream().anyMatch(s -> s.isOf(crop.seeds()))
                         && drops.stream().anyMatch(s -> s.isOf(crop.fruit())), "Harvest: " + crop.id());
             }
@@ -181,6 +220,7 @@ public class HarvestKitGameTest implements FabricGameTest {
             test.assertTrue(sheared.size() == 1 && sheared.getFirst().isOf(crop.wild().asItem()), "Shear: " + crop.id());
             var habitats = biomes.getEntryList(crop.wildBiomes()).orElseThrow();
             test.assertTrue(habitats.size() > 0, "No habitat: " + crop.id());
+            // 标签非空不代表生成步骤已经生效，必须逐一检查标记的群系。
             for (var habitat : habitats) {
                 test.assertTrue(habitat.value().getGenerationSettings().isFeatureAllowed(patch),
                         "Missing wild patch: " + crop.id() + " in " + habitat.getIdAsString());
@@ -191,6 +231,11 @@ public class HarvestKitGameTest implements FabricGameTest {
         test.complete();
     }
 
+    /**
+     * 在红树林沼泽对比干泥地与人工河岸，验证野生空心菜只生成在水边。
+     *
+     * @param test 框架提供的服务端测试上下文，不能为 null
+     */
     @GameTest(templateName = EMPTY_STRUCTURE, skyAccess = true)
     public void wildRiverbank(TestContext test) {
         var world = test.getWorld();
@@ -200,18 +245,24 @@ public class HarvestKitGameTest implements FabricGameTest {
         var generator = world.getChunkManager().getChunkGenerator();
         test.setBiome(BiomeKeys.MANGROVE_SWAMP);
         test.assertTrue(world.getBiome(origin).matchesKey(BiomeKeys.MANGROVE_SWAMP), "Wrong test biome");
+        // 在相对高度 2 铺设 6×6 的泥地，植株的预期落点位于高度 3。
         for (int x = 1; x <= 6; x++) {
             for (int z = 1; z <= 6; z++) test.setBlockState(x, 2, z, Blocks.MUD);
         }
         test.assertEquals(world.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, origin), origin,
                 "Bank must be at the surface");
+        // 固定随机种子以复现无水对照组的落点。
         test.assertTrue(!feature.generate(world, generator, Random.create(42), origin), "Water spinach on dry land");
+        // 沿 x=4 挖一格宽的水道，两岸分别位于 x=3 和 x=5。
         for (int z = 1; z <= 6; z++) test.setBlockState(4, 2, z, Blocks.WATER);
         var spinach = Registries.BLOCK.get(ModIdentifier.of("wild_water_spinach"));
+        // 使用八组固定随机序列，降低单次抽样错过狭窄河岸的影响。
         for (int seed = 0; seed < 8; seed++) feature.generate(world, generator, Random.create(seed), origin);
         int plants = 0;
+        // 检查整块试验田，既要排除远离河岸的植株，也要排除完全没有生成的情况。
         for (int x = 1; x <= 6; x++) {
             for (int z = 1; z <= 6; z++) {
+                // 只对生成的空心菜检查横向距离，水道两侧各一格才算岸边。
                 if (test.getBlockState(new BlockPos(x, 3, z)).isOf(spinach)) {
                     plants++;
                     test.assertTrue(Math.abs(x - 4) == 1, "Water spinach away from the bank");
@@ -222,6 +273,11 @@ public class HarvestKitGameTest implements FabricGameTest {
         test.complete();
     }
 
+    /**
+     * 用点燃的炉灶和厨锅煮莲藕排骨汤，验证盛装限制以及食用、饮用后的容器返还。
+     *
+     * @param test 框架提供的服务端测试上下文，不能为 null
+     */
     @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 250)
     public void cookAndServe(TestContext test) {
         test.setBlockState(POS.down(), STOVE.get().getDefaultState().with(Properties.LIT, true));
@@ -232,6 +288,7 @@ public class HarvestKitGameTest implements FabricGameTest {
         inventory.setStackInSlot(1, Items.PORKCHOP.getDefaultStack());
         inventory.setStackInSlot(2, ModItems.ONION.get().getDefaultStack());
         inventory.setStackInSlot(3, item("lotus_slices").getDefaultStack());
+        // 汤需 200 游戏刻，额外留 20 刻给厨锅启动和更新，再尝试两种容器。
         test.runAtTick(220, () -> {
             test.assertTrue(pot.getMeal().isOf(item("lotus_pork_soup")), "Pot did not cook the soup");
             test.assertTrue(pot.useHeldItemOnMeal(Items.GLASS_BOTTLE.getDefaultStack()).isEmpty(), "Wrong container accepted");
@@ -245,6 +302,11 @@ public class HarvestKitGameTest implements FabricGameTest {
         });
     }
 
+    /**
+     * 连续操作发酵桶，验证查询进度不会重复消耗卷心菜，完成后只领到一份酸菜。
+     *
+     * @param test 框架提供的服务端测试上下文，不能为 null
+     */
     @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 1300)
     public void fermentOnce(TestContext test) {
         var player = test.createMockPlayer(GameMode.SURVIVAL);
@@ -253,6 +315,7 @@ public class HarvestKitGameTest implements FabricGameTest {
         test.useBlock(POS, player);
         test.useBlock(POS, player);
         test.assertEquals(player.getMainHandStack().getCount(), 1, "A batch must take one item");
+        // 发酵需 1200 游戏刻，延后一轮方块刻再领取，避免与完成回调同刻。
         test.runAtTick(1220, () -> {
             test.useBlock(POS, player);
             test.assertEquals(player.getInventory().count(item("sauerkraut")), 1, "One finished serving");
@@ -261,6 +324,11 @@ public class HarvestKitGameTest implements FabricGameTest {
         });
     }
 
+    /**
+     * 验证取消风干可取回番茄，重新投料后遮挡会暂停加工，恢复露天后能完成。
+     *
+     * @param test 框架提供的服务端测试上下文，不能为 null
+     */
     @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 1350)
     public void dryUnderOpenSky(TestContext test) {
         var player = test.createMockPlayer(GameMode.SURVIVAL);
@@ -273,11 +341,13 @@ public class HarvestKitGameTest implements FabricGameTest {
         test.assertEquals(player.getInventory().count(ModItems.TOMATO.get()), 1, "Cancel should return input");
         player.setSneaking(false);
         test.useBlock(POS, player);
+        // 遮挡时间超过完整的 600 刻风干周期，若此时能领取就说明暂停失效。
         test.runAtTick(620, () -> {
             test.useBlock(POS, player);
             test.assertEquals(player.getInventory().count(item("dried_tomato")), 0, "Covered rack must pause");
             test.setBlockState(POS.up(), Blocks.AIR);
         });
+        // 移除遮挡后留足一个风干周期和调度余量，验证无需重新投料。
         test.runAtTick(1260, () -> {
             test.useBlock(POS, player);
             test.assertEquals(player.getInventory().count(item("dried_tomato")), 1, "Open rack should finish");
@@ -285,6 +355,11 @@ public class HarvestKitGameTest implements FabricGameTest {
         });
     }
 
+    /**
+     * 验证农夫乐事煎锅能接受藕片，并按营火烹饪配方产出脆藕片。
+     *
+     * @param test 框架提供的服务端测试上下文，不能为 null
+     */
     @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 500)
     public void fryLotus(TestContext test) {
         test.setBlockState(POS.down(), STOVE.get().getDefaultState().with(Properties.LIT, true));
@@ -293,12 +368,18 @@ public class HarvestKitGameTest implements FabricGameTest {
         var player = test.createMockPlayer(GameMode.SURVIVAL);
         var rest = skillet.addItemToCook(item("lotus_slices").getDefaultStack(), player);
         test.assertTrue(rest.isEmpty(), "Skillet rejected lotus slices");
+        // 在 400 刻配方时长后留出出锅时间，在煎锅周围 5 格内检查成品。
         test.runAtTick(450, () -> {
             test.expectItemsAt(item("lotus_chips"), POS, 5, 1);
             test.complete();
         });
     }
 
+    /**
+     * 验证加工中的批次能完整读写存档，拆除时只掉原料，不提前掉落成品。
+     *
+     * @param test 框架提供的服务端测试上下文，不能为 null
+     */
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void breakDuringPreservation(TestContext test) {
         var player = test.createMockPlayer(GameMode.SURVIVAL);
@@ -306,6 +387,7 @@ public class HarvestKitGameTest implements FabricGameTest {
         player.setStackInHand(Hand.MAIN_HAND, item("cucumber").getDefaultStack());
         test.useBlock(POS, player);
         test.assertTrue(player.getMainHandStack().isEmpty(), "Input was not taken");
+        // 等首次 20 刻进度更新后再保存，避免只验证刚投料时的初始值。
         test.runAtTick(25, () -> {
             var lookup = test.getWorld().getRegistryManager();
             var batch = test.getBlockEntity(POS);
@@ -320,9 +402,15 @@ public class HarvestKitGameTest implements FabricGameTest {
         });
     }
 
+    /**
+     * 分别模拟缺热和缺水，验证蒸笼只在两者齐备时推进，出锅两份只扣一格水。
+     *
+     * @param test 框架提供的服务端测试上下文，不能为 null
+     */
     @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 1000)
     public void steamWithWaterAndHeat(TestContext test) {
         var player = test.createMockPlayer(GameMode.SURVIVAL);
+        // 初始水位为两格，出锅后应剩一格，便于区分未耗水和整锅耗尽。
         var water = Blocks.WATER_CAULDRON.getDefaultState().with(LeveledCauldronBlock.LEVEL, 2);
         var stove = STOVE.get().getDefaultState();
         test.setBlockState(POS.down(2), stove.with(Properties.LIT, false));
@@ -330,16 +418,19 @@ public class HarvestKitGameTest implements FabricGameTest {
         test.setBlockState(POS, ModBlocks.BAMBOO_STEAMER);
         player.setStackInHand(Hand.MAIN_HAND, item("raw_pork_bun").getDefaultStack());
         test.useBlock(POS, player);
+        // 前 200 刻有水无火，随后 200 刻有火无水，两个阶段都不应累计进度。
         test.runAtTick(200, () -> {
             test.assertTrue(test.getBlockState(POS.down()).equals(water), "Cold steamer used water");
             test.setBlockState(POS.down(), Blocks.CAULDRON);
             test.setBlockState(POS.down(2), stove.with(Properties.LIT, true));
         });
         test.runAtTick(400, () -> test.setBlockState(POS.down(), water));
+        // 补水后仅经过 320 刻，未达到一批肉包所需的 400 刻。
         test.runAtTick(720, () -> {
             test.useBlock(POS, player);
             test.assertEquals(player.getInventory().count(item("pork_bun")), 0, "Progress without water or heat");
         });
+        // 补水后已超过完整蒸制周期，此时应能一次领走两份。
         test.runAtTick(900, () -> {
             test.useBlock(POS, player);
             test.assertEquals(player.getInventory().count(item("pork_bun")), 2, "Buns per batch");
@@ -348,6 +439,11 @@ public class HarvestKitGameTest implements FabricGameTest {
         });
     }
 
+    /**
+     * 验证熄灭的营火不推进熏制，切换到灵魂营火后按双倍速度完成。
+     *
+     * @param test 框架提供的服务端测试上下文，不能为 null
+     */
     @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 550)
     public void smokeWithSoulFire(TestContext test) {
         var player = test.createMockPlayer(GameMode.SURVIVAL);
@@ -355,11 +451,14 @@ public class HarvestKitGameTest implements FabricGameTest {
         test.setBlockState(POS, ModBlocks.SMOKEHOUSE);
         player.setStackInHand(Hand.MAIN_HAND, Items.SALMON.getDefaultStack());
         test.useBlock(POS, player);
+        // 先熄火 200 刻，再用灵魂营火将 600 刻工作量缩短到约 300 刻。
         test.runAtTick(200, () -> test.setBlockState(POS.down(), Blocks.SOUL_CAMPFIRE));
+        // 点火后仅 240 刻，若能取出成品，说明熄火期间也在计时。
         test.runAtTick(440, () -> {
             test.useBlock(POS, player);
             test.assertEquals(player.getInventory().count(item("smoked_salmon")), 0, "Unlit campfire progressed");
         });
+        // 点火后 330 刻已过双倍速度的完成时间，但常速仍不足以完成。
         test.runAtTick(530, () -> {
             test.useBlock(POS, player);
             test.assertEquals(player.getInventory().count(item("smoked_salmon")), 1, "Soul campfire should double speed");
@@ -367,16 +466,24 @@ public class HarvestKitGameTest implements FabricGameTest {
         });
     }
 
+    /**
+     * 验证冰桶必须有冷源且由玩家手摇，领取冰品后食用可获得夜视并返还碗。
+     *
+     * @param test 框架提供的服务端测试上下文，不能为 null
+     */
     @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 200)
     public void turnChurnByHand(TestContext test) {
         var player = test.createMockPlayer(GameMode.SURVIVAL);
         test.setBlockState(POS, ModBlocks.ICE_CHURN);
         player.setStackInHand(Hand.MAIN_HAND, item("glow_mix").getDefaultStack());
         test.useBlock(POS, player);
+        // 无冷源时连点五次再尝试领取一次，确保无法完成一批。
         for (int i = 0; i < 6; i++) test.useBlock(POS, player);
         test.assertTrue(player.getMainHandStack().isEmpty(), "Churn progressed without ice");
         test.setBlockState(POS.down(), Blocks.SNOW_BLOCK);
+        // 等待超过配方标记的 100 刻工作量，确认自然流逝的时间不会代替搅拌。
         test.runAtTick(130, () -> {
+            // 每次搅拌抵 20 刻，第五次只完成加工，第六次才领取成品。
             for (int i = 0; i < 5; i++) test.useBlock(POS, player);
             test.assertTrue(player.getMainHandStack().isEmpty(), "Waiting must not count as turning");
             test.useBlock(POS, player);
@@ -388,10 +495,16 @@ public class HarvestKitGameTest implements FabricGameTest {
         });
     }
 
+    /**
+     * 验证两瓶牛奶合成鲜奶油后返还两个空瓶，乳制饮品喝完也会返还玻璃瓶。
+     *
+     * @param test 框架提供的服务端测试上下文，不能为 null
+     */
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void dairyAndContainers(TestContext test) {
         var world = test.getWorld();
         var milk = ModItems.MILK_BOTTLE.get();
+        // 两瓶奶分槽放入，才能逐槽检查空瓶是否全部返还。
         var input = CraftingRecipeInput.create(2, 1, List.of(milk.getDefaultStack(), milk.getDefaultStack()));
         var cream = world.getRecipeManager().getFirstMatch(RecipeType.CRAFTING, input, world).orElseThrow().value();
         test.assertTrue(cream.craft(input, world.getRegistryManager()).isOf(item("cream")), "Wrong cream recipe");

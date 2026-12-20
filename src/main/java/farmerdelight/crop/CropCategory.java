@@ -8,7 +8,7 @@ public enum CropCategory {
     FRUITING(3, 0.3F),
     /** 根茎块茎：生吃一般，烤制与炖煮收益高 */
     ROOT(2, 0.25F),
-    /** 豆类：以干货形式参与大量配方 */
+    /** 豆类：收获的豆粒既可食用，也能直接播种。 */
     LEGUME(2, 0.2F),
     /** 浆果与水果：甜味原料，直接吃收益最高 */
     BERRY(3, 0.35F);
@@ -16,17 +16,31 @@ public enum CropCategory {
     private final int nutrition;
     private final float saturationModifier;
 
+    /**
+     * 指定同类作物共用的生食属性，不影响生长速度。
+     *
+     * @param nutrition 每份恢复的饥饿值，非负，1 点为半格
+     * @param saturationModifier 非负饱和度系数，同等饥饿值下越大越耐饿
+     */
     CropCategory(int nutrition, float saturationModifier) {
         this.nutrition = nutrition;
         this.saturationModifier = saturationModifier;
     }
 
-    /** @return 生食回复的饱食度，单位：半格 */
+    /**
+     * 读取本类作物的生食营养值。
+     *
+     * @return 每份生食恢复的饥饿值，1 点为半格
+     */
     public int nutrition() {
         return nutrition;
     }
 
-    /** @return 饱和度系数，原版按 2 * nutrition * 系数 计算饱和度 */
+    /**
+     * 读取原版食物组件使用的饱和度系数。
+     *
+     * @return 计算饱和度增量的系数，增量在封顶前为 {@code 2 × 营养值 × 系数}
+     */
     public float saturationModifier() {
         return saturationModifier;
     }
