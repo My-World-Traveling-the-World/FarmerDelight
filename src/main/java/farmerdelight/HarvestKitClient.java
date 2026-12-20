@@ -26,6 +26,7 @@ public final class HarvestKitClient implements ClientModInitializer {
         // 作物是十字交叉模型，透明区域必须走 cutout，否则渲染成黑块
         for (CropDefinition crop : ModCrops.all()) {
             BlockRenderLayerMap.INSTANCE.putBlock(crop.block(), RenderLayer.getCutout());
+            BlockRenderLayerMap.INSTANCE.putBlock(crop.wild(), RenderLayer.getCutout());
         }
         // 风干架是镂空木质框架，同理
         BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.DRYING_RACK, RenderLayer.getCutout());

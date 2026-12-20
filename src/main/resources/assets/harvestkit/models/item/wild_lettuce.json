@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "harvestkit:block/lettuce_stage7"
+  }
+}

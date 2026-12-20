@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "harvestkit:block/leaf_lettuce_stage7"
+  }
+}

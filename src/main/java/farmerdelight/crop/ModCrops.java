@@ -6,20 +6,22 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.MapColor;
 import net.minecraft.component.type.FoodComponent;
+import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.item.AliasedBlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.util.Identifier;
+import vectorwing.farmersdelight.common.block.WildCropBlock;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 作物注册表：把每种作物登记成「作物方块 + 种子 + 果实」三件套。
+ * 作物注册表：把每种作物登记成「作物方块 + 种子 + 果实 + 野生植株」。
  * <p>
- * 这里只按分类批量写注册表；生长、收获与掉落全部交给原版作物逻辑和资源文件。
+ * 耕地作物按原版规则生长；野生植株使用农夫乐事的移植和骨粉扩散逻辑。
  * 生食数值按分类给默认值，避免几十种作物各写一遍食物属性。
  */
 public final class ModCrops {
@@ -64,6 +66,7 @@ public final class ModCrops {
 
         crops = List.copyOf(definitions);
         SeedLoot.register(crops);
+        WildCropPatchFeature.register(crops);
         return crops;
     }
 
@@ -100,7 +103,10 @@ public final class ModCrops {
                     new AliasedBlockItem(block, new Item.Settings()));
             seedHolder[0] = seeds;
             Item fruit = Registry.register(Registries.ITEM, id, new Item(new Item.Settings().food(food)));
-            sink.add(new CropDefinition(id, category, block, seeds, fruit));
+            Block wild = Registry.register(Registries.BLOCK, id.withPrefixedPath("wild_"),
+                    new WildCropBlock(StatusEffects.SATURATION, 1, AbstractBlock.Settings.copy(Blocks.POPPY).mapColor(color)));
+            Items.register(wild);
+            sink.add(new CropDefinition(id, category, block, seeds, fruit, wild));
         }
     }
 }

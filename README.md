@@ -12,7 +12,7 @@ Minecraft 1.21.1 Fabric 版 [Farmer’s Delight Refabricated](https://modrinth.c
 
 ## 生存入门
 
-1. 不用剪刀破坏矮草或蕨。每次有 12.5% 的概率额外获得一种随机种子，最多一份。种在耕地上，按原版作物规则生长，成熟后收获果实和种子。
+1. 按[野生作物采集指南](docs/wild-crops.md)寻找 50 种野生植株。直接采集得 1 份种子和 1 份食材，用剪刀则带走整株。旧世界请探索新生成的区块。也可不用剪刀破坏矮草或蕨，每次有 12.5% 的概率额外获得一种随机种子。种子在任意群系的耕地上按原版规则生长。
 2. 在农夫乐事砧板上用刀处理莲藕、茄子、黄瓜或辣椒，每次得到两份藕片、茄片、黄瓜片或碎辣椒。
 3. 把藕片放上点燃的炉灶或煎锅可做脆藕片。也可以把藕片、生猪排、生姜、前置洋葱分别放入加热的厨锅，煮好后用碗盛出莲藕排骨汤。
 4. 厨锅餐食用碗，饮品用玻璃瓶。食用后返还容器；部分餐食提供前置的舒适或滋养效果。拿到关键食材可解锁对应厨锅或工作台配方。
@@ -63,6 +63,6 @@ Minecraft 1.21.1 Fabric 版 [Farmer’s Delight Refabricated](https://modrinth.c
 - `farmersdelight:drinks`：瓶装饮品
 - `farmersdelight:sweets`：甜点
 
-增加作物时更新 `ModCrops`、种子和食材标签、方块状态、8 阶段模型及贴图、掉落和翻译。作物按分类进入 `harvestkit:leafy_greens`、`roots`、`legumes`、`berries`、`fruit`、`skewer_vegetables`，再由这些标签汇总进 `c:foods` 与 `c:crops`，供其他模组识别。
+增加作物时更新 `ModCrops`、种子和食材标签、方块状态、8 阶段模型及贴图、掉落和翻译。野生变体 `wild_<作物 ID>` 还需补齐方块状态、交叉模型、物品模型、掉落、翻译、农夫乐事 `wild_crops` 方块和物品标签及[群系标签](docs/wild-crops.md#数据包调整)。作物按分类进入 `harvestkit:leafy_greens`、`roots`、`legumes`、`berries`、`fruit`、`skewer_vegetables`，再由这些标签汇总进 `c:foods` 与 `c:crops`，供其他模组识别。
 
-`src/gametest` 校验内置作物数量、每条自有配方的唯一性与容器类型、作物掉落、砧板切片、厨锅盛装、风干暂停与发酵取放，增减内容时一并更新期望值。
+`src/gametest` 校验内置作物数量、每条自有配方的唯一性与容器类型、作物掉落、野生植株剪取与群系生成、砧板切片、厨锅盛装、风干暂停与发酵取放，增减内容时一并更新期望值。

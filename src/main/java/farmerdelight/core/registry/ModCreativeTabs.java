@@ -19,6 +19,7 @@ public final class ModCreativeTabs {
                     ModItems.all().forEach(entries::add);
                     ModCrops.all().forEach(crop -> entries.add(crop.fruit()));
                     ModCrops.all().forEach(crop -> entries.add(crop.seeds()));
+                    ModCrops.all().forEach(crop -> entries.add(crop.wild()));
                 }).build());
     }
 }

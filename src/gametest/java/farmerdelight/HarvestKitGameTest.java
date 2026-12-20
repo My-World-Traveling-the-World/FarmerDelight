@@ -18,12 +18,18 @@ import net.minecraft.recipe.ShapelessRecipe;
 import net.minecraft.recipe.input.CraftingRecipeInput;
 import net.minecraft.recipe.input.SingleStackRecipeInput;
 import net.minecraft.registry.Registries;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.tag.TagKey;
 import net.minecraft.state.property.Properties;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.Hand;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.random.Random;
 import net.minecraft.world.GameMode;
+import net.minecraft.world.Heightmap;
+import net.minecraft.world.biome.BiomeKeys;
 import vectorwing.farmersdelight.common.block.entity.CookingPotBlockEntity;
 import vectorwing.farmersdelight.common.block.entity.SkilletBlockEntity;
 import vectorwing.farmersdelight.common.crafting.CookingPotRecipe;
@@ -111,6 +117,69 @@ public class HarvestKitGameTest implements FabricGameTest {
         test.assertEquals(slices.getCount(), 2, "Slices per root");
         var grilling = recipes.getFirstMatch(RecipeType.CAMPFIRE_COOKING, new SingleStackRecipeInput(slices), world);
         test.assertTrue(grilling.orElseThrow().value().getResult(world.getRegistryManager()).isOf(item("lotus_chips")), "Grill slices");
+        test.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void wildCrops(TestContext test) {
+        var world = test.getWorld();
+        var pos = test.getAbsolutePos(POS);
+        var registries = world.getRegistryManager();
+        var biomes = registries.get(RegistryKeys.BIOME);
+        var patch = registries.get(RegistryKeys.PLACED_FEATURE).get(ModIdentifier.of("wild_crop_patch"));
+        var wildTag = Identifier.of("farmersdelight", "wild_crops");
+        test.setBlockState(POS.down(), Blocks.GRASS_BLOCK);
+        for (var crop : ModCrops.all()) {
+            var state = crop.wild().getDefaultState();
+            test.assertTrue(state.canPlaceAt(world, pos), "Cannot transplant: " + crop.id());
+            test.assertTrue(state.isIn(TagKey.of(RegistryKeys.BLOCK, wildTag)), "Wild block tag: " + crop.id());
+            test.assertTrue(crop.wild().asItem().getDefaultStack().isIn(TagKey.of(RegistryKeys.ITEM, wildTag)),
+                    "Wild item tag: " + crop.id());
+            var drops = Block.getDroppedStacks(state, world, pos, null);
+            test.assertTrue(drops.size() == 2 && drops.stream().anyMatch(s -> s.isOf(crop.seeds()))
+                    && drops.stream().anyMatch(s -> s.isOf(crop.fruit())), "Harvest: " + crop.id());
+            var sheared = Block.getDroppedStacks(state, world, pos, null, null, Items.SHEARS.getDefaultStack());
+            test.assertTrue(sheared.size() == 1 && sheared.getFirst().isOf(crop.wild().asItem()), "Shear: " + crop.id());
+            var habitats = biomes.getEntryList(crop.wildBiomes()).orElseThrow();
+            test.assertTrue(habitats.size() > 0, "No habitat: " + crop.id());
+            for (var habitat : habitats) {
+                test.assertTrue(habitat.value().getGenerationSettings().isFeatureAllowed(patch),
+                        "Missing wild patch: " + crop.id() + " in " + habitat.getIdAsString());
+            }
+        }
+        test.assertTrue(!biomes.entryOf(BiomeKeys.DESERT).value().getGenerationSettings().isFeatureAllowed(patch),
+                "Desert must not generate wild crops");
+        test.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE, skyAccess = true)
+    public void wildRiverbank(TestContext test) {
+        var world = test.getWorld();
+        var origin = test.getAbsolutePos(new BlockPos(4, 3, 4));
+        var feature = world.getRegistryManager().get(RegistryKeys.CONFIGURED_FEATURE)
+                .get(ModIdentifier.of("wild_crop_patch"));
+        var generator = world.getChunkManager().getChunkGenerator();
+        test.setBiome(BiomeKeys.MANGROVE_SWAMP);
+        test.assertTrue(world.getBiome(origin).matchesKey(BiomeKeys.MANGROVE_SWAMP), "Wrong test biome");
+        for (int x = 1; x <= 6; x++) {
+            for (int z = 1; z <= 6; z++) test.setBlockState(x, 2, z, Blocks.MUD);
+        }
+        test.assertEquals(world.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, origin), origin,
+                "Bank must be at the surface");
+        test.assertTrue(!feature.generate(world, generator, Random.create(42), origin), "Water spinach on dry land");
+        for (int z = 1; z <= 6; z++) test.setBlockState(4, 2, z, Blocks.WATER);
+        var spinach = Registries.BLOCK.get(ModIdentifier.of("wild_water_spinach"));
+        for (int seed = 0; seed < 8; seed++) feature.generate(world, generator, Random.create(seed), origin);
+        int plants = 0;
+        for (int x = 1; x <= 6; x++) {
+            for (int z = 1; z <= 6; z++) {
+                if (test.getBlockState(new BlockPos(x, 3, z)).isOf(spinach)) {
+                    plants++;
+                    test.assertTrue(Math.abs(x - 4) == 1, "Water spinach away from the bank");
+                }
+            }
+        }
+        test.assertTrue(plants > 0, "No water spinach on a muddy bank");
         test.complete();
     }
 

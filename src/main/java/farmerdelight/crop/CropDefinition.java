@@ -2,7 +2,10 @@ package farmerdelight.crop;
 
 import net.minecraft.block.Block;
 import net.minecraft.item.Item;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.tag.TagKey;
 import net.minecraft.util.Identifier;
+import net.minecraft.world.biome.Biome;
 
 /**
  * 作物定义：一种作物的身份信息，是注册、战利品表与创造栏共用的单一数据源。
@@ -12,6 +15,13 @@ import net.minecraft.util.Identifier;
  * @param block    作物方块
  * @param seeds    种子物品
  * @param fruit    收获物物品
+ * @param wild     可剪取、移植的野生植株
+ * @param wildBiomes 自然生成的群系标签
  */
-public record CropDefinition(Identifier id, CropCategory category, Block block, Item seeds, Item fruit) {
+public record CropDefinition(Identifier id, CropCategory category, Block block, Item seeds, Item fruit,
+                             Block wild, TagKey<Biome> wildBiomes) {
+    CropDefinition(Identifier id, CropCategory category, Block block, Item seeds, Item fruit, Block wild) {
+        this(id, category, block, seeds, fruit, wild,
+                TagKey.of(RegistryKeys.BIOME, id.withPrefixedPath("has_wild_")));
+    }
 }
