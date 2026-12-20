@@ -11,10 +11,10 @@
   "environment": "*",
   "entrypoints": {
     "main": [
-      "harvestkit.HarvestKit"
+      "farmerdelight.HarvestKit"
     ],
     "client": [
-      "harvestkit.HarvestKitClient"
+      "farmerdelight.HarvestKitClient"
     ]
   },
   "accessWidener": "harvestkit.accesswidener",
