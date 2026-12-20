@@ -1,0 +1,12 @@
+{
+  "type": "harvestkit:steaming",
+  "category": "food",
+  "ingredient": {
+    "item": "harvestkit:raw_custard_bun"
+  },
+  "cookingtime": 400,
+  "result": {
+    "id": "harvestkit:custard_bun",
+    "count": 2
+  }
+}

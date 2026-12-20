@@ -1,0 +1,12 @@
+{
+  "type": "harvestkit:steaming",
+  "category": "food",
+  "ingredient": {
+    "item": "harvestkit:egg_mix"
+  },
+  "cookingtime": 400,
+  "result": {
+    "id": "harvestkit:egg_custard",
+    "count": 1
+  }
+}

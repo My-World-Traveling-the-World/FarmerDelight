@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "harvestkit:fennel"
+    },
+    {
+      "item": "harvestkit:ginger"
+    },
+    {
+      "item": "harvestkit:coriander"
+    },
+    {
+      "item": "harvestkit:dried_chili"
+    },
+    {
+      "item": "harvestkit:garlic"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:five_spice",
+    "count": 4
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "harvestkit:salted_egg"
+    },
+    {
+      "item": "harvestkit:butter"
+    },
+    {
+      "item": "farmersdelight:wheat_dough"
+    },
+    {
+      "item": "minecraft:sugar"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:raw_custard_bun",
+    "count": 1
+  }
+}

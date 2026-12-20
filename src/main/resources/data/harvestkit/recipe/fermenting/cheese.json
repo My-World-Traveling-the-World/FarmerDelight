@@ -1,0 +1,12 @@
+{
+  "type": "harvestkit:fermenting",
+  "category": "food",
+  "ingredient": {
+    "item": "harvestkit:cream"
+  },
+  "cookingtime": 1200,
+  "result": {
+    "id": "harvestkit:cheese",
+    "count": 1
+  }
+}

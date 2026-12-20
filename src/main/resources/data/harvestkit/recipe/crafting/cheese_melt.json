@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "harvestkit:smoked_cheese"
+    },
+    {
+      "item": "harvestkit:herb_butter"
+    },
+    {
+      "item": "minecraft:bread"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:cheese_melt",
+    "count": 1
+  }
+}

@@ -16,9 +16,13 @@ import net.minecraft.util.Identifier;
 public final class ModBlocks {
     public static final PreservingBlock DRYING_RACK = register("drying_rack", Method.DRYING);
     public static final PreservingBlock FERMENTATION_BARREL = register("fermentation_barrel", Method.FERMENTING);
+    public static final PreservingBlock BAMBOO_STEAMER = register("bamboo_steamer", Method.STEAMING);
+    public static final PreservingBlock SMOKEHOUSE = register("smokehouse", Method.SMOKE_CURING);
+    public static final PreservingBlock ICE_CHURN = register("ice_churn", Method.CHURNING);
     public static final BlockEntityType<PreservingBlockEntity> PRESERVING = Registry.register(
             Registries.BLOCK_ENTITY_TYPE, ModIdentifier.of("preserving"),
-            BlockEntityType.Builder.create(PreservingBlockEntity::new, DRYING_RACK, FERMENTATION_BARREL).build(null));
+            BlockEntityType.Builder.create(PreservingBlockEntity::new, DRYING_RACK, FERMENTATION_BARREL,
+                    BAMBOO_STEAMER, SMOKEHOUSE, ICE_CHURN).build(null));
 
     private ModBlocks() {}
 
@@ -29,7 +33,7 @@ public final class ModBlocks {
     private static PreservingBlock register(String path, Method method) {
         Identifier id = ModIdentifier.of(path);
         var settings = AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).pistonBehavior(PistonBehavior.BLOCK);
-        if (method == Method.DRYING) settings.nonOpaque();
+        if (method != Method.FERMENTING && method != Method.SMOKE_CURING) settings.nonOpaque();
         PreservingBlock block = Registry.register(Registries.BLOCK, id, new PreservingBlock(method, settings));
         Registry.register(Registries.ITEM, id, new BlockItem(block, new Item.Settings()));
         return block;

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "minecraft:beef"
+    },
+    {
+      "item": "harvestkit:five_spice"
+    },
+    {
+      "item": "harvestkit:sea_salt"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:cured_beef",
+    "count": 1
+  }
+}

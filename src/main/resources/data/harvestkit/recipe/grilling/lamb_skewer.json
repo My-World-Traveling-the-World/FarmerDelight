@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "ingredient": {
+    "item": "harvestkit:raw_lamb_skewer"
+  },
+  "cookingtime": 400,
+  "result": {
+    "id": "harvestkit:lamb_skewer",
+    "count": 1
+  },
+  "experience": 0.35
+}

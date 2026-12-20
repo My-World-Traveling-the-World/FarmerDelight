@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "stage=0": {
+      "model": "harvestkit:block/bamboo_steamer_0"
+    },
+    "stage=1": {
+      "model": "harvestkit:block/bamboo_steamer_1"
+    },
+    "stage=2": {
+      "model": "harvestkit:block/bamboo_steamer_2"
+    }
+  }
+}

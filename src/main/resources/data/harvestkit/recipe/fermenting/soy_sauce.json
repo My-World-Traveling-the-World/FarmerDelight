@@ -1,0 +1,12 @@
+{
+  "type": "harvestkit:fermenting",
+  "category": "food",
+  "ingredient": {
+    "item": "harvestkit:fermented_beans"
+  },
+  "cookingtime": 1200,
+  "result": {
+    "id": "harvestkit:soy_sauce",
+    "count": 2
+  }
+}

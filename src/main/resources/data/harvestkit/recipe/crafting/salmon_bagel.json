@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "harvestkit:smoked_salmon"
+    },
+    {
+      "item": "harvestkit:cream"
+    },
+    {
+      "item": "minecraft:bread"
+    },
+    {
+      "item": "harvestkit:cucumber_slices"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:salmon_bagel",
+    "count": 1
+  }
+}

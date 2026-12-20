@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "farmersdelight:fried_egg"
+    },
+    {
+      "item": "farmersdelight:fried_egg"
+    },
+    {
+      "item": "harvestkit:cheese_slices"
+    },
+    {
+      "item": "harvestkit:chives"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:egg_roll",
+    "count": 1
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "type": "farmersdelight:cooking",
+  "recipe_book_tab": "meals",
+  "ingredients": [
+    {
+      "item": "harvestkit:char_siu"
+    },
+    {
+      "item": "farmersdelight:rice"
+    },
+    {
+      "item": "farmersdelight:fried_egg"
+    },
+    {
+      "item": "harvestkit:chinese_cabbage"
+    },
+    {
+      "item": "harvestkit:soy_sauce"
+    }
+  ],
+  "cookingtime": 200,
+  "experience": 1.0,
+  "result": {
+    "id": "harvestkit:claypot_rice",
+    "count": 1
+  }
+}

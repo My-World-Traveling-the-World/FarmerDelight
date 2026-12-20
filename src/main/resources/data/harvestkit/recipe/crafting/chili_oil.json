@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "harvestkit:chopped_chili"
+    },
+    {
+      "item": "harvestkit:soybean"
+    },
+    {
+      "item": "harvestkit:garlic"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:chili_oil",
+    "count": 3
+  }
+}

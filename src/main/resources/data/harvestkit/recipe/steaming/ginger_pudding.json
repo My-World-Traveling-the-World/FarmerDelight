@@ -1,0 +1,12 @@
+{
+  "type": "harvestkit:steaming",
+  "category": "food",
+  "ingredient": {
+    "item": "harvestkit:milk_mix"
+  },
+  "cookingtime": 400,
+  "result": {
+    "id": "harvestkit:ginger_pudding",
+    "count": 1
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "type": "farmersdelight:cooking",
+  "recipe_book_tab": "meals",
+  "ingredients": [
+    {
+      "item": "harvestkit:salted_egg"
+    },
+    {
+      "item": "harvestkit:yam"
+    },
+    {
+      "item": "harvestkit:butter"
+    }
+  ],
+  "cookingtime": 200,
+  "experience": 1.0,
+  "result": {
+    "id": "harvestkit:salted_yolk_yam",
+    "count": 1
+  }
+}

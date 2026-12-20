@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "harvestkit:juice",
+    "harvestkit:ginger_tea",
+    "harvestkit:golden_milk",
+    "harvestkit:eggnog",
+    "harvestkit:berry_shake",
+    "harvestkit:mint_milk"
+  ]
+}

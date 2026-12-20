@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "harvestkit:smoked_chicken"
+    },
+    {
+      "item": "harvestkit:egg_mayo"
+    },
+    {
+      "item": "harvestkit:lettuce"
+    },
+    {
+      "item": "minecraft:bread"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:chicken_wrap",
+    "count": 1
+  }
+}

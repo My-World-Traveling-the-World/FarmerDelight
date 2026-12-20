@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "minecraft:honey_bottle"
+    },
+    {
+      "item": "harvestkit:soy_sauce"
+    },
+    {
+      "item": "harvestkit:five_spice"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:honey_glaze",
+    "count": 3
+  }
+}

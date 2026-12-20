@@ -1,6 +1,7 @@
 package farmerdelight.core.registry;
 
 import farmerdelight.crop.ModCrops;
+import farmerdelight.processing.PreservingRecipe.Method;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
@@ -14,8 +15,7 @@ public final class ModCreativeTabs {
                 .displayName(Text.translatable("itemGroup.harvestkit.main"))
                 .icon(() -> ModBlocks.DRYING_RACK.asItem().getDefaultStack())
                 .entries((context, entries) -> {
-                    entries.add(ModBlocks.DRYING_RACK);
-                    entries.add(ModBlocks.FERMENTATION_BARREL);
+                    for (Method method : Method.values()) entries.add(method.station());
                     ModItems.all().forEach(entries::add);
                     ModCrops.all().forEach(crop -> entries.add(crop.fruit()));
                     ModCrops.all().forEach(crop -> entries.add(crop.seeds()));

@@ -1,0 +1,27 @@
+{
+  "type": "farmersdelight:cooking",
+  "recipe_book_tab": "meals",
+  "ingredients": [
+    {
+      "item": "minecraft:mutton"
+    },
+    {
+      "item": "harvestkit:cream"
+    },
+    {
+      "item": "minecraft:potato"
+    },
+    {
+      "item": "harvestkit:leek"
+    },
+    {
+      "item": "harvestkit:sea_salt"
+    }
+  ],
+  "cookingtime": 200,
+  "experience": 1.0,
+  "result": {
+    "id": "harvestkit:lamb_stew",
+    "count": 1
+  }
+}

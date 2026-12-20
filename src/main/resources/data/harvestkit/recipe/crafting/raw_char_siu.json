@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "minecraft:porkchop"
+    },
+    {
+      "item": "harvestkit:honey_glaze"
+    },
+    {
+      "item": "harvestkit:garlic"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:raw_char_siu",
+    "count": 1
+  }
+}

@@ -3,6 +3,7 @@ package farmerdelight.core.registry;
 import net.minecraft.component.type.FoodComponent;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.registry.Registries;
@@ -55,11 +56,109 @@ public final class ModItems {
         snack("grilled_eggplant", 3);
         snack("lotus_chips", 3);
         snack("roasted_yam", 5);
-        add("raw_vegetable_skewer", new Item(new Item.Settings()));
+        ingredient("raw_vegetable_skewer");
         snack("vegetable_skewer", 7);
         snack("raisin_bread", 7);
         snack("berry_cookie", 3);
         snack("pickle_sandwich", 9);
+
+        // 调味料
+        ingredient("brine");
+        ingredient("sea_salt");
+        ingredient("soy_sauce");
+        ingredient("rice_vinegar");
+        ingredient("five_spice");
+        ingredient("mustard");
+        ingredient("chili_oil");
+        snack("herb_butter", 2);
+        ingredient("honey_glaze");
+
+        // 乳制品与蛋类
+        snack("cream", 2);
+        snack("butter", 3);
+        snack("cheese", 4);
+        snack("smoked_cheese", 5);
+        snack("cheese_slices", 1);
+        snack("steamed_egg", 4);
+        snack("spiced_egg", 6);
+        snack("salted_egg", 5);
+        ingredient("brined_egg");
+        snack("egg_mayo", 3);
+
+        // 肉类、熏制与串烤
+        ingredient("raw_sausage");
+        snack("smoked_sausage", 8);
+        snack("smoked_salmon", 7);
+        snack("smoked_chicken", 7);
+        ingredient("cured_beef");
+        snack("beef_jerky", 5);
+        ingredient("raw_char_siu");
+        snack("char_siu", 9);
+        ingredient("raw_lamb_skewer");
+        snack("lamb_skewer", 8);
+        ingredient("raw_stuffed_pepper");
+        snack("stuffed_pepper", 8);
+
+        // 蒸点
+        ingredient("raw_pork_bun");
+        snack("pork_bun", 6);
+        ingredient("raw_custard_bun");
+        snack("custard_bun", 5);
+        ingredient("raw_chive_dumpling");
+        snack("chive_dumpling", 5);
+        ingredient("raw_rice_parcel");
+        snack("rice_parcel", 10);
+
+        // 蒸碗与冰品
+        ingredient("egg_mix");
+        bowl("egg_custard", 7, ModEffects.COMFORT);
+        ingredient("milk_mix");
+        bowl("ginger_pudding", 7, ModEffects.COMFORT);
+        ingredient("berry_mix");
+        bowl("berry_ice_cream", 6, StatusEffects.FIRE_RESISTANCE);
+        ingredient("mint_mix");
+        bowl("mint_ice_cream", 6, StatusEffects.FIRE_RESISTANCE);
+        ingredient("glow_mix");
+        bowl("glow_sorbet", 5, StatusEffects.NIGHT_VISION);
+        ingredient("red_bean_mix");
+        snack("red_bean_pop", 5);
+
+        // 便携餐食
+        snack("egg_roll", 8);
+        snack("egg_toast", 8);
+        snack("salmon_bagel", 10);
+        snack("mustard_hotdog", 10);
+        snack("chicken_wrap", 10);
+        snack("cheese_melt", 9);
+        snack("jerky_rice_ball", 8);
+
+        // 厨锅主菜
+        bowl("spicy_rabbit", 11, ModEffects.NOURISHMENT);
+        bowl("braised_beef", 12, ModEffects.NOURISHMENT);
+        bowl("sweet_sour_pork", 11, ModEffects.NOURISHMENT);
+        bowl("lamb_stew", 11, ModEffects.COMFORT);
+        bowl("butter_chicken", 11, ModEffects.NOURISHMENT);
+        bowl("salmon_chowder", 10, ModEffects.COMFORT);
+        bowl("sausage_pasta", 12, ModEffects.NOURISHMENT);
+        bowl("claypot_rice", 13, ModEffects.NOURISHMENT);
+        bowl("tomato_eggs", 8, ModEffects.COMFORT);
+        bowl("salted_yolk_yam", 9, ModEffects.NOURISHMENT);
+        bowl("egg_noodles", 11, ModEffects.NOURISHMENT);
+        bowl("mushroom_risotto", 10, ModEffects.NOURISHMENT);
+        bowl("cheese_fondue", 10, ModEffects.COMFORT);
+        bowl("cod_meuniere", 10, ModEffects.NOURISHMENT);
+        bowl("pepper_steak", 11, ModEffects.NOURISHMENT);
+        bowl("honey_wings", 10, ModEffects.NOURISHMENT);
+
+        // 饮品
+        drink("golden_milk", 4, ModEffects.COMFORT);
+        drink("eggnog", 5, ModEffects.COMFORT);
+        drink("berry_shake", 5, null);
+        drink("mint_milk", 4, null);
+    }
+
+    private static void ingredient(String id) {
+        add(id, new Item(new Item.Settings()));
     }
 
     private static void snack(String id, int nutrition) {

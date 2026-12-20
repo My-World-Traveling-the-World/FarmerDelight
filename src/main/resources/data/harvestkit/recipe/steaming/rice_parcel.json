@@ -1,0 +1,12 @@
+{
+  "type": "harvestkit:steaming",
+  "category": "food",
+  "ingredient": {
+    "item": "harvestkit:raw_rice_parcel"
+  },
+  "cookingtime": 400,
+  "result": {
+    "id": "harvestkit:rice_parcel",
+    "count": 1
+  }
+}

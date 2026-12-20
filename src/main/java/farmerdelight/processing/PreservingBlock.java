@@ -27,6 +27,11 @@ public final class PreservingBlock extends BlockWithEntity {
     private static final VoxelShape RACK = VoxelShapes.union(
             createCuboidShape(0, 0, 5, 2, 15, 11), createCuboidShape(14, 0, 5, 16, 15, 11),
             createCuboidShape(0, 13, 6, 16, 16, 10), createCuboidShape(0, 3, 7, 16, 5, 9));
+    private static final VoxelShape STEAMER = VoxelShapes.union(
+            createCuboidShape(1, 0, 1, 15, 10, 15), createCuboidShape(6, 10, 6, 10, 12, 10));
+    private static final VoxelShape CHURN = VoxelShapes.union(
+            createCuboidShape(1, 0, 1, 15, 12, 15), createCuboidShape(7, 12, 7, 9, 15, 9),
+            createCuboidShape(4, 14, 7, 12, 16, 9));
     private static final MapCodec<PreservingBlock> CODEC = RecordCodecBuilder.mapCodec(
             instance -> instance.group(
                     Codec.STRING.xmap(Method::valueOf, Method::name)
@@ -58,7 +63,12 @@ public final class PreservingBlock extends BlockWithEntity {
 
     @Override
     protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        return method == Method.DRYING ? RACK : VoxelShapes.fullCube();
+        return switch (method) {
+            case DRYING -> RACK;
+            case STEAMING -> STEAMER;
+            case CHURNING -> CHURN;
+            default -> VoxelShapes.fullCube();
+        };
     }
 
     @Override

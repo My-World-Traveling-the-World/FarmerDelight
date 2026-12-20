@@ -1,0 +1,6 @@
+{
+  "parent": "harvestkit:block/ice_churn",
+  "textures": {
+    "side": "harvestkit:block/ice_churn_0"
+  }
+}

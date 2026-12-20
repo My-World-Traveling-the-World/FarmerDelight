@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "harvestkit:butter"
+    },
+    {
+      "item": "harvestkit:parsley"
+    },
+    {
+      "item": "harvestkit:garlic"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:herb_butter",
+    "count": 2
+  }
+}

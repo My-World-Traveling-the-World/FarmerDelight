@@ -1,0 +1,6 @@
+{
+  "parent": "harvestkit:block/smokehouse",
+  "textures": {
+    "side": "harvestkit:block/smokehouse_1"
+  }
+}

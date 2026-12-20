@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "harvestkit:steamed_egg"
+    },
+    {
+      "item": "harvestkit:soy_sauce"
+    },
+    {
+      "item": "harvestkit:five_spice"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:spiced_egg",
+    "count": 1
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "harvestkit:churning",
+  "category": "food",
+  "ingredient": {
+    "item": "harvestkit:glow_mix"
+  },
+  "cookingtime": 100,
+  "result": {
+    "id": "harvestkit:glow_sorbet",
+    "count": 1
+  }
+}

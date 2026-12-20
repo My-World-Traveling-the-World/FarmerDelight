@@ -1,6 +1,9 @@
 {
   "values": [
     "harvestkit:drying_rack",
-    "harvestkit:fermentation_barrel"
+    "harvestkit:fermentation_barrel",
+    "harvestkit:bamboo_steamer",
+    "harvestkit:smokehouse",
+    "harvestkit:ice_churn"
   ]
 }

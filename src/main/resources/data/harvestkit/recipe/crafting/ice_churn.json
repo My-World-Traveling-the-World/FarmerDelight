@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " S ",
+    "IBI",
+    " N "
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:stick"
+    },
+    "I": {
+      "item": "minecraft:iron_nugget"
+    },
+    "B": {
+      "item": "minecraft:barrel"
+    },
+    "N": {
+      "item": "minecraft:snow_block"
+    }
+  },
+  "result": {
+    "id": "harvestkit:ice_churn",
+    "count": 1
+  }
+}

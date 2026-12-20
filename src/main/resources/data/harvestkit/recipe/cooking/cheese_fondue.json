@@ -1,0 +1,27 @@
+{
+  "type": "farmersdelight:cooking",
+  "recipe_book_tab": "meals",
+  "ingredients": [
+    {
+      "item": "harvestkit:cheese"
+    },
+    {
+      "item": "farmersdelight:milk_bottle"
+    },
+    {
+      "item": "minecraft:bread"
+    },
+    {
+      "item": "harvestkit:zucchini"
+    },
+    {
+      "item": "harvestkit:garlic"
+    }
+  ],
+  "cookingtime": 200,
+  "experience": 1.0,
+  "result": {
+    "id": "harvestkit:cheese_fondue",
+    "count": 1
+  }
+}

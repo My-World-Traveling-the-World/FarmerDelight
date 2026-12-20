@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "harvestkit:mustard_green"
+    },
+    {
+      "item": "harvestkit:rice_vinegar"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:mustard",
+    "count": 2
+  }
+}

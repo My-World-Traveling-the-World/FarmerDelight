@@ -1,0 +1,12 @@
+{
+  "type": "harvestkit:steaming",
+  "category": "food",
+  "ingredient": {
+    "item": "minecraft:egg"
+  },
+  "cookingtime": 400,
+  "result": {
+    "id": "harvestkit:steamed_egg",
+    "count": 1
+  }
+}

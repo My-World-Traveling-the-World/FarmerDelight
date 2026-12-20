@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "minecraft:egg"
+    },
+    {
+      "item": "harvestkit:sea_salt"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:brined_egg",
+    "count": 1
+  }
+}

@@ -14,39 +14,52 @@ import net.minecraft.registry.Registry;
 import net.minecraft.util.Identifier;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 
+/**
+ * 作物注册表：把每种作物登记成「作物方块 + 种子 + 果实」三件套。
+ * <p>
+ * 这里只按分类批量写注册表；生长、收获与掉落全部交给原版作物逻辑和资源文件。
+ * 生食数值按分类给默认值，避免几十种作物各写一遍食物属性。
+ */
 public final class ModCrops {
+
+    /** 已注册作物的不可变快照，首次调用 {@link #register()} 后填充 */
     private static List<CropDefinition> crops = List.of();
 
     private ModCrops() {
     }
 
-    public static Collection<CropDefinition> register() {
+    /**
+     * 登记全部作物，并把种子挂到原版草类掉落表上。
+     *
+     * @return 已注册的作物定义，顺序与登记顺序一致
+     */
+    public static List<CropDefinition> register() {
+        // 重复调用只返回同一份快照，避免注册表被写第二次
         if (!crops.isEmpty()) {
             return crops;
         }
 
         List<CropDefinition> definitions = new ArrayList<>();
-        // 叶菜及香草
-        registerGroup(definitions, MapColor.DARK_GREEN, 2,
-                "spinach", "lettuce", "leaf_lettuce", "chinese_cabbage", "kale", "celery", "coriander", "chives",
-                "water_spinach", "garland_chrysanthemum", "endive", "mustard_green", "amaranth",
-                "basil", "mint", "parsley", "fennel", "perilla");
-        // 瓜果茄果
-        registerGroup(definitions, MapColor.GREEN, 3,
+        // 叶菜与香草：生吃收益低，主要作为小炒、汤与沙拉的底料
+        registerGroup(definitions, CropCategory.LEAFY, MapColor.DARK_GREEN,
+                "spinach", "lettuce", "leaf_lettuce", "chinese_cabbage", "kale", "celery",
+                "coriander", "chives", "water_spinach", "garland_chrysanthemum", "endive",
+                "mustard_green", "amaranth", "basil", "mint", "parsley", "fennel", "perilla");
+        // 瓜果茄果：蒸煮烤炒全能，生吃也说得过去
+        registerGroup(definitions, CropCategory.FRUITING, MapColor.GREEN,
                 "cherry_tomato", "cucumber", "zucchini", "winter_melon", "luffa", "bitter_melon",
                 "eggplant", "bell_pepper", "chili_pepper");
-        // 根茎及香辛料
-        registerGroup(definitions, MapColor.DIRT_BROWN, 2,
-                "white_radish", "green_radish", "red_radish", "yam", "lotus_root", "ginger", "garlic",
-                "leek", "turnip", "cassava");
-        // 豆类
-        registerGroup(definitions, MapColor.DARK_GREEN, 2,
+        // 根茎与香辛料：适合烤与炖，大蒜、生姜同时充当调料
+        registerGroup(definitions, CropCategory.ROOT, MapColor.DIRT_BROWN,
+                "white_radish", "green_radish", "red_radish", "yam", "lotus_root", "ginger",
+                "garlic", "leek", "turnip", "cassava");
+        // 豆类：以干货形态进入豆豉、粥、糖水与炒饭
+        registerGroup(definitions, CropCategory.LEGUME, MapColor.DARK_GREEN,
                 "soybean", "mung_bean", "red_bean", "broad_bean", "pea", "cowpea", "lentil");
-        // 浆果及水果
-        registerGroup(definitions, MapColor.GREEN, 3,
+        // 浆果与水果：直接吃最划算，也负责果干、果酱与果汁
+        registerGroup(definitions, CropCategory.BERRY, MapColor.GREEN,
                 "blueberry", "raspberry", "blackberry", "strawberry", "grape", "kiwi");
 
         crops = List.copyOf(definitions);
@@ -54,19 +67,40 @@ public final class ModCrops {
         return crops;
     }
 
-    public static Collection<CropDefinition> all() {
+    /**
+     * @return 已注册的全部作物；未调用 {@link #register()} 时为空列表
+     */
+    public static List<CropDefinition> all() {
         return crops;
     }
 
-    private static void registerGroup(List<CropDefinition> definitions, MapColor color, int nutrition, String... paths) {
-        FoodComponent food = new FoodComponent.Builder().nutrition(nutrition).saturationModifier(0.3F).build();
+    /**
+     * 按同一分类批量登记一组作物。分类只影响生食数值与地图颜色，不影响生长速度。
+     *
+     * @param sink     收集作物定义的列表，不能为 null
+     * @param category 作物分类，不能为 null
+     * @param color    方块地图颜色，不能为 null
+     * @param paths    作物资源路径，不能为 null，且不能重复
+     */
+    private static void registerGroup(List<CropDefinition> sink, CropCategory category,
+                                      MapColor color, String... paths) {
+        FoodComponent food = new FoodComponent.Builder()
+                .nutrition(category.nutrition())
+                .saturationModifier(category.saturationModifier())
+                .build();
+
+        // 方块构造时需要种子，种子构造时又需要方块，因此先用一格数组占位再回填
         for (String path : paths) {
+            Item[] seedHolder = new Item[1];
             Identifier id = ModIdentifier.of(path);
-            Block block = Registry.register(Registries.BLOCK, id,
-                    new HarvestKitCropBlock(AbstractBlock.Settings.copy(Blocks.WHEAT).mapColor(color)));
-            Item seeds = Items.register(ModIdentifier.of(path + "_seeds"), new AliasedBlockItem(block, new Item.Settings()));
-            Item fruit = Items.register(id, new Item(new Item.Settings().food(food)));
-            definitions.add(new CropDefinition(id, block, seeds, fruit));
+            Block block = Registry.register(Registries.BLOCK, id, new HarvestKitCropBlock(
+                    AbstractBlock.Settings.copy(Blocks.WHEAT).mapColor(color),
+                    () -> seedHolder[0]));
+            Item seeds = Items.register(ModIdentifier.of(path + "_seeds"),
+                    new AliasedBlockItem(block, new Item.Settings()));
+            seedHolder[0] = seeds;
+            Item fruit = Registry.register(Registries.ITEM, id, new Item(new Item.Settings().food(food)));
+            sink.add(new CropDefinition(id, category, block, seeds, fruit));
         }
     }
 }

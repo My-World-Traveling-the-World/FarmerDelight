@@ -1,0 +1,24 @@
+{
+  "type": "farmersdelight:cooking",
+  "recipe_book_tab": "meals",
+  "ingredients": [
+    {
+      "item": "minecraft:chicken"
+    },
+    {
+      "item": "harvestkit:honey_glaze"
+    },
+    {
+      "item": "harvestkit:garlic"
+    },
+    {
+      "item": "minecraft:carrot"
+    }
+  ],
+  "cookingtime": 200,
+  "experience": 1.0,
+  "result": {
+    "id": "harvestkit:honey_wings",
+    "count": 1
+  }
+}

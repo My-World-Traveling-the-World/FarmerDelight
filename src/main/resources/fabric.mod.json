@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "id": "harvestkit",
   "version": "${version}",
-  "name": "${mod_name}",
-  "description": "A Farmer's Delight add-on with new crops, drying, fermentation and recipes for the original kitchen.",
+  "name": "农夫乐事：丰饶",
+  "description": "农夫乐事附属模组：50 种作物、肉蛋奶与调味料，搭配风干、发酵、隔水蒸、营火熏制和手摇冰品。",
   "authors": [
     "shuimo"
   ],

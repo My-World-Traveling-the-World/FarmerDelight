@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "harvestkit:bell_pepper"
+    },
+    {
+      "item": "farmersdelight:minced_beef"
+    },
+    {
+      "item": "harvestkit:cheese_slices"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:raw_stuffed_pepper",
+    "count": 1
+  }
+}

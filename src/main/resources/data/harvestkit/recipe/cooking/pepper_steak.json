@@ -1,0 +1,27 @@
+{
+  "type": "farmersdelight:cooking",
+  "recipe_book_tab": "meals",
+  "ingredients": [
+    {
+      "item": "minecraft:beef"
+    },
+    {
+      "item": "harvestkit:bell_pepper"
+    },
+    {
+      "item": "farmersdelight:onion"
+    },
+    {
+      "item": "harvestkit:soy_sauce"
+    },
+    {
+      "item": "harvestkit:chili_oil"
+    }
+  ],
+  "cookingtime": 200,
+  "experience": 1.0,
+  "result": {
+    "id": "harvestkit:pepper_steak",
+    "count": 1
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "harvestkit:churning",
+  "category": "food",
+  "ingredient": {
+    "item": "harvestkit:berry_mix"
+  },
+  "cookingtime": 100,
+  "result": {
+    "id": "harvestkit:berry_ice_cream",
+    "count": 1
+  }
+}

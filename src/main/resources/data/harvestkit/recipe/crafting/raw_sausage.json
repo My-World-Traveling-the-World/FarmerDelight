@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "farmersdelight:minced_beef"
+    },
+    {
+      "item": "farmersdelight:bacon"
+    },
+    {
+      "item": "harvestkit:fennel"
+    },
+    {
+      "item": "harvestkit:sea_salt"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:raw_sausage",
+    "count": 1
+  }
+}

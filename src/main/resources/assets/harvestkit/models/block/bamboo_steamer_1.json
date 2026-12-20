@@ -1,0 +1,6 @@
+{
+  "parent": "harvestkit:block/bamboo_steamer",
+  "textures": {
+    "side": "harvestkit:block/bamboo_steamer_1"
+  }
+}

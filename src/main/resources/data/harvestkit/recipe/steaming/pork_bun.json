@@ -1,0 +1,12 @@
+{
+  "type": "harvestkit:steaming",
+  "category": "food",
+  "ingredient": {
+    "item": "harvestkit:raw_pork_bun"
+  },
+  "cookingtime": 400,
+  "result": {
+    "id": "harvestkit:pork_bun",
+    "count": 2
+  }
+}

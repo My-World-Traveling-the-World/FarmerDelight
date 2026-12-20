@@ -1,0 +1,12 @@
+{
+  "type": "harvestkit:churning",
+  "category": "food",
+  "ingredient": {
+    "item": "harvestkit:cream"
+  },
+  "cookingtime": 100,
+  "result": {
+    "id": "harvestkit:butter",
+    "count": 1
+  }
+}

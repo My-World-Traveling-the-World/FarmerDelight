@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "harvestkit:steamed_egg"
+    },
+    {
+      "item": "harvestkit:mustard"
+    },
+    {
+      "item": "harvestkit:cream"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:egg_mayo",
+    "count": 2
+  }
+}

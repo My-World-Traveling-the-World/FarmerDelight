@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "ingredient": {
+    "item": "harvestkit:raw_stuffed_pepper"
+  },
+  "cookingtime": 400,
+  "result": {
+    "id": "harvestkit:stuffed_pepper",
+    "count": 1
+  },
+  "experience": 0.35
+}

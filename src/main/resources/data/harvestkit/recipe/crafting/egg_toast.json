@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "harvestkit:egg_mayo"
+    },
+    {
+      "item": "minecraft:bread"
+    },
+    {
+      "item": "harvestkit:lettuce"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:egg_toast",
+    "count": 1
+  }
+}

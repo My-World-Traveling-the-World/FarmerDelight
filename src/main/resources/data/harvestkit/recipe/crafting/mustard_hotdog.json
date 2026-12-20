@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "harvestkit:smoked_sausage"
+    },
+    {
+      "item": "harvestkit:mustard"
+    },
+    {
+      "item": "minecraft:bread"
+    },
+    {
+      "item": "harvestkit:sauerkraut"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:mustard_hotdog",
+    "count": 1
+  }
+}

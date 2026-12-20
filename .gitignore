@@ -1,35 +1,19 @@
-# Gradle and compiled output (keep the wrapper in version control)
-.gradle/
+# 构建配置
 build/
-out/
-*.class
-*.jar
-!/gradle/wrapper/gradle-wrapper.jar
+.gradle/
+.run/
+run/
 
-# Fabric development runs: worlds, logs, account caches and local mods
-/run/
-/runClient/
-/runServer/
-*.log
-*.hprof
-
-# Local IDE and OS files
+# IDE
 .idea/
 .openidea/
-.vscode/
 *.iml
-.classpath
-.project
-.settings/
-.DS_Store
-Thumbs.db
+.vscode/
 
-# Local tooling and private settings
-skills/
+# 参考资料与工具缓存（不入库）
 .tmp-ref/
-.env
-.env.*
-!.env.example
-local.properties
-*.jks
-*.keystore
+skills/
+
+# 日志
+*.log
+hs_err_pid*

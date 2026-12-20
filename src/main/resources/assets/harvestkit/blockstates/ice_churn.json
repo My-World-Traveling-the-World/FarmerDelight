@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "stage=0": {
+      "model": "harvestkit:block/ice_churn_0"
+    },
+    "stage=1": {
+      "model": "harvestkit:block/ice_churn_1"
+    },
+    "stage=2": {
+      "model": "harvestkit:block/ice_churn_2"
+    }
+  }
+}

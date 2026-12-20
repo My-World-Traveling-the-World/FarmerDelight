@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "farmersdelight:mutton_chops"
+    },
+    {
+      "item": "harvestkit:bell_pepper"
+    },
+    {
+      "item": "harvestkit:chili_oil"
+    },
+    {
+      "item": "minecraft:stick"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:raw_lamb_skewer",
+    "count": 1
+  }
+}

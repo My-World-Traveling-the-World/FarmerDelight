@@ -1,0 +1,12 @@
+{
+  "type": "harvestkit:steaming",
+  "category": "food",
+  "ingredient": {
+    "item": "harvestkit:raw_chive_dumpling"
+  },
+  "cookingtime": 400,
+  "result": {
+    "id": "harvestkit:chive_dumpling",
+    "count": 2
+  }
+}

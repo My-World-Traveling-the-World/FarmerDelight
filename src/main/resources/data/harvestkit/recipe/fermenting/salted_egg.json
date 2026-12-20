@@ -1,0 +1,12 @@
+{
+  "type": "harvestkit:fermenting",
+  "category": "food",
+  "ingredient": {
+    "item": "harvestkit:brined_egg"
+  },
+  "cookingtime": 1200,
+  "result": {
+    "id": "harvestkit:salted_egg",
+    "count": 1
+  }
+}

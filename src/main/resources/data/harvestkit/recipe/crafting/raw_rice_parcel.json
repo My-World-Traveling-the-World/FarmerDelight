@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "harvestkit:perilla"
+    },
+    {
+      "item": "farmersdelight:rice"
+    },
+    {
+      "item": "farmersdelight:chicken_cuts"
+    },
+    {
+      "item": "harvestkit:soy_sauce"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:raw_rice_parcel",
+    "count": 1
+  }
+}

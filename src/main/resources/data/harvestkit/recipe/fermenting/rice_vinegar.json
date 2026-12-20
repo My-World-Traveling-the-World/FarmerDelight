@@ -1,0 +1,12 @@
+{
+  "type": "harvestkit:fermenting",
+  "category": "food",
+  "ingredient": {
+    "item": "farmersdelight:rice"
+  },
+  "cookingtime": 1200,
+  "result": {
+    "id": "harvestkit:rice_vinegar",
+    "count": 2
+  }
+}

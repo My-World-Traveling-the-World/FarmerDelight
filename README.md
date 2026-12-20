@@ -1,6 +1,8 @@
 # 农夫乐事：丰饶（Harvest Kit）
 
-Minecraft 1.21.1 Fabric 版 [Farmer’s Delight Refabricated](https://modrinth.com/mod/farmers-delight-refabricated) 的附属模组。使用前置的砧板、刀、炉灶、煎锅、厨锅和厨锅配方书，补充 50 种作物、34 种食材与餐饮物品，以及风干和发酵两种加工方式。
+Minecraft 1.21.1 Fabric 版 [Farmer’s Delight Refabricated](https://modrinth.com/mod/farmers-delight-refabricated) 的附属模组。使用前置的砧板、刀、炉灶、煎锅、厨锅和厨锅配方书，补充 50 种作物、112 种食材与餐饮物品，支持风干、发酵、隔水蒸、营火熏制和手摇制冷。
+
+**2.1 新增内容：** [肉蛋奶与调味料食谱](docs/kitchen.md)收录新增的 78 种物品。游戏内悬停食材可查看加工设备、产物及份数。
 
 ## 安装与升级
 
@@ -15,16 +17,19 @@ Minecraft 1.21.1 Fabric 版 [Farmer’s Delight Refabricated](https://modrinth.c
 3. 把藕片放上点燃的炉灶或煎锅可做脆藕片。也可以把藕片、生猪排、生姜、前置洋葱分别放入加热的厨锅，煮好后用碗盛出莲藕排骨汤。
 4. 厨锅餐食用碗，饮品用玻璃瓶。食用后返还容器；部分餐食提供前置的舒适或滋养效果。拿到关键食材可解锁对应厨锅或工作台配方。
 
-## 两种新设备
+## 五种加工设备
 
 - **风干架**：工作台第一排放三根农夫乐事绳子，第二排左右放木棍，第三排放木棍、绳子、木棍。露天且未淋雨时每份需 30 秒，遮挡或淋雨会暂停。番茄、葡萄、莓果、辣椒分别做成番茄干、葡萄干、莓果干、干辣椒。
 - **发酵桶**：农夫乐事帆布、原版木桶、黏液球从上到下排成一列。每份需 60 秒，不用热源。黄瓜、卷心菜类、豆类、碎辣椒分别做成酸黄瓜、酸菜、豆豉、辣椒酱。
+- **竹蒸笼**：工作台上排中间放竹子，中排放竹子、帆布、竹子，底排铺满竹子。从下到上摆放点燃的炉灶或营火、装水的炼药锅和蒸笼。每批 20 秒，出锅扣一格水。缺水或熄火只暂停，不损失进度。
+- **木熏柜**：工作台中心放铁栏杆，底排中间留空，其余七格放原木。熏柜正下方放点燃的营火，每批 30 秒；灵魂营火只需 15 秒。适合熏鲑鱼、香肠、鸡腿、奶酪和叉烧。
+- **手摇冰桶**：工作台中排放铁粒、木桶、铁粒，上排中间放木棍，底排中间放雪块。放在雪块或冰上，投入原料后空手右键搅拌 5 次，变绿后再右键取出。可以用鲜奶油做黄油，或用冰品浆做甜点。
 
-主手持原料右键投入一份，再次右键查看剩余时间。空手潜行右键取消并取回原料。完成时设备变绿并发声，右键领取成品。计时只在区块活动时推进。拆除时只掉落当前原料或成品，不同时产出两者。
+主手持原料右键投入一份。计时设备再次右键查看剩余时间。空手潜行右键取消并取回原料。完成时设备变绿并发声，右键领取成品。计时只在区块活动时推进。拆除时只掉落当前原料或成品，不同时产出两者。
 
 ## 菜谱速查
 
-厨锅每格一份原料，顺序不限；两份同种食材需分槽。以下 12 道菜和饮品均使用前置厨锅：
+厨锅每格一份原料，顺序不限；两份同种食材需分槽。下列是最初的 12 道厨锅菜和饮品，另有 [18 道新厨锅配方](docs/kitchen.md#厨锅)。
 
 - 莲藕排骨汤：藕片、生猪排、生姜、洋葱。
 - 酸菜鱼：酸菜、生鱼、生姜、干辣椒。
@@ -45,10 +50,19 @@ Minecraft 1.21.1 Fabric 版 [Farmer’s Delight Refabricated](https://modrinth.c
 
 将 `JAVA_HOME` 指向 JDK 21。使用项目的 Gradle Wrapper（9.4.1）和 Loom 1.16.3；旧 Loom 不能读取本版前置的 `classTweaker v2`。首次构建需要联网下载依赖。
 
-- Windows：`./gradlew.bat build`。Linux/macOS：`sh ./gradlew build`。运行包位于 `build/libs/harvestkit-2.0.0.jar`。
+- Windows：`./gradlew.bat build`。Linux/macOS：`sh ./gradlew build`。运行包位于 `build/libs/harvestkit-2.1.0.jar`。
 - `./gradlew.bat runGameTest` 仅运行服务端集成测试；`build` 也会执行。测试源集为 `src/gametest`，测试世界在 `build/run/gameTest`，不读取日常 `run/saves`。测试模组不会打入运行包。
 - `./gradlew.bat runClient` 用于手动检查客户端模型、界面与交互。请新建测试世界。
 
-配方放在 `src/main/resources/data/harvestkit/recipe/`。厨锅和切配直接用 `farmersdelight:cooking`、`farmersdelight:cutting`；炉灶和煎锅读取 `minecraft:campfire_cooking`。只有 `harvestkit:drying` 和 `harvestkit:fermenting` 是新增配方类型，复用原版单食材配方格式，`cookingtime` 按游戏刻计。每批次开始时确定产物，数据包重载只影响新批次。
+配方放在 `src/main/resources/data/harvestkit/recipe/`。厨锅和切配直接用 `farmersdelight:cooking`、`farmersdelight:cutting`；炉灶和煎锅读取 `minecraft:campfire_cooking`。`harvestkit` 下的 `drying`、`fermenting`、`steaming`、`smoke_curing`、`churning` 使用单食材配方格式，支持 `result.count`。`cookingtime` 按游戏刻计；手摇冰桶每次搅拌推进 20 刻，不随时间推进。每批次开始时确定产物，数据包重载只影响新批次。
 
-增加食物时在 `ModItems` 注册，并添加物品模型、贴图、中英翻译和配方；需要解锁时同步添加 `advancement/recipes/`。增加作物时更新 `ModCrops`、种子和食材标签、方块状态、8 阶段模型及贴图、掉落和翻译。`src/gametest` 校验内置作物和配方数量，增减内容时一并更新期望值。
+增加食物时在 `ModItems` 注册，并添加物品模型、贴图、中英翻译和配方；需要解锁时同步添加 `advancement/recipes/`。容器由物品的 `recipeRemainder` 决定。另按分类更新兼容标签：
+
+- `farmersdelight:meals`：碗装餐食
+- `farmersdelight:snacks`：可直接吃的小食
+- `farmersdelight:drinks`：瓶装饮品
+- `farmersdelight:sweets`：甜点
+
+增加作物时更新 `ModCrops`、种子和食材标签、方块状态、8 阶段模型及贴图、掉落和翻译。作物按分类进入 `harvestkit:leafy_greens`、`roots`、`legumes`、`berries`、`fruit`、`skewer_vegetables`，再由这些标签汇总进 `c:foods` 与 `c:crops`，供其他模组识别。
+
+`src/gametest` 校验内置作物数量、每条自有配方的唯一性与容器类型、作物掉落、砧板切片、厨锅盛装、风干暂停与发酵取放，增减内容时一并更新期望值。
