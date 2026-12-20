@@ -13,7 +13,7 @@ import net.minecraft.world.biome.Biome;
  * @param id       作物 ID，命名空间为 harvestkit
  * @param category 作物分类，决定生食数值与地图颜色
  * @param block    作物方块
- * @param seeds    种子物品
+ * @param seeds    播种物，豆类与收获物为同一物品
  * @param fruit    收获物物品
  * @param wild     可剪取、移植的野生植株
  * @param wildBiomes 自然生成的群系标签

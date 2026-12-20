@@ -1,6 +1,6 @@
 package farmerdelight.crop;
 
-/** 作物分类：只用于给生食定基础数值与挑地图颜色，不承载生长逻辑。 */
+/** 作物分类：决定生食数值和播种方式，不承载生长逻辑。 */
 public enum CropCategory {
     /** 叶菜与香草：生食收益低，多用于小炒、汤与沙拉 */
     LEAFY(2, 0.2F),

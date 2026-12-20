@@ -2,6 +2,7 @@ package farmerdelight;
 
 import farmerdelight.core.registry.ModBlocks;
 import farmerdelight.core.registry.ModIdentifier;
+import farmerdelight.crop.CropCategory;
 import farmerdelight.crop.ModCrops;
 import farmerdelight.processing.PreservingRecipe;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
@@ -9,9 +10,11 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.CropBlock;
 import net.minecraft.block.LeveledCauldronBlock;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.ItemUsageContext;
 import net.minecraft.item.Items;
 import net.minecraft.recipe.RecipeType;
 import net.minecraft.recipe.ShapelessRecipe;
@@ -25,7 +28,10 @@ import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.Heightmap;
@@ -101,6 +107,8 @@ public class HarvestKitGameTest implements FabricGameTest {
         test.assertEquals(ModCrops.all().size(), 50, "Crop count");
         for (var crop : ModCrops.all()) {
             var state = crop.block().getDefaultState();
+            test.assertTrue((crop.seeds() == crop.fruit()) == (crop.category() == CropCategory.LEGUME),
+                    "Only legumes should be their own seeds: " + crop.id());
             test.assertTrue(crop.block().asItem() == crop.seeds(), crop.id().toString());
             test.assertTrue(crop.block().getPickStack(world, test.getAbsolutePos(POS), state).isOf(crop.seeds()),
                     "Pick block should return this crop's own seed: " + crop.id());
@@ -108,7 +116,12 @@ public class HarvestKitGameTest implements FabricGameTest {
             test.assertTrue(unripe.size() == 1 && unripe.getFirst().isOf(crop.seeds()), "Unripe: " + crop.id());
             var ripe = Block.getDroppedStacks(state.with(CropBlock.AGE, 7), world, test.getAbsolutePos(POS), null);
             test.assertTrue(ripe.stream().anyMatch(stack -> stack.isOf(crop.fruit())), "Ripe: " + crop.id());
-            test.assertTrue(ripe.stream().anyMatch(stack -> stack.isOf(crop.seeds())), "No seeds: " + crop.id());
+            if (crop.category() == CropCategory.LEGUME) {
+                test.assertTrue(ripe.stream().allMatch(stack -> stack.isOf(crop.fruit()))
+                        && ripe.stream().mapToInt(ItemStack::getCount).sum() >= 2, "Ripe beans: " + crop.id());
+            } else {
+                test.assertTrue(ripe.stream().anyMatch(stack -> stack.isOf(crop.seeds())), "No seeds: " + crop.id());
+            }
         }
         var cutting = (CuttingBoardRecipe) recipes.get(ModIdentifier.of("cutting/lotus_slices")).orElseThrow().value();
         var input = new CuttingBoardRecipeInput(item("lotus_root").getDefaultStack(), ModItems.IRON_KNIFE.get().getDefaultStack());
@@ -117,6 +130,27 @@ public class HarvestKitGameTest implements FabricGameTest {
         test.assertEquals(slices.getCount(), 2, "Slices per root");
         var grilling = recipes.getFirstMatch(RecipeType.CAMPFIRE_COOKING, new SingleStackRecipeInput(slices), world);
         test.assertTrue(grilling.orElseThrow().value().getResult(world.getRegistryManager()).isOf(item("lotus_chips")), "Grill slices");
+        test.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void plantAndEatBeans(TestContext test) {
+        var player = test.createMockPlayer(GameMode.SURVIVAL);
+        test.setBlockState(POS.down(), Blocks.FARMLAND);
+        var soil = test.getAbsolutePos(POS.down());
+        var hit = new BlockHitResult(Vec3d.ofBottomCenter(soil.up()), Direction.UP, soil, false);
+        for (var crop : ModCrops.all()) {
+            if (crop.category() != CropCategory.LEGUME) continue;
+            test.assertTrue(item(crop.id().getPath() + "_seeds") == crop.fruit(), "Legacy seed: " + crop.id());
+            var beans = new ItemStack(crop.fruit(), 2);
+            test.assertTrue(beans.contains(DataComponentTypes.FOOD), "Not edible: " + crop.id());
+            test.assertTrue(beans.isIn(TagKey.of(RegistryKeys.ITEM, ModIdentifier.of("seeds"))), "Seed tag: " + crop.id());
+            player.setStackInHand(Hand.MAIN_HAND, beans);
+            beans.useOnBlock(new ItemUsageContext(player, Hand.MAIN_HAND, hit));
+            test.assertTrue(test.getBlockState(POS).isOf(crop.block()) && beans.getCount() == 1,
+                    "Plant one bean: " + crop.id());
+            test.setBlockState(POS, Blocks.AIR);
+        }
         test.complete();
     }
 
@@ -136,8 +170,13 @@ public class HarvestKitGameTest implements FabricGameTest {
             test.assertTrue(crop.wild().asItem().getDefaultStack().isIn(TagKey.of(RegistryKeys.ITEM, wildTag)),
                     "Wild item tag: " + crop.id());
             var drops = Block.getDroppedStacks(state, world, pos, null);
-            test.assertTrue(drops.size() == 2 && drops.stream().anyMatch(s -> s.isOf(crop.seeds()))
-                    && drops.stream().anyMatch(s -> s.isOf(crop.fruit())), "Harvest: " + crop.id());
+            if (crop.category() == CropCategory.LEGUME) {
+                test.assertTrue(drops.size() == 1 && drops.getFirst().isOf(crop.fruit())
+                        && drops.getFirst().getCount() == 2, "Wild beans: " + crop.id());
+            } else {
+                test.assertTrue(drops.size() == 2 && drops.stream().anyMatch(s -> s.isOf(crop.seeds()))
+                        && drops.stream().anyMatch(s -> s.isOf(crop.fruit())), "Harvest: " + crop.id());
+            }
             var sheared = Block.getDroppedStacks(state, world, pos, null, null, Items.SHEARS.getDefaultStack());
             test.assertTrue(sheared.size() == 1 && sheared.getFirst().isOf(crop.wild().asItem()), "Shear: " + crop.id());
             var habitats = biomes.getEntryList(crop.wildBiomes()).orElseThrow();

@@ -10,26 +10,8 @@
       "bonus_rolls": 0.0,
       "entries": [
         {
-          "type": "minecraft:alternatives",
-          "children": [
-            {
-              "type": "minecraft:item",
-              "conditions": [
-                {
-                  "block": "harvestkit:lentil",
-                  "condition": "minecraft:block_state_property",
-                  "properties": {
-                    "age": "7"
-                  }
-                }
-              ],
-              "name": "harvestkit:lentil"
-            },
-            {
-              "type": "minecraft:item",
-              "name": "harvestkit:lentil_seeds"
-            }
-          ]
+          "type": "minecraft:item",
+          "name": "harvestkit:lentil"
         }
       ],
       "rolls": 1.0
@@ -59,7 +41,7 @@
               }
             }
           ],
-          "name": "harvestkit:lentil_seeds"
+          "name": "harvestkit:lentil"
         }
       ],
       "rolls": 1.0

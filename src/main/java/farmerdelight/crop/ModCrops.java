@@ -19,7 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 作物注册表：把每种作物登记成「作物方块 + 种子 + 果实 + 野生植株」。
+ * 作物注册表：豆类直接播种收获物，其他作物另有种子。
  * <p>
  * 耕地作物按原版规则生长；野生植株使用农夫乐事的移植和骨粉扩散逻辑。
  * 生食数值按分类给默认值，避免几十种作物各写一遍食物属性。
@@ -78,7 +78,7 @@ public final class ModCrops {
     }
 
     /**
-     * 按同一分类批量登记一组作物。分类只影响生食数值与地图颜色，不影响生长速度。
+     * 按同一分类批量登记一组作物。分类决定生食数值与播种方式，不影响生长速度。
      *
      * @param sink     收集作物定义的列表，不能为 null
      * @param category 作物分类，不能为 null
@@ -92,21 +92,25 @@ public final class ModCrops {
                 .saturationModifier(category.saturationModifier())
                 .build();
 
-        // 方块构造时需要种子，种子构造时又需要方块，因此先用一格数组占位再回填
         for (String path : paths) {
-            Item[] seedHolder = new Item[1];
             Identifier id = ModIdentifier.of(path);
             Block block = Registry.register(Registries.BLOCK, id, new HarvestKitCropBlock(
-                    AbstractBlock.Settings.copy(Blocks.WHEAT).mapColor(color),
-                    () -> seedHolder[0]));
-            Item seeds = Items.register(ModIdentifier.of(path + "_seeds"),
-                    new AliasedBlockItem(block, new Item.Settings()));
-            seedHolder[0] = seeds;
-            Item fruit = Registry.register(Registries.ITEM, id, new Item(new Item.Settings().food(food)));
+                    AbstractBlock.Settings.copy(Blocks.WHEAT).mapColor(color)));
+            Item.Settings foodSettings = new Item.Settings().food(food);
+            Identifier seedId = ModIdentifier.of(path + "_seeds");
+            Item fruit;
+            if (category == CropCategory.LEGUME) {
+                fruit = Items.register(id, new AliasedBlockItem(block, foodSettings));
+                // 旧存档里的独立种子按豆粒读取，不再注册第二个物品。
+                Registries.ITEM.addAlias(seedId, id);
+            } else {
+                Items.register(seedId, new AliasedBlockItem(block, new Item.Settings()));
+                fruit = Registry.register(Registries.ITEM, id, new Item(foodSettings));
+            }
             Block wild = Registry.register(Registries.BLOCK, id.withPrefixedPath("wild_"),
                     new WildCropBlock(StatusEffects.SATURATION, 1, AbstractBlock.Settings.copy(Blocks.POPPY).mapColor(color)));
             Items.register(wild);
-            sink.add(new CropDefinition(id, category, block, seeds, fruit, wild));
+            sink.add(new CropDefinition(id, category, block, block.asItem(), fruit, wild));
         }
     }
 }

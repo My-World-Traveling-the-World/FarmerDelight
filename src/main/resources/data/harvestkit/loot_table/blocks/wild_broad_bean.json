@@ -26,29 +26,15 @@
             },
             {
               "type": "minecraft:item",
-              "name": "harvestkit:broad_bean_seeds"
+              "name": "harvestkit:broad_bean",
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": 2
+                }
+              ]
             }
           ]
-        }
-      ]
-    },
-    {
-      "rolls": 1,
-      "conditions": [
-        {
-          "condition": "minecraft:inverted",
-          "term": {
-            "condition": "minecraft:match_tool",
-            "predicate": {
-              "items": "#c:tools/shear"
-            }
-          }
-        }
-      ],
-      "entries": [
-        {
-          "type": "minecraft:item",
-          "name": "harvestkit:broad_bean"
         }
       ]
     }
