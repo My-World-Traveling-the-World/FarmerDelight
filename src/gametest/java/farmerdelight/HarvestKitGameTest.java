@@ -57,6 +57,10 @@ import static vectorwing.farmersdelight.common.registry.ModBlocks.STOVE;
 public class HarvestKitGameTest implements FabricGameTest {
     /** 测试结构内的相对坐标，设备下方预留两格放置水锅和热源。 */
     private static final BlockPos POS = new BlockPos(2, 2, 2);
+    /** 炸制小食直接进输出格，不用容器；炸鱿鱼圈仍按碗装餐食盛出。 */
+    private static final java.util.Set<String> FRIED_SNACKS = java.util.Set.of(
+            "cooking/french_fries", "cooking/chicken_nuggets", "cooking/fried_chicken", "cooking/spring_roll",
+            "cooking/onion_rings", "cooking/fried_fish", "cooking/eggplant_tempura");
     /** 厨锅饮品配方路径，盛装时必须使用玻璃瓶。 */
     private static final java.util.Set<String> COOKING_DRINKS = java.util.Set.of(
             "cooking/juice", "cooking/ginger_tea", "cooking/eggnog", "cooking/golden_milk",
@@ -85,7 +89,7 @@ public class HarvestKitGameTest implements FabricGameTest {
         var recipes = world.getRecipeManager();
         var ours = recipes.values().stream().filter(r -> r.id().getNamespace().equals("harvestkit")).toList();
         // 用当前内置配方总数检查是否有资源漏装；下方的匹配检查还会考虑其他命名空间。
-        test.assertEquals(ours.size(), 350, "Recipe count");
+        test.assertEquals(ours.size(), 355, "Recipe count");
         for (var entry : ours) {
             var recipe = entry.value();
             test.assertTrue(!recipe.isEmpty(), "Unresolved ingredients: " + entry.id());
@@ -118,7 +122,18 @@ public class HarvestKitGameTest implements FabricGameTest {
                 var matches = recipes.getAllMatches(ModRecipeTypes.COOKING.get(), new RecipeWrapper(slots), world);
                 test.assertTrue(matches.size() == 1 && matches.getFirst().id().equals(entry.id()),
                         "Conflicting pot recipe: " + entry.id() + " -> " + matches);
-                // 厨锅饮品用玻璃瓶盛装，其余厨锅配方都应使用碗。
+                if (FRIED_SNACKS.contains(entry.id().getPath())) {
+                    test.assertTrue(pot.getOutputContainer().isEmpty(), "Snack needs a container: " + entry.id());
+                    long oil = pot.getIngredients().stream().filter(i -> i.test(item("cooking_oil").getDefaultStack())).count();
+                    test.assertEquals(oil, 1L, "Oil per batch: " + entry.id());
+                    test.assertEquals(pot.getCookTime(), 200, "Frying time: " + entry.id());
+                    var raw = CraftingRecipeInput.create(3, 2, java.util.stream.IntStream.range(0, 6)
+                            .mapToObj(slots::getStackInSlot).toList());
+                    test.assertTrue(recipes.getFirstMatch(RecipeType.CRAFTING, raw, world).isEmpty(),
+                            "Frying bypassed heat: " + entry.id());
+                    continue;
+                }
+                // 厨锅饮品用玻璃瓶盛装，其余餐食使用碗。
                 Item container = COOKING_DRINKS.contains(entry.id().getPath()) ? Items.GLASS_BOTTLE : Items.BOWL;
                 test.assertTrue(pot.getOutputContainer().isOf(container), "Container: " + entry.id());
             }
@@ -161,6 +176,93 @@ public class HarvestKitGameTest implements FabricGameTest {
         var grilling = recipes.getFirstMatch(RecipeType.CAMPFIRE_COOKING, new SingleStackRecipeInput(slices), world);
         test.assertTrue(grilling.orElseThrow().value().getResult(world.getRegistryManager()).isOf(item("lotus_chips")), "Grill slices");
         test.complete();
+    }
+
+    /** 所有作物的播种物都能单粒压榨，也能和小麦种子混合合成同一种油。 */
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void oilSources(TestContext test) {
+        var world = test.getWorld();
+        var recipes = world.getRecipeManager();
+        var pressParts = CraftingRecipeInput.create(3, 3, List.of(
+                Items.STICK.getDefaultStack(), Items.IRON_INGOT.getDefaultStack(), Items.STICK.getDefaultStack(),
+                ItemStack.EMPTY, Items.OAK_PLANKS.getDefaultStack(), ItemStack.EMPTY,
+                ItemStack.EMPTY, Items.BARREL.getDefaultStack(), ItemStack.EMPTY));
+        var presses = recipes.getAllMatches(RecipeType.CRAFTING, pressParts, world);
+        test.assertEquals(presses.size(), 1, "Oil press crafting conflict");
+        test.assertTrue(presses.getFirst().value().craft(pressParts, world.getRegistryManager())
+                .isOf(ModBlocks.OIL_PRESS.asItem()), "Oil press cannot be crafted");
+        List<Item> sources = new ArrayList<>(List.of(Items.WHEAT_SEEDS, Items.PUMPKIN_SEEDS, Items.MELON_SEEDS,
+                Items.BEETROOT_SEEDS, Items.TORCHFLOWER_SEEDS, Items.COCOA_BEANS, item("coffee"),
+                ModItems.CABBAGE_SEEDS.get(), ModItems.TOMATO_SEEDS.get(), ModItems.RICE.get()));
+        ModCrops.all().forEach(crop -> sources.add(crop.seeds()));
+        for (Item source : sources) {
+            var one = new SingleStackRecipeInput(source.getDefaultStack());
+            var press = recipes.getFirstMatch(PreservingRecipe.Method.PRESSING.type(), one, world).orElseThrow();
+            var pressed = press.value().craft(one, world.getRegistryManager());
+            test.assertTrue(pressed.isOf(item("cooking_oil")) && pressed.getCount() == 1, "Press: " + source);
+            var two = CraftingRecipeInput.create(2, 1, List.of(source.getDefaultStack(), Items.WHEAT_SEEDS.getDefaultStack()));
+            var matches = recipes.getAllMatches(RecipeType.CRAFTING, two, world);
+            test.assertEquals(matches.size(), 1, "Mixed seeds: " + source);
+            var oil = matches.getFirst().value().craft(two, world.getRegistryManager());
+            test.assertTrue(ItemStack.areEqual(oil, pressed), "Different oils: " + source);
+        }
+        var peanuts = CraftingRecipeInput.create(2, 1, List.of(item("peanut").getDefaultStack(), item("peanut").getDefaultStack()));
+        test.assertEquals(recipes.getFirstMatch(RecipeType.CRAFTING, peanuts, world).orElseThrow().id(),
+                ModIdentifier.of("crafting/cooking_oil"), "Old peanut recipe");
+        test.complete();
+    }
+
+    /** 榨油机拒收非油料，取消退还豆粒；等待不代替手压，成品只可取一次。 */
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 120)
+    public void pressOilByHand(TestContext test) {
+        var player = test.createMockPlayer(GameMode.SURVIVAL);
+        test.setBlockState(POS, ModBlocks.OIL_PRESS);
+        player.setStackInHand(Hand.MAIN_HAND, Items.STONE.getDefaultStack());
+        test.useBlock(POS, player);
+        test.assertTrue(player.getMainHandStack().isOf(Items.STONE), "Press accepted stone");
+        player.setStackInHand(Hand.MAIN_HAND, item("soybean").getDefaultStack());
+        test.useBlock(POS, player);
+        test.useBlock(POS, player);
+        player.setSneaking(true);
+        test.useBlock(POS, player);
+        test.assertTrue(player.getMainHandStack().isOf(item("soybean")), "Cancelled press lost bean");
+        player.setSneaking(false);
+        test.useBlock(POS, player);
+        test.assertTrue(player.getMainHandStack().isEmpty(), "Bean not consumed");
+        test.runAtTick(80, () -> {
+            for (int i = 0; i < 3; i++) test.useBlock(POS, player);
+            test.assertTrue(player.getMainHandStack().isEmpty(), "Press finished early");
+            test.useBlock(POS, player);
+            test.useBlock(POS, player);
+            test.assertEquals(player.getInventory().count(item("cooking_oil")), 1, "Oil per bean");
+            test.complete();
+        });
+    }
+
+    /** 先冷锅放油，再点火；一批消耗一份油，鸡块直接出锅两份。 */
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 500)
+    public void deepFryChicken(TestContext test) {
+        var stove = STOVE.get().getDefaultState();
+        test.setBlockState(POS.down(), stove.with(Properties.LIT, false));
+        test.setBlockState(POS, COOKING_POT.get());
+        CookingPotBlockEntity pot = test.getBlockEntity(POS);
+        var slots = pot.getInventory();
+        slots.setStackInSlot(0, ModItems.CHICKEN_CUTS.get().getDefaultStack());
+        slots.setStackInSlot(1, Items.WHEAT.getDefaultStack());
+        test.assertTrue(test.getWorld().getRecipeManager().getFirstMatch(ModRecipeTypes.COOKING.get(),
+                new RecipeWrapper(slots), test.getWorld()).isEmpty(), "Nuggets without oil");
+        slots.setStackInSlot(2, new ItemStack(item("cooking_oil"), 2));
+        test.runAtTick(220, () -> {
+            test.assertEquals(slots.getStackInSlot(2).getCount(), 2, "Cold pot consumed oil");
+            test.setBlockState(POS.down(), stove.with(Properties.LIT, true));
+        });
+        test.runAtTick(440, () -> {
+            var snack = slots.getStackInSlot(CookingPotBlockEntity.OUTPUT_SLOT);
+            test.assertTrue(snack.isOf(item("chicken_nuggets")) && snack.getCount() == 2, "Nuggets without bowl");
+            test.assertEquals(slots.getStackInSlot(2).getCount(), 1, "Oil cost");
+            test.assertTrue(slots.getStackInSlot(0).isEmpty() && slots.getStackInSlot(1).isEmpty(), "Unused ingredients");
+            test.complete();
+        });
     }
 
     /**

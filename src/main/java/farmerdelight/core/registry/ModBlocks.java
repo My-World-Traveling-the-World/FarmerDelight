@@ -32,11 +32,13 @@ public final class ModBlocks {
     public static final PreservingBlock SMOKEHOUSE = register("smokehouse", Method.SMOKE_CURING);
     /** 手摇冰桶，仅在冰或雪块上接受手动搅拌。 */
     public static final PreservingBlock ICE_CHURN = register("ice_churn", Method.CHURNING);
+    /** 手动榨油机，无需热源或冷源。 */
+    public static final PreservingBlock OIL_PRESS = register("oil_press", Method.PRESSING);
     /** 所有加工设备共用的批次存储类型；新设备也必须加入它的有效方块列表。 */
     public static final BlockEntityType<PreservingBlockEntity> PRESERVING = Registry.register(
             Registries.BLOCK_ENTITY_TYPE, ModIdentifier.of("preserving"),
             BlockEntityType.Builder.create(PreservingBlockEntity::new, DRYING_RACK, FERMENTATION_BARREL,
-                    BAMBOO_STEAMER, SMOKEHOUSE, ICE_CHURN).build(null));
+                    BAMBOO_STEAMER, SMOKEHOUSE, ICE_CHURN, OIL_PRESS).build(null));
 
     /** 按登记顺序收集储物箱，供创造栏展示。 */
     private static final List<Block> CRATES = new ArrayList<>();

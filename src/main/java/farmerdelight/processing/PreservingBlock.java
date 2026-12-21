@@ -37,6 +37,10 @@ public final class PreservingBlock extends BlockWithEntity {
     private static final VoxelShape CHURN = VoxelShapes.union(
             createCuboidShape(1, 0, 1, 15, 12, 15), createCuboidShape(7, 12, 7, 9, 15, 9),
             createCuboidShape(4, 14, 7, 12, 16, 9));
+    /** 榨油机的木槽、压盘、螺杆与横柄。 */
+    private static final VoxelShape PRESS = VoxelShapes.union(
+            createCuboidShape(1, 0, 1, 15, 9, 15), createCuboidShape(2, 9, 2, 14, 11, 14),
+            createCuboidShape(6, 11, 6, 10, 14, 10), createCuboidShape(1, 14, 7, 15, 16, 9));
     /** 按 {@code method} 枚举名和方块设置重建设备，不包含某个位置的批次数据。 */
     private static final MapCodec<PreservingBlock> CODEC = RecordCodecBuilder.mapCodec(
             instance -> instance.group(
@@ -100,11 +104,12 @@ public final class PreservingBlock extends BlockWithEntity {
      */
     @Override
     protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        // 风干架、蒸笼和冰桶的模型未占满整格，分别使用各自的轮廓。
+        // 风干架、蒸笼、冰桶和榨油机的模型未占满整格，分别使用各自的轮廓。
         return switch (method) {
             case DRYING -> RACK;
             case STEAMING -> STEAMER;
             case CHURNING -> CHURN;
+            case PRESSING -> PRESS;
             // 发酵桶和木熏柜的外壳占满整格。
             default -> VoxelShapes.fullCube();
         };

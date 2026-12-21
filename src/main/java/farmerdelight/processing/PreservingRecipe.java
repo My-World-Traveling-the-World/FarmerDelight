@@ -29,7 +29,14 @@ public final class PreservingRecipe extends AbstractCookingRecipe {
         /** 营火熏制，默认 600 游戏刻（普通营火 30 秒，灵魂营火 15 秒）。 */
         SMOKE_CURING("smoke_curing", 600),
         /** 手摇制冷，默认 100 游戏刻的工作量，每次搅拌推进 20 刻，共需 5 次。 */
-        CHURNING("churning", 100);
+        CHURNING("churning", 100),
+        /** 手动榨油，每次下压推进 20 刻，默认三次。 */
+        PRESSING("pressing", 60);
+
+        /** 手动加工只接受空手操作，不预约方块刻。 */
+        public boolean isManual() {
+            return this == CHURNING || this == PRESSING;
+        }
 
         private final Identifier id;
         private final RecipeType<PreservingRecipe> type = new RecipeType<>() {
@@ -64,6 +71,7 @@ public final class PreservingRecipe extends AbstractCookingRecipe {
                 case STEAMING -> ModBlocks.BAMBOO_STEAMER;
                 case SMOKE_CURING -> ModBlocks.SMOKEHOUSE;
                 case CHURNING -> ModBlocks.ICE_CHURN;
+                case PRESSING -> ModBlocks.OIL_PRESS;
             };
         }
 

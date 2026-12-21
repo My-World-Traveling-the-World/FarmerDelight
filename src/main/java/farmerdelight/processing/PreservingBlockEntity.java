@@ -29,7 +29,7 @@ public final class PreservingBlockEntity extends BlockEntity {
     private ItemStack stack = ItemStack.EMPTY;
     /** 投料时锁定的产物快照，仅加工中非空，不能直接领取。 */
     private ItemStack pending = ItemStack.EMPTY;
-    /** 剩余工作量，单位为游戏刻；手摇冰桶按搅拌次数扣减。 */
+    /** 剩余工作量，单位为游戏刻；手动设备按操作次数扣减。 */
     private int remaining;
 
     /**
@@ -43,7 +43,7 @@ public final class PreservingBlockEntity extends BlockEntity {
     }
 
     /**
-     * 根据批次状态和玩家主手处理投料、取消、领取或搅拌，未结束时提示进度或暂停原因。
+     * 根据批次状态和玩家主手处理投料、取消、领取或手动加工，未结束时提示进度或暂停原因。
      *
      * @param world 设备所在的服务端世界，不能为 null
      * @param method 与设备方块一致的加工方式，不能为 null
@@ -67,26 +67,27 @@ public final class PreservingBlockEntity extends BlockEntity {
             // 每批只用一份原料，创造模式保留手中的原物品。
             stack = held.splitUnlessCreative(1, player);
             setStage(world, 1);
-            // 手摇冰桶完全依赖玩家操作，不能靠等待获得进度。
-            if (method != Method.CHURNING) schedule(world);
+            // 手动设备完全依赖玩家操作，不能靠等待获得进度。
+            if (!method.isManual()) schedule(world);
         } else if (pending.isEmpty() || (held.isEmpty() && player.isSneaking())) {
             // 成品可直接领取；加工中仅空手潜行才取消并退回原料，背包放不下时掉在地上。
             player.getInventory().offerOrDrop(take());
             setStage(world, 0);
             return;
-        } else if (method == Method.CHURNING && held.isEmpty() && pauseReason(world, method) == null) {
-            // 冷源有效时，空手操作才算一次搅拌；在桶顶中心喷出雪花作为反馈。
+        } else if (method.isManual() && held.isEmpty() && pauseReason(world, method) == null) {
+            // 榨油机挤出金色油滴，冰桶喷出雪花。
             world.playSound(null, pos, SoundEvents.BLOCK_WOODEN_BUTTON_CLICK_ON, SoundCategory.BLOCKS, 0.6F, 0.9F);
-            world.spawnParticles(ParticleTypes.SNOWFLAKE, pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5,
+            world.spawnParticles(method == Method.PRESSING ? ParticleTypes.FALLING_HONEY : ParticleTypes.SNOWFLAKE,
+                    pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5,
                     6, 0.2, 0.1, 0.2, 0.01);
-            // 一次搅拌抵 20 游戏刻的工作量，不要求两次操作之间等待一秒。
+            // 一次手动操作抵 20 游戏刻的工作量，不要求两次操作之间等待一秒。
             progress(world, method, 20);
-            // 最后一次搅拌只完成加工，留待下次领取，也不再读取已清空的产物快照。
+            // 最后一次操作只完成加工，留待下次领取，也不再读取已清空的产物快照。
             if (pending.isEmpty()) return;
         }
         String reason = pauseReason(world, method);
-        // 冰桶显示还需搅拌的次数，其余设备显示按常速折算的剩余秒数。
-        String message = method == Method.CHURNING ? "message.harvestkit.turns" : "message.harvestkit.processing";
+        // 手动设备显示剩余操作次数，其余设备显示按常速折算的剩余秒数。
+        String message = method.isManual() ? "message.harvestkit.turns" : "message.harvestkit.processing";
         // 暂停时优先提示缺少的条件；否则按每单位 20 刻向上取整，避免尚未完成就显示 0。
         player.sendMessage(reason == null ? Text.translatable(message, pending.getName(), (remaining + 19) / 20)
                 : Text.translatable(reason), true);
@@ -100,11 +101,11 @@ public final class PreservingBlockEntity extends BlockEntity {
      * @return 暂停原因的翻译键；环境满足要求时为 null
      */
     private String pauseReason(ServerWorld world, Method method) {
-        // 风干检查上方天气，熏制、蒸制和制冷检查下方设施，发酵不依赖环境。
+        // 风干检查上方天气，熏制、蒸制和制冷检查下方设施，发酵和榨油不依赖环境。
         return switch (method) {
             // 以架顶的空气格为准，遮挡天空或该处正在淋雨都会暂停。
             case DRYING -> !world.isSkyVisible(pos.up()) || world.hasRain(pos.up()) ? "message.harvestkit.needs_sky" : null;
-            case FERMENTING -> null;
+            case FERMENTING, PRESSING -> null;
             // 木熏柜只接受紧贴下方的点燃营火，普通炉灶不能代替烟源。
             case SMOKE_CURING -> CampfireBlock.isLitCampfire(world.getBlockState(pos.down()))
                     ? null : "message.harvestkit.needs_smoke";
@@ -132,8 +133,8 @@ public final class PreservingBlockEntity extends BlockEntity {
      * @param method 与设备方块一致的加工方式，不能为 null
      */
     void advance(ServerWorld world, Method method) {
-        // 取消或完成后可能还有旧回调；手摇设备也不能由方块刻推进。
-        if (pending.isEmpty() || method == Method.CHURNING) return;
+        // 取消或完成后可能还有旧回调；手动设备也不能由方块刻推进。
+        if (pending.isEmpty() || method.isManual()) return;
         // 暂停期间既不扣减工作量，也不生成正在加工的粒子。
         if (pauseReason(world, method) == null) {
             boolean soul = method == Method.SMOKE_CURING && world.getBlockState(pos.down()).isOf(Blocks.SOUL_CAMPFIRE);

@@ -1,6 +1,7 @@
 package farmerdelight;
 
 import farmerdelight.core.registry.ModBlocks;
+import farmerdelight.core.registry.ModItems;
 import farmerdelight.crop.CropDefinition;
 import farmerdelight.crop.ModCrops;
 import farmerdelight.processing.PreservingBlock;
@@ -37,6 +38,9 @@ public final class HarvestKitClient implements ClientModInitializer {
             // 设备的使用说明只依赖翻译键，尚未进入世界时也能显示。
             if (stack.getItem() instanceof BlockItem item && item.getBlock() instanceof PreservingBlock block) {
                 lines.add(Text.translatable(block.getTranslationKey() + ".hint").formatted(Formatting.GRAY));
+            }
+            if (stack.isOf(ModItems.COOKING_OIL)) {
+                lines.add(Text.translatable("tooltip.harvestkit.frying").formatted(Formatting.GOLD));
             }
             var world = MinecraftClient.getInstance().world;
             // 未加载世界时没有可查询的配方，保留上面的设备说明。

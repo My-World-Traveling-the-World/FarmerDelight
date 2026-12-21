@@ -23,6 +23,9 @@ public final class ModItems {
     /** 按登记顺序收集物品，供创造栏按同一顺序展示。 */
     private static final List<Item> ITEMS = new ArrayList<>();
 
+    /** 所有油料共用同一份食用油，不区分来源。 */
+    public static final Item COOKING_OIL = new Item(new Item.Settings());
+
     private ModItems() {}
 
     /**
@@ -191,7 +194,7 @@ public final class ModItems {
         ingredient("chorus_sauce");
         ingredient("black_tea_leaves");
         ingredient("roasted_coffee");
-        ingredient("cooking_oil");
+        add("cooking_oil", COOKING_OIL);
         ingredient("bread_slice");
         snack("toast", 5);
         snack("tortilla", 4);
@@ -206,6 +209,9 @@ public final class ModItems {
         snack("chicken_nuggets", 6);
         snack("french_fries", 5);
         snack("fried_chicken", 8);
+        snack("onion_rings", 5);
+        snack("fried_fish", 7);
+        snack("eggplant_tempura", 4);
         snack("spring_roll", 6);
         snack("candy_cane", 2);
         snack("marshmallow", 2);
