@@ -57,6 +57,11 @@ import static vectorwing.farmersdelight.common.registry.ModBlocks.STOVE;
 public class HarvestKitGameTest implements FabricGameTest {
     /** 测试结构内的相对坐标，设备下方预留两格放置水锅和热源。 */
     private static final BlockPos POS = new BlockPos(2, 2, 2);
+    /** 厨锅饮品配方路径，盛装时必须使用玻璃瓶。 */
+    private static final java.util.Set<String> COOKING_DRINKS = java.util.Set.of(
+            "cooking/juice", "cooking/ginger_tea", "cooking/eggnog", "cooking/golden_milk",
+            "cooking/green_tea", "cooking/black_tea", "cooking/dandelion_tea", "cooking/hibiscus_tea",
+            "cooking/rose_hip_tea", "cooking/coffee_cup", "cooking/chorus_tea");
 
     /**
      * 按本模组路径查找测试物品，缺失时立即中止用例。
@@ -80,7 +85,7 @@ public class HarvestKitGameTest implements FabricGameTest {
         var recipes = world.getRecipeManager();
         var ours = recipes.values().stream().filter(r -> r.id().getNamespace().equals("harvestkit")).toList();
         // 用当前内置配方总数检查是否有资源漏装；下方的匹配检查还会考虑其他命名空间。
-        test.assertEquals(ours.size(), 117, "Recipe count");
+        test.assertEquals(ours.size(), 350, "Recipe count");
         for (var entry : ours) {
             var recipe = entry.value();
             test.assertTrue(!recipe.isEmpty(), "Unresolved ingredients: " + entry.id());
@@ -113,8 +118,8 @@ public class HarvestKitGameTest implements FabricGameTest {
                 var matches = recipes.getAllMatches(ModRecipeTypes.COOKING.get(), new RecipeWrapper(slots), world);
                 test.assertTrue(matches.size() == 1 && matches.getFirst().id().equals(entry.id()),
                         "Conflicting pot recipe: " + entry.id() + " -> " + matches);
-                // 这四道厨锅饮品用玻璃瓶盛装，其余厨锅配方都应使用碗。
-                Item container = entry.id().getPath().matches("cooking/(juice|ginger_tea|eggnog|golden_milk)") ? Items.GLASS_BOTTLE : Items.BOWL;
+                // 厨锅饮品用玻璃瓶盛装，其余厨锅配方都应使用碗。
+                Item container = COOKING_DRINKS.contains(entry.id().getPath()) ? Items.GLASS_BOTTLE : Items.BOWL;
                 test.assertTrue(pot.getOutputContainer().isOf(container), "Container: " + entry.id());
             }
         }
@@ -126,7 +131,7 @@ public class HarvestKitGameTest implements FabricGameTest {
             test.assertTrue(drops.size() == 1 && drops.getFirst().isOf(block.asItem()), "Station loot: " + method);
         }
         // 作物总数按品种计，不把种子和野生变体另算作新品种。
-        test.assertEquals(ModCrops.all().size(), 50, "Crop count");
+        test.assertEquals(ModCrops.all().size(), 62, "Crop count");
         for (var crop : ModCrops.all()) {
             var state = crop.block().getDefaultState();
             test.assertTrue((crop.seeds() == crop.fruit()) == (crop.category() == CropCategory.LEGUME),

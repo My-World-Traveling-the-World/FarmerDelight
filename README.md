@@ -1,8 +1,8 @@
 # 农夫乐事：丰饶（Harvest Kit）
 
-Minecraft 1.21.1 Fabric 版 [Farmer’s Delight Refabricated](https://modrinth.com/mod/farmers-delight-refabricated) 的附属模组。使用前置的砧板、刀、炉灶、煎锅、厨锅和厨锅配方书，补充 50 种作物、112 种食材与餐饮物品，支持风干、发酵、隔水蒸、营火熏制和手摇制冷。
+Minecraft 1.21.1 Fabric 版 [Farmer’s Delight Refabricated](https://modrinth.com/mod/farmers-delight-refabricated) 的附属模组。使用前置的砧板、刀、炉灶、煎锅、厨锅和厨锅配方书，补充 62 种作物，以及茶咖、三维食材、油炸、发酵酒饮、储物箱和早期刀具。支持风干、发酵、隔水蒸、营火熏制和手摇制冷。
 
-**2.1 新增内容：** [肉蛋奶与调味料食谱](docs/kitchen.md)收录新增的 78 种物品。游戏内悬停食材可查看加工设备、产物及份数。
+**2.2 新增内容：** [多方乐事食谱](docs/delights.md)把只需原版与农夫乐事就能运行的乐事玩法收进本模组。2.1 的 [肉蛋奶与调味料食谱](docs/kitchen.md)仍然可用。游戏内悬停食材可查看加工设备、产物及份数。
 
 ## 安装与升级
 
@@ -12,7 +12,7 @@ Minecraft 1.21.1 Fabric 版 [Farmer’s Delight Refabricated](https://modrinth.c
 
 ## 生存入门
 
-1. 按[野生作物采集指南](docs/wild-crops.md)寻找 50 种野生植株。直接采集野生豆类得 2 粒豆，其他作物得 1 份种子和 1 份食材。用剪刀则带走整株。旧世界请探索新生成的区块。也可不用剪刀破坏矮草或蕨，每次有 12.5% 的概率额外获得随机种子或豆粒。豆粒既能吃、入菜，也能直接种在耕地上，不另设种子。所有作物在任意群系的耕地上按原版规则生长。
+1. 按[野生作物采集指南](docs/wild-crops.md)寻找 62 种野生植株。直接采集野生豆类得 2 粒豆，其他作物得 1 份种子和 1 份食材。用剪刀则带走整株。旧世界请探索新生成的区块。也可不用剪刀破坏矮草或蕨，每次有 12.5% 的概率额外获得随机种子或豆粒。豆粒既能吃、入菜，也能直接种在耕地上，不另设种子。所有作物在任意群系的耕地上按原版规则生长。
 2. 在农夫乐事砧板上用刀处理莲藕、茄子、黄瓜或辣椒，每次得到两份藕片、茄片、黄瓜片或碎辣椒。
 3. 把藕片放上点燃的炉灶或煎锅可做脆藕片。也可以把藕片、生猪排、生姜、前置洋葱分别放入加热的厨锅，煮好后用碗盛出莲藕排骨汤。
 4. 厨锅餐食用碗，饮品用玻璃瓶。食用后返还容器；部分餐食提供前置的舒适或滋养效果。拿到关键食材可解锁对应厨锅或工作台配方。
@@ -50,7 +50,7 @@ Minecraft 1.21.1 Fabric 版 [Farmer’s Delight Refabricated](https://modrinth.c
 
 将 `JAVA_HOME` 指向 JDK 21。使用项目的 Gradle Wrapper（9.4.1）和 Loom 1.16.3；旧 Loom 不能读取本版前置的 `classTweaker v2`。首次构建需要联网下载依赖。
 
-- Windows：`./gradlew.bat build`。Linux/macOS：`sh ./gradlew build`。运行包位于 `build/libs/harvestkit-2.1.0.jar`。
+- Windows：`./gradlew.bat build`。Linux/macOS：`sh ./gradlew build`。运行包位于 `build/libs/harvestkit-2.2.0.jar`。
 - `./gradlew.bat runGameTest` 仅运行服务端集成测试；`build` 也会执行。测试源集为 `src/gametest`，测试世界在 `build/run/gameTest`，不读取日常 `run/saves`。测试模组不会打入运行包。
 - `./gradlew.bat runClient` 用于手动检查客户端模型、界面与交互。请新建测试世界。
 

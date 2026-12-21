@@ -2,6 +2,8 @@
   "replace": false,
   "values": [
     "harvestkit:grape",
-    "harvestkit:kiwi"
+    "harvestkit:kiwi",
+    "harvestkit:pineapple",
+    "harvestkit:avocado"
   ]
 }

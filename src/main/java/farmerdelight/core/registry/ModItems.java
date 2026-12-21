@@ -6,11 +6,13 @@ import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
+import net.minecraft.item.ToolMaterials;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.entry.RegistryEntry;
 import vectorwing.farmersdelight.common.item.ConsumableItem;
 import vectorwing.farmersdelight.common.item.DrinkableItem;
+import vectorwing.farmersdelight.common.item.KnifeItem;
 import vectorwing.farmersdelight.common.registry.ModEffects;
 
 import java.util.ArrayList;
@@ -163,6 +165,121 @@ public final class ModItems {
         drink("eggnog", 5, ModEffects.COMFORT);
         drink("berry_shake", 5, null);
         drink("mint_milk", 4, null);
+
+        // 三维与海洋：刀猎额外掉落，再切配、烤制或下锅
+        ingredient("raw_tentacles");
+        snack("cooked_tentacles", 5);
+        ingredient("raw_guardian_tail");
+        snack("cooked_guardian_tail", 6);
+        ingredient("raw_elder_slice");
+        snack("cooked_elder_slice", 3);
+        snack("fugu_slice", 1);
+        ingredient("hoglin_loin");
+        snack("cooked_hoglin", 8);
+        ingredient("strider_meat");
+        snack("cooked_strider", 6);
+        ingredient("ghasta");
+        ingredient("raw_endermite");
+        snack("cooked_endermite", 4);
+        ingredient("raw_shulker");
+        snack("cooked_shulker", 5);
+        ingredient("raw_dragon_meat");
+        snack("cooked_dragon_meat", 8);
+        ingredient("rose_hips");
+        ingredient("grape_must");
+        ingredient("dried_chorus");
+        ingredient("chorus_sauce");
+        ingredient("black_tea_leaves");
+        ingredient("roasted_coffee");
+        ingredient("cooking_oil");
+        ingredient("bread_slice");
+        snack("toast", 5);
+        snack("tortilla", 4);
+        snack("pancake", 5);
+        snack("honey_pancake", 6);
+        snack("chocolate_pancake", 6);
+        snack("gingerbread", 4);
+        snack("cinnamon_roll", 6);
+        snack("ube_cookie", 3);
+        snack("peanut_butter", 3);
+        snack("luncheon_meat", 6);
+        snack("chicken_nuggets", 6);
+        snack("french_fries", 5);
+        snack("fried_chicken", 8);
+        snack("spring_roll", 6);
+        snack("candy_cane", 2);
+        snack("marshmallow", 2);
+        snack("chocolate_bar", 4);
+        snack("pineapple_pie_slice", 3);
+        snack("chorus_pie_slice", 3);
+
+        bowl("squid_rings", 6, null);
+        bowl("guardian_soup", 12, ModEffects.COMFORT);
+        bowl("elder_roll", 8, null);
+        bowl("fugu_roll", 7, null);
+        bowl("hoglin_stew", 11, ModEffects.NOURISHMENT);
+        bowl("strider_soup", 9, ModEffects.COMFORT);
+        bowl("ghasta_noodles", 10, ModEffects.NOURISHMENT);
+        bowl("shulker_soup", 9, ModEffects.COMFORT);
+        bowl("dragon_steak", 12, ModEffects.NOURISHMENT);
+        bowl("pineapple_fried_rice", 10, ModEffects.NOURISHMENT);
+        bowl("pineapple_ice_cream", 6, StatusEffects.FIRE_RESISTANCE);
+        bowl("elote", 7, null);
+        bowl("creamed_corn", 7, ModEffects.COMFORT);
+        bowl("corn_chowder", 9, ModEffects.COMFORT);
+        bowl("taco", 10, ModEffects.NOURISHMENT);
+        bowl("avocado_toast", 6, null);
+        bowl("guacamole", 5, null);
+        bowl("millet_porridge", 8, ModEffects.COMFORT);
+        bowl("millet_cake", 7, null);
+        bowl("halo_halo", 8, null);
+        bowl("seagrass_salad", 3, null);
+        bowl("honey_kelp", 4, null);
+        bowl("braised_sea_pickle", 8, ModEffects.COMFORT);
+        bowl("nether_salad", 5, null);
+        bowl("lemongrass_chicken", 11, ModEffects.NOURISHMENT);
+        bowl("satay", 10, ModEffects.NOURISHMENT);
+        bowl("katsu_curry", 12, ModEffects.NOURISHMENT);
+        bowl("pesto_pasta", 10, ModEffects.NOURISHMENT);
+        bowl("sushi", 8, null);
+        bowl("rice_pudding", 6, ModEffects.COMFORT);
+        bowl("clam_chowder", 10, ModEffects.COMFORT);
+        bowl("fish_and_chips", 10, ModEffects.NOURISHMENT);
+        bowl("yorkshire_pudding", 6, null);
+        bowl("fried_dumpling", 7, null);
+        bowl("sundae", 6, null);
+        bowl("luncheon_sandwich", 9, null);
+        bowl("chocolate_fudge", 5, null);
+
+        drink("pineapple_juice", 4, null);
+        drink("pineapple_milkshake", 5, null);
+        drink("green_tea", 1, StatusEffects.HASTE);
+        drink("black_tea", 1, StatusEffects.SPEED);
+        drink("dandelion_tea", 1, ModEffects.COMFORT);
+        drink("hibiscus_tea", 2, null);
+        drink("rose_hip_tea", 2, StatusEffects.REGENERATION);
+        drink("coffee_cup", 1, StatusEffects.HASTE);
+        drink("latte", 3, StatusEffects.SPEED);
+        drink("ube_milk_tea", 4, null);
+        drink("chorus_tea", 2, StatusEffects.SLOW_FALLING);
+        drink("chorus_milk_tea", 4, ModEffects.COMFORT);
+        drink("grape_wine", 3, StatusEffects.NAUSEA);
+        drink("mead", 3, null);
+        drink("beer", 3, StatusEffects.NAUSEA);
+
+        knife("wooden_knife", ToolMaterials.WOOD);
+        knife("stone_knife", ToolMaterials.STONE);
+        knife("copper_knife", CopperToolMaterial.INSTANCE);
+    }
+
+    /**
+     * 注册一把沿用农夫乐事刀具属性的刀，攻击距离和切配能力与前置铁刀一致。
+     *
+     * @param id 未占用的物品路径，不能为 null
+     * @param material 决定耐久、伤害和修复材料的工具材质，不能为 null
+     */
+    private static void knife(String id, net.minecraft.item.ToolMaterial material) {
+        add(id, new KnifeItem(material, vectorwing.farmersdelight.common.registry.ModItems.knifeItem(material)));
     }
 
     private static void ingredient(String id) {

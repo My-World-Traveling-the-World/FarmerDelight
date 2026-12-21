@@ -11,7 +11,9 @@ public enum CropCategory {
     /** 豆类：收获的豆粒既可食用，也能直接播种。 */
     LEGUME(2, 0.2F),
     /** 浆果与水果：甜味原料，直接吃收益最高 */
-    BERRY(3, 0.35F);
+    BERRY(3, 0.35F),
+    /** 纤维作物：收获物不可食用，只进入纺织和榨油。 */
+    FIBER(0, 0.0F);
 
     private final int nutrition;
     private final float saturationModifier;
@@ -19,7 +21,7 @@ public enum CropCategory {
     /**
      * 指定同类作物共用的生食属性，不影响生长速度。
      *
-     * @param nutrition 每份恢复的饥饿值，非负，1 点为半格
+     * @param nutrition 每份恢复的饥饿值，非负，1 点为半格；0 表示收获物不可食用
      * @param saturationModifier 非负饱和度系数，同等饥饿值下越大越耐饿
      */
     CropCategory(int nutrition, float saturationModifier) {
@@ -30,7 +32,7 @@ public enum CropCategory {
     /**
      * 读取本类作物的生食营养值。
      *
-     * @return 每份生食恢复的饥饿值，1 点为半格
+     * @return 每份生食恢复的饥饿值，1 点为半格；纤维作物为 0
      */
     public int nutrition() {
         return nutrition;
@@ -43,5 +45,14 @@ public enum CropCategory {
      */
     public float saturationModifier() {
         return saturationModifier;
+    }
+
+    /**
+     * 判断本类收获物是否带食物组件。
+     *
+     * @return 营养值大于 0 时为 true
+     */
+    public boolean edible() {
+        return nutrition > 0;
     }
 }

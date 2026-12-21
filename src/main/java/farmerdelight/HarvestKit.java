@@ -4,6 +4,7 @@ import farmerdelight.core.registry.ModBlocks;
 import farmerdelight.core.registry.ModCreativeTabs;
 import farmerdelight.core.registry.ModItems;
 import farmerdelight.crop.ModCrops;
+import farmerdelight.loot.HarvestLoot;
 import farmerdelight.processing.PreservingRecipe;
 import net.fabricmc.api.ModInitializer;
 
@@ -16,6 +17,7 @@ public final class HarvestKit implements ModInitializer {
         ModBlocks.register();
         ModCrops.register();
         ModItems.register();
+        HarvestLoot.register();
         ModCreativeTabs.register();
     }
 }

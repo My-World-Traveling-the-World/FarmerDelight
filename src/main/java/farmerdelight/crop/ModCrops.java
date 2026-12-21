@@ -62,7 +62,19 @@ public final class ModCrops {
                 "soybean", "mung_bean", "red_bean", "broad_bean", "pea", "cowpea", "lentil");
         // 浆果与水果：直接吃最划算，也负责果干、果酱与果汁
         registerGroup(definitions, CropCategory.BERRY, MapColor.GREEN,
-                "blueberry", "raspberry", "blackberry", "strawberry", "grape", "kiwi");
+                "blueberry", "raspberry", "blackberry", "strawberry", "grape", "kiwi",
+                "pineapple", "avocado");
+        // 谷物、饮用作物与香辛料：补齐玉米、咖啡、茶、粟、紫薯、香茅、肉桂和朱槿
+        registerGroup(definitions, CropCategory.FRUITING, MapColor.YELLOW,
+                "corn");
+        registerGroup(definitions, CropCategory.LEAFY, MapColor.DARK_GREEN,
+                "coffee", "tea", "lemongrass", "cinnamon", "hibiscus");
+        registerGroup(definitions, CropCategory.ROOT, MapColor.DIRT_BROWN,
+                "ube");
+        registerGroup(definitions, CropCategory.LEGUME, MapColor.DARK_GREEN,
+                "millet", "peanut");
+        registerGroup(definitions, CropCategory.FIBER, MapColor.WHITE,
+                "cotton");
 
         crops = List.copyOf(definitions);
         SeedLoot.register(crops);
@@ -89,17 +101,17 @@ public final class ModCrops {
      */
     private static void registerGroup(List<CropDefinition> sink, CropCategory category,
                                       MapColor color, String... paths) {
-        FoodComponent food = new FoodComponent.Builder()
+        FoodComponent food = category.edible() ? new FoodComponent.Builder()
                 .nutrition(category.nutrition())
                 .saturationModifier(category.saturationModifier())
-                .build();
+                .build() : null;
 
         // 同组作物共用食物属性，但每种都要独立绑定耕地作物、播种物和野生植株。
         for (String path : paths) {
             Identifier id = ModIdentifier.of(path);
             Block block = Registry.register(Registries.BLOCK, id, new HarvestKitCropBlock(
                     AbstractBlock.Settings.copy(Blocks.WHEAT).mapColor(color)));
-            Item.Settings foodSettings = new Item.Settings().food(food);
+            Item.Settings foodSettings = food == null ? new Item.Settings() : new Item.Settings().food(food);
             Identifier seedId = ModIdentifier.of(path + "_seeds");
             Item fruit;
             // 豆粒同时需要食物属性和方块放置能力，不能再用普通物品注册收获物。

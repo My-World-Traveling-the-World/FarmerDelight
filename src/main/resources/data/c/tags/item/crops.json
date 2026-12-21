@@ -50,6 +50,18 @@
     "harvestkit:blackberry",
     "harvestkit:strawberry",
     "harvestkit:grape",
-    "harvestkit:kiwi"
+    "harvestkit:kiwi",
+    "harvestkit:pineapple",
+    "harvestkit:avocado",
+    "harvestkit:corn",
+    "harvestkit:coffee",
+    "harvestkit:tea",
+    "harvestkit:lemongrass",
+    "harvestkit:cinnamon",
+    "harvestkit:hibiscus",
+    "harvestkit:ube",
+    "harvestkit:millet",
+    "harvestkit:peanut",
+    "harvestkit:cotton"
   ]
 }

@@ -4,14 +4,21 @@ import farmerdelight.processing.PreservingBlock;
 import farmerdelight.processing.PreservingBlockEntity;
 import farmerdelight.processing.PreservingRecipe.Method;
 import net.minecraft.block.AbstractBlock;
+import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.MapColor;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.block.piston.PistonBehavior;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
+import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.util.Identifier;
+import vectorwing.farmersdelight.common.block.PieBlock;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /** 注册加工设备及其同名方块物品。各设备共用方块实体，由方块指定加工方式。 */
 public final class ModBlocks {
@@ -31,10 +38,114 @@ public final class ModBlocks {
             BlockEntityType.Builder.create(PreservingBlockEntity::new, DRYING_RACK, FERMENTATION_BARREL,
                     BAMBOO_STEAMER, SMOKEHOUSE, ICE_CHURN).build(null));
 
+    /** 按登记顺序收集储物箱，供创造栏展示。 */
+    private static final List<Block> CRATES = new ArrayList<>();
+    /** 按登记顺序收集可切片的派，供创造栏和客户端渲染共用。 */
+    private static final List<PieBlock> PIES = new ArrayList<>();
+
     private ModBlocks() {}
 
-    /** 在构建创造栏前触发类初始化，按字段声明顺序先注册设备，再注册方块实体类型。 */
+    /**
+     * 在构建创造栏前触发类初始化，并登记储物箱与派。
+     * 派的切片物品用惰性查找，因此可以在食材注册之前挂上方块。
+     */
     public static void register() {
+        // 重复进入时列表已满，避免把同一方块注册第二次。
+        if (!CRATES.isEmpty()) {
+            return;
+        }
+        // 原版前置尚未装箱的食材，以及本模组新增作物。
+        crate("apple_crate");
+        crate("egg_crate");
+        crate("glow_berry_crate");
+        crate("cocoa_crate");
+        crate("sweet_berry_crate");
+        crate("melon_crate");
+        crate("pumpkin_crate");
+        crate("chorus_crate");
+        crate("kelp_crate");
+        crate("pineapple_crate");
+        crate("avocado_crate");
+        crate("corn_crate");
+        crate("coffee_crate");
+        crate("tea_crate");
+        crate("lemongrass_crate");
+        crate("cinnamon_crate");
+        crate("hibiscus_crate");
+        crate("ube_crate");
+        crate("millet_crate");
+        crate("peanut_crate");
+        crate("cotton_crate");
+        crate("spinach_crate");
+        crate("lettuce_crate");
+        crate("leaf_lettuce_crate");
+        crate("chinese_cabbage_crate");
+        crate("kale_crate");
+        crate("celery_crate");
+        crate("coriander_crate");
+        crate("chives_crate");
+        crate("water_spinach_crate");
+        crate("garland_chrysanthemum_crate");
+        crate("endive_crate");
+        crate("mustard_green_crate");
+        crate("amaranth_crate");
+        crate("basil_crate");
+        crate("mint_crate");
+        crate("parsley_crate");
+        crate("fennel_crate");
+        crate("perilla_crate");
+        crate("cherry_tomato_crate");
+        crate("cucumber_crate");
+        crate("zucchini_crate");
+        crate("winter_melon_crate");
+        crate("luffa_crate");
+        crate("bitter_melon_crate");
+        crate("eggplant_crate");
+        crate("bell_pepper_crate");
+        crate("chili_pepper_crate");
+        crate("white_radish_crate");
+        crate("green_radish_crate");
+        crate("red_radish_crate");
+        crate("yam_crate");
+        crate("lotus_root_crate");
+        crate("ginger_crate");
+        crate("garlic_crate");
+        crate("leek_crate");
+        crate("turnip_crate");
+        crate("cassava_crate");
+        crate("soybean_crate");
+        crate("mung_bean_crate");
+        crate("red_bean_crate");
+        crate("broad_bean_crate");
+        crate("pea_crate");
+        crate("cowpea_crate");
+        crate("lentil_crate");
+        crate("blueberry_crate");
+        crate("raspberry_crate");
+        crate("blackberry_crate");
+        crate("strawberry_crate");
+        crate("grape_crate");
+        crate("kiwi_crate");
+        pie("pineapple_pie", "pineapple_pie_slice");
+        pie("chorus_pie", "chorus_pie_slice");
+    }
+
+    /**
+     * 获取已注册的储物箱快照。
+     *
+     * @return 按登记顺序排列的只读列表；尚未调用 {@link #register()} 时为空
+     */
+    public static List<Block> crates() {
+        return List.copyOf(CRATES);
+    }
+
+    /**
+     * 获取已注册的派方块快照。
+     *
+     * @return 按登记顺序排列的只读列表；尚未调用 {@link #register()} 时为空
+     */
+    public static List<PieBlock> pies() {
+        return List.copyOf(PIES);
     }
 
     /**
@@ -52,5 +163,34 @@ public final class ModBlocks {
         PreservingBlock block = Registry.register(Registries.BLOCK, id, new PreservingBlock(method, settings));
         Registry.register(Registries.ITEM, id, new BlockItem(block, new Item.Settings()));
         return block;
+    }
+
+    /**
+     * 注册一箱九份食材的木质储物箱。
+     *
+     * @param path 未占用的方块路径，不能为 null
+     */
+    private static void crate(String path) {
+        Identifier id = ModIdentifier.of(path);
+        Block block = Registry.register(Registries.BLOCK, id, new Block(AbstractBlock.Settings.copy(Blocks.OAK_PLANKS)
+                .mapColor(MapColor.OAK_TAN).sounds(BlockSoundGroup.WOOD)));
+        Registry.register(Registries.ITEM, id, new BlockItem(block, new Item.Settings()));
+        CRATES.add(block);
+    }
+
+    /**
+     * 注册可放置、可切片食用的派。
+     *
+     * @param path 派方块路径，不能为 null
+     * @param slice 切开后给予的切片物品路径，必须稍后由物品注册表提供，不能为 null
+     */
+    private static void pie(String path, String slice) {
+        Identifier id = ModIdentifier.of(path);
+        // 切片在食用时才解析，避免方块初始化早于切片物品。
+        PieBlock block = Registry.register(Registries.BLOCK, id, new PieBlock(
+                AbstractBlock.Settings.copy(Blocks.CAKE).mapColor(MapColor.OAK_TAN),
+                () -> Registries.ITEM.get(ModIdentifier.of(slice))));
+        Registry.register(Registries.ITEM, id, new BlockItem(block, new Item.Settings().maxCount(1)));
+        PIES.add(block);
     }
 }

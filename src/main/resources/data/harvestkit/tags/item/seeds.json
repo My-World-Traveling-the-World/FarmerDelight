@@ -44,6 +44,18 @@
     "harvestkit:blackberry_seeds",
     "harvestkit:strawberry_seeds",
     "harvestkit:grape_seeds",
-    "harvestkit:kiwi_seeds"
+    "harvestkit:kiwi_seeds",
+    "harvestkit:pineapple_seeds",
+    "harvestkit:avocado_seeds",
+    "harvestkit:corn_seeds",
+    "harvestkit:coffee_seeds",
+    "harvestkit:tea_seeds",
+    "harvestkit:lemongrass_seeds",
+    "harvestkit:cinnamon_seeds",
+    "harvestkit:hibiscus_seeds",
+    "harvestkit:ube_seeds",
+    "harvestkit:millet",
+    "harvestkit:peanut",
+    "harvestkit:cotton_seeds"
   ]
 }
