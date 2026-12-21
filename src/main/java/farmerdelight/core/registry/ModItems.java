@@ -1,5 +1,9 @@
 package farmerdelight.core.registry;
 
+import farmerdelight.food.DishBlock;
+import farmerdelight.food.DishItem;
+import net.minecraft.block.AbstractBlock;
+import net.minecraft.block.piston.PistonBehavior;
 import net.minecraft.component.type.FoodComponent;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
@@ -10,7 +14,7 @@ import net.minecraft.item.ToolMaterials;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.entry.RegistryEntry;
-import vectorwing.farmersdelight.common.item.ConsumableItem;
+import net.minecraft.sound.BlockSoundGroup;
 import vectorwing.farmersdelight.common.item.DrinkableItem;
 import vectorwing.farmersdelight.common.item.KnifeItem;
 import vectorwing.farmersdelight.common.registry.ModEffects;
@@ -39,18 +43,18 @@ public final class ModItems {
 
     /** 在公共初始化时调用一次，登记各类食物和不可直接食用的中间原料。 */
     public static void register() {
-        bowl("lotus_pork_soup", 10, ModEffects.COMFORT);
-        bowl("sauerkraut_fish", 10, ModEffects.COMFORT);
-        bowl("spicy_bean_rice", 11, ModEffects.NOURISHMENT);
-        bowl("basil_pasta", 10, ModEffects.NOURISHMENT);
-        bowl("garden_congee", 7, ModEffects.COMFORT);
-        bowl("chili_chicken", 12, ModEffects.NOURISHMENT);
-        bowl("red_bean_soup", 6, ModEffects.COMFORT);
-        bowl("winter_melon_soup", 8, ModEffects.COMFORT);
-        bowl("root_stew", 9, ModEffects.COMFORT);
-        bowl("herb_noodles", 9, ModEffects.NOURISHMENT);
-        bowl("cucumber_salad", 6, null);
-        bowl("berry_yogurt", 6, null);
+        bowl("lotus_pork_soup", 10, ModEffects.COMFORT, 13, 7, 13);
+        bowl("sauerkraut_fish", 10, ModEffects.COMFORT, 13, 7, 13);
+        bowl("spicy_bean_rice", 11, ModEffects.NOURISHMENT, 14, 6, 14);
+        bowl("basil_pasta", 10, ModEffects.NOURISHMENT, 14, 6, 14);
+        bowl("garden_congee", 7, ModEffects.COMFORT, 13, 6, 13);
+        bowl("chili_chicken", 12, ModEffects.NOURISHMENT, 14, 6, 14);
+        bowl("red_bean_soup", 6, ModEffects.COMFORT, 13, 6, 13);
+        bowl("winter_melon_soup", 8, ModEffects.COMFORT, 13, 7, 13);
+        bowl("root_stew", 9, ModEffects.COMFORT, 13, 7, 13);
+        bowl("herb_noodles", 9, ModEffects.NOURISHMENT, 13, 9, 13);
+        bowl("cucumber_salad", 6, null, 13, 8, 13);
+        bowl("berry_yogurt", 6, null, 13, 8, 13);
         drink("juice", 4, null);
         drink("ginger_tea", 3, ModEffects.COMFORT);
 
@@ -70,10 +74,10 @@ public final class ModItems {
         snack("lotus_chips", 3);
         snack("roasted_yam", 5);
         ingredient("raw_vegetable_skewer");
-        snack("vegetable_skewer", 7);
-        snack("raisin_bread", 7);
+        platedSnack("vegetable_skewer", 7, 6, 6, 15);
+        platedSnack("raisin_bread", 7, 13, 8, 9);
         snack("berry_cookie", 3);
-        snack("pickle_sandwich", 9);
+        platedSnack("pickle_sandwich", 9, 14, 8, 14);
 
         // 调味料
         ingredient("brine");
@@ -108,60 +112,60 @@ public final class ModItems {
         ingredient("raw_char_siu");
         snack("char_siu", 9);
         ingredient("raw_lamb_skewer");
-        snack("lamb_skewer", 8);
+        platedSnack("lamb_skewer", 8, 6, 6, 15);
         ingredient("raw_stuffed_pepper");
-        snack("stuffed_pepper", 8);
+        platedSnack("stuffed_pepper", 8, 11, 11, 11);
 
         // 蒸点
         ingredient("raw_pork_bun");
-        snack("pork_bun", 6);
+        platedSnack("pork_bun", 6, 12, 9, 12);
         ingredient("raw_custard_bun");
-        snack("custard_bun", 5);
+        platedSnack("custard_bun", 5, 12, 9, 13);
         ingredient("raw_chive_dumpling");
-        snack("chive_dumpling", 5);
+        platedSnack("chive_dumpling", 5, 13, 7, 7);
         ingredient("raw_rice_parcel");
-        snack("rice_parcel", 10);
+        platedSnack("rice_parcel", 10, 11, 8, 10);
 
         // 蒸碗与冰品
         ingredient("egg_mix");
-        bowl("egg_custard", 7, ModEffects.COMFORT);
+        bowl("egg_custard", 7, ModEffects.COMFORT, 13, 6, 13);
         ingredient("milk_mix");
-        bowl("ginger_pudding", 7, ModEffects.COMFORT);
+        bowl("ginger_pudding", 7, ModEffects.COMFORT, 13, 6, 13);
         ingredient("berry_mix");
-        bowl("berry_ice_cream", 6, StatusEffects.FIRE_RESISTANCE);
+        bowl("berry_ice_cream", 6, StatusEffects.FIRE_RESISTANCE, 13, 14, 13);
         ingredient("mint_mix");
-        bowl("mint_ice_cream", 6, StatusEffects.FIRE_RESISTANCE);
+        bowl("mint_ice_cream", 6, StatusEffects.FIRE_RESISTANCE, 13, 14, 13);
         ingredient("glow_mix");
-        bowl("glow_sorbet", 5, StatusEffects.NIGHT_VISION);
+        bowl("glow_sorbet", 5, StatusEffects.NIGHT_VISION, 10, 15, 10);
         ingredient("red_bean_mix");
         snack("red_bean_pop", 5);
 
         // 便携餐食
-        snack("egg_roll", 8);
-        snack("egg_toast", 8);
-        snack("salmon_bagel", 10);
-        snack("mustard_hotdog", 10);
-        snack("chicken_wrap", 10);
-        snack("cheese_melt", 9);
-        snack("jerky_rice_ball", 8);
+        platedSnack("egg_roll", 8, 13, 7, 7);
+        platedSnack("egg_toast", 8, 13, 6, 13);
+        platedSnack("salmon_bagel", 10, 13, 10, 13);
+        platedSnack("mustard_hotdog", 10, 15, 7, 8);
+        platedSnack("chicken_wrap", 10, 8, 6, 14);
+        platedSnack("cheese_melt", 9, 14, 7, 14);
+        platedSnack("jerky_rice_ball", 8, 12, 10, 8);
 
         // 厨锅主菜
-        bowl("spicy_rabbit", 11, ModEffects.NOURISHMENT);
-        bowl("braised_beef", 12, ModEffects.NOURISHMENT);
-        bowl("sweet_sour_pork", 11, ModEffects.NOURISHMENT);
-        bowl("lamb_stew", 11, ModEffects.COMFORT);
-        bowl("butter_chicken", 11, ModEffects.NOURISHMENT);
-        bowl("salmon_chowder", 10, ModEffects.COMFORT);
-        bowl("sausage_pasta", 12, ModEffects.NOURISHMENT);
-        bowl("claypot_rice", 13, ModEffects.NOURISHMENT);
-        bowl("tomato_eggs", 8, ModEffects.COMFORT);
-        bowl("salted_yolk_yam", 9, ModEffects.NOURISHMENT);
-        bowl("egg_noodles", 11, ModEffects.NOURISHMENT);
-        bowl("mushroom_risotto", 10, ModEffects.NOURISHMENT);
-        bowl("cheese_fondue", 10, ModEffects.COMFORT);
-        bowl("cod_meuniere", 10, ModEffects.NOURISHMENT);
-        bowl("pepper_steak", 11, ModEffects.NOURISHMENT);
-        bowl("honey_wings", 10, ModEffects.NOURISHMENT);
+        bowl("spicy_rabbit", 11, ModEffects.NOURISHMENT, 14, 5, 14);
+        bowl("braised_beef", 12, ModEffects.NOURISHMENT, 13, 10, 13);
+        bowl("sweet_sour_pork", 11, ModEffects.NOURISHMENT, 14, 5, 14);
+        bowl("lamb_stew", 11, ModEffects.COMFORT, 13, 7, 13);
+        bowl("butter_chicken", 11, ModEffects.NOURISHMENT, 13, 7, 13);
+        bowl("salmon_chowder", 10, ModEffects.COMFORT, 13, 7, 13);
+        bowl("sausage_pasta", 12, ModEffects.NOURISHMENT, 14, 6, 14);
+        bowl("claypot_rice", 13, ModEffects.NOURISHMENT, 13, 7, 13);
+        bowl("tomato_eggs", 8, ModEffects.COMFORT, 14, 5, 14);
+        bowl("salted_yolk_yam", 9, ModEffects.NOURISHMENT, 14, 5, 14);
+        bowl("egg_noodles", 11, ModEffects.NOURISHMENT, 13, 8, 13);
+        bowl("mushroom_risotto", 10, ModEffects.NOURISHMENT, 14, 6, 14);
+        bowl("cheese_fondue", 10, ModEffects.COMFORT, 16, 10, 13);
+        bowl("cod_meuniere", 10, ModEffects.NOURISHMENT, 14, 5, 14);
+        bowl("pepper_steak", 11, ModEffects.NOURISHMENT, 14, 5, 14);
+        bowl("honey_wings", 10, ModEffects.NOURISHMENT, 14, 5, 14);
 
         // 饮品
         drink("golden_milk", 4, ModEffects.COMFORT);
@@ -198,64 +202,64 @@ public final class ModItems {
         ingredient("bread_slice");
         snack("toast", 5);
         snack("tortilla", 4);
-        snack("pancake", 5);
-        snack("honey_pancake", 6);
-        snack("chocolate_pancake", 6);
+        platedSnack("pancake", 5, 12, 4, 12);
+        platedSnack("honey_pancake", 6, 12, 7, 13);
+        platedSnack("chocolate_pancake", 6, 12, 7, 13);
         snack("gingerbread", 4);
-        snack("cinnamon_roll", 6);
+        platedSnack("cinnamon_roll", 6, 12, 5, 12);
         snack("ube_cookie", 3);
         snack("peanut_butter", 3);
         snack("luncheon_meat", 6);
-        snack("chicken_nuggets", 6);
-        snack("french_fries", 5);
-        snack("fried_chicken", 8);
-        snack("onion_rings", 5);
-        snack("fried_fish", 7);
-        snack("eggplant_tempura", 4);
-        snack("spring_roll", 6);
+        platedSnack("chicken_nuggets", 6, 12, 5, 10);
+        platedSnack("french_fries", 5, 10, 13, 7);
+        platedSnack("fried_chicken", 8, 16, 7, 9);
+        platedSnack("onion_rings", 5, 14, 5, 14);
+        platedSnack("fried_fish", 7, 14, 5, 7);
+        platedSnack("eggplant_tempura", 4, 16, 5, 7);
+        platedSnack("spring_roll", 6, 14, 5, 10);
         snack("candy_cane", 2);
         snack("marshmallow", 2);
         snack("chocolate_bar", 4);
         snack("pineapple_pie_slice", 3);
         snack("chorus_pie_slice", 3);
 
-        bowl("squid_rings", 6, null);
-        bowl("guardian_soup", 12, ModEffects.COMFORT);
-        bowl("elder_roll", 8, null);
-        bowl("fugu_roll", 7, null);
-        bowl("hoglin_stew", 11, ModEffects.NOURISHMENT);
-        bowl("strider_soup", 9, ModEffects.COMFORT);
-        bowl("ghasta_noodles", 10, ModEffects.NOURISHMENT);
-        bowl("shulker_soup", 9, ModEffects.COMFORT);
-        bowl("dragon_steak", 12, ModEffects.NOURISHMENT);
-        bowl("pineapple_fried_rice", 10, ModEffects.NOURISHMENT);
-        bowl("pineapple_ice_cream", 6, StatusEffects.FIRE_RESISTANCE);
-        bowl("elote", 7, null);
-        bowl("creamed_corn", 7, ModEffects.COMFORT);
-        bowl("corn_chowder", 9, ModEffects.COMFORT);
-        bowl("taco", 10, ModEffects.NOURISHMENT);
-        bowl("avocado_toast", 6, null);
-        bowl("guacamole", 5, null);
-        bowl("millet_porridge", 8, ModEffects.COMFORT);
-        bowl("millet_cake", 7, null);
-        bowl("halo_halo", 8, null);
-        bowl("seagrass_salad", 3, null);
-        bowl("honey_kelp", 4, null);
-        bowl("braised_sea_pickle", 8, ModEffects.COMFORT);
-        bowl("nether_salad", 5, null);
-        bowl("lemongrass_chicken", 11, ModEffects.NOURISHMENT);
-        bowl("satay", 10, ModEffects.NOURISHMENT);
-        bowl("katsu_curry", 12, ModEffects.NOURISHMENT);
-        bowl("pesto_pasta", 10, ModEffects.NOURISHMENT);
-        bowl("sushi", 8, null);
-        bowl("rice_pudding", 6, ModEffects.COMFORT);
-        bowl("clam_chowder", 10, ModEffects.COMFORT);
-        bowl("fish_and_chips", 10, ModEffects.NOURISHMENT);
-        bowl("yorkshire_pudding", 6, null);
-        bowl("fried_dumpling", 7, null);
-        bowl("sundae", 6, null);
-        bowl("luncheon_sandwich", 9, null);
-        bowl("chocolate_fudge", 5, null);
+        bowl("squid_rings", 6, null, 14, 5, 14);
+        bowl("guardian_soup", 12, ModEffects.COMFORT, 13, 8, 13);
+        bowl("elder_roll", 8, null, 14, 6, 14);
+        bowl("fugu_roll", 7, null, 14, 6, 14);
+        bowl("hoglin_stew", 11, ModEffects.NOURISHMENT, 13, 8, 13);
+        bowl("strider_soup", 9, ModEffects.COMFORT, 13, 7, 13);
+        bowl("ghasta_noodles", 10, ModEffects.NOURISHMENT, 13, 8, 13);
+        bowl("shulker_soup", 9, ModEffects.COMFORT, 13, 8, 13);
+        bowl("dragon_steak", 12, ModEffects.NOURISHMENT, 14, 5, 14);
+        bowl("pineapple_fried_rice", 10, ModEffects.NOURISHMENT, 14, 6, 14);
+        bowl("pineapple_ice_cream", 6, StatusEffects.FIRE_RESISTANCE, 13, 13, 13);
+        bowl("elote", 7, null, 13, 10, 13);
+        bowl("creamed_corn", 7, ModEffects.COMFORT, 13, 6, 13);
+        bowl("corn_chowder", 9, ModEffects.COMFORT, 13, 7, 13);
+        bowl("taco", 10, ModEffects.NOURISHMENT, 13, 9, 8);
+        bowl("avocado_toast", 6, null, 14, 6, 14);
+        bowl("guacamole", 5, null, 13, 8, 13);
+        bowl("millet_porridge", 8, ModEffects.COMFORT, 13, 6, 13);
+        bowl("millet_cake", 7, null, 14, 5, 14);
+        bowl("halo_halo", 8, null, 10, 15, 10);
+        bowl("seagrass_salad", 3, null, 13, 8, 13);
+        bowl("honey_kelp", 4, null, 13, 8, 13);
+        bowl("braised_sea_pickle", 8, ModEffects.COMFORT, 14, 6, 14);
+        bowl("nether_salad", 5, null, 13, 10, 13);
+        bowl("lemongrass_chicken", 11, ModEffects.NOURISHMENT, 14, 6, 14);
+        bowl("satay", 10, ModEffects.NOURISHMENT, 14, 4, 14);
+        bowl("katsu_curry", 12, ModEffects.NOURISHMENT, 14, 4, 14);
+        bowl("pesto_pasta", 10, ModEffects.NOURISHMENT, 14, 5, 14);
+        bowl("sushi", 8, null, 14, 6, 14);
+        bowl("rice_pudding", 6, ModEffects.COMFORT, 13, 7, 13);
+        bowl("clam_chowder", 10, ModEffects.COMFORT, 13, 7, 13);
+        bowl("fish_and_chips", 10, ModEffects.NOURISHMENT, 14, 5, 14);
+        bowl("yorkshire_pudding", 6, null, 14, 7, 14);
+        bowl("fried_dumpling", 7, null, 14, 5, 14);
+        bowl("sundae", 6, null, 10, 15, 10);
+        bowl("luncheon_sandwich", 9, null, 14, 8, 14);
+        bowl("chocolate_fudge", 5, null, 14, 4, 14);
 
         drink("pineapple_juice", 4, null);
         drink("pineapple_milkshake", 5, null);
@@ -302,17 +306,25 @@ public final class ModItems {
         add(id, new Item(new Item.Settings().food(food(nutrition, 0.5F, null).build())));
     }
 
-    /**
-     * 注册碗装餐食。厨锅根据 {@code recipeRemainder} 选择容器，食用后也返还同一种碗。
-     *
-     * @param id 未占用的物品路径，不能为 null
-     * @param nutrition 每份恢复的饥饿值，非负，1 点为半格
-     * @param effect 食用后获得的状态效果，传 null 表示不附加效果
-     */
-    private static void bowl(String id, int nutrition, RegistryEntry<StatusEffect> effect) {
-        // 碗装餐食每组最多 16 份，饱和度系数高于便携小食。
-        add(id, new ConsumableItem(new Item.Settings().maxCount(16).recipeRemainder(Items.BOWL)
-                .food(food(nutrition, 0.7F, effect).build()), effect != null));
+    /** 可摆放的小食不返碗，堆叠和饱和度与普通小食一致。 */
+    private static void platedSnack(String id, int nutrition, int width, int height, int depth) {
+        dish(id, new Item.Settings().food(food(nutrition, 0.5F, null).build()), width, height, depth);
+    }
+
+    /** 碗装餐食每组 16 份，厨锅盛装和进食返碗共用同一容器设置。 */
+    private static void bowl(String id, int nutrition, RegistryEntry<StatusEffect> effect,
+                             int width, int height, int depth) {
+        dish(id, new Item.Settings().maxCount(16).recipeRemainder(Items.BOWL)
+                .food(food(nutrition, 0.7F, effect).build()), width, height, depth);
+    }
+
+    /** 沿用食物 ID，选取框宽、高、深以 1/16 格为单位，长边随摆放朝向旋转。 */
+    private static void dish(String id, Item.Settings food, int width, int height, int depth) {
+        var settings = AbstractBlock.Settings.create().nonOpaque().noCollision().breakInstantly()
+                .sounds(BlockSoundGroup.WOOD).pistonBehavior(PistonBehavior.DESTROY);
+        var block = Registry.register(Registries.BLOCK, ModIdentifier.of(id),
+                new DishBlock(width, height, depth, settings));
+        add(id, new DishItem(block, food));
     }
 
     /**

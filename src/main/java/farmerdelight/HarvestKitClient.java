@@ -4,6 +4,7 @@ import farmerdelight.core.registry.ModBlocks;
 import farmerdelight.core.registry.ModItems;
 import farmerdelight.crop.CropDefinition;
 import farmerdelight.crop.ModCrops;
+import farmerdelight.food.DishItem;
 import farmerdelight.processing.PreservingBlock;
 import farmerdelight.processing.PreservingRecipe.Method;
 import net.fabricmc.api.ClientModInitializer;
@@ -11,10 +12,13 @@ import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.item.BlockItem;
 import net.minecraft.recipe.input.SingleStackRecipeInput;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
+import vectorwing.farmersdelight.common.Configuration;
+import vectorwing.farmersdelight.common.utility.TextUtils;
 
 /**
  * 客户端入口：注册镂空渲染层与加工提示。
@@ -38,6 +42,13 @@ public final class HarvestKitClient implements ClientModInitializer {
             // 设备的使用说明只依赖翻译键，尚未进入世界时也能显示。
             if (stack.getItem() instanceof BlockItem item && item.getBlock() instanceof PreservingBlock block) {
                 lines.add(Text.translatable(block.getTranslationKey() + ".hint").formatted(Formatting.GRAY));
+            }
+            if (stack.getItem() instanceof DishItem) {
+                var food = stack.get(DataComponentTypes.FOOD);
+                if (food != null && !food.effects().isEmpty() && Configuration.ENABLE_FOOD_EFFECT_TOOLTIP.get()) {
+                    TextUtils.addFoodEffectTooltip(stack, lines::add, 1.0F, context.getUpdateTickRate());
+                }
+                lines.add(Text.translatable("tooltip.harvestkit.dish").formatted(Formatting.GRAY));
             }
             if (stack.isOf(ModItems.COOKING_OIL)) {
                 lines.add(Text.translatable("tooltip.harvestkit.frying").formatted(Formatting.GOLD));

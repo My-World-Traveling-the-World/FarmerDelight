@@ -4,6 +4,8 @@ import farmerdelight.core.registry.ModBlocks;
 import farmerdelight.core.registry.ModIdentifier;
 import farmerdelight.crop.CropCategory;
 import farmerdelight.crop.ModCrops;
+import farmerdelight.food.DishBlock;
+import farmerdelight.food.DishItem;
 import farmerdelight.processing.PreservingRecipe;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Block;
@@ -76,6 +78,67 @@ public class HarvestKitGameTest implements FabricGameTest {
      */
     private static Item item(String path) {
         return Registries.ITEM.getOrEmpty(ModIdentifier.of(path)).orElseThrow();
+    }
+
+    /** 逐个使用真正的食物堆放置，检查物品映射、支撑、朝向和生存掉落。 */
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void placeAndRecoverDishes(TestContext test) {
+        var world = test.getWorld();
+        var player = test.createMockPlayer(GameMode.SURVIVAL);
+        var pos = test.getAbsolutePos(POS);
+        var hit = new BlockHitResult(Vec3d.ofBottomCenter(pos), Direction.UP, pos.down(), false);
+        test.setBlockState(POS.down(), Blocks.OAK_PLANKS);
+        int placed = 0;
+        for (var food : farmerdelight.core.registry.ModItems.all()) {
+            if (!(food instanceof DishItem dish)) continue;
+            var id = Registries.ITEM.getId(food);
+            var stack = new ItemStack(food, 2);
+            test.assertTrue(stack.contains(DataComponentTypes.FOOD), "Meal lost food component: " + id);
+            test.assertTrue(food.getTranslationKey().equals(id.toTranslationKey("item")), "Dish name: " + id);
+            player.setYaw(90 * (placed % 4));
+            player.setStackInHand(Hand.MAIN_HAND, stack);
+            var result = stack.useOnBlock(new ItemUsageContext(player, Hand.MAIN_HAND, hit));
+            var state = world.getBlockState(pos);
+            test.assertTrue(result.isAccepted() && stack.getCount() == 1, "Place one serving: " + id);
+            test.assertTrue(state.isOf(dish.getBlock()) && state.isOf(Registries.BLOCK.get(id))
+                    && state.getBlock().asItem() == food, "Dish mapping: " + id);
+            test.assertTrue(state.get(DishBlock.FACING) == player.getHorizontalFacing().getOpposite(), "Facing: " + id);
+            test.assertTrue(!state.canPlaceAt(world, pos.up()), "Cannot stack dishes: " + id);
+            var drops = Block.getDroppedStacks(state, world, pos, null);
+            test.assertTrue(drops.size() == 1 && drops.getFirst().isOf(food) && drops.getFirst().getCount() == 1,
+                    "Break must return one serving: " + id);
+            test.setBlockState(POS, Blocks.AIR);
+            placed++;
+        }
+        test.assertEquals(placed, 97, "Placeable dishes");
+        test.assertEquals(player.getInventory().count(Items.BOWL), 0, "Placement returned an empty bowl");
+        for (String slice : List.of("pineapple_pie_slice", "chorus_pie_slice")) {
+            test.assertTrue(!(item(slice) instanceof DishItem) && !Registries.BLOCK.containsId(ModIdentifier.of(slice)),
+                    "Slices are food only: " + slice);
+        }
+        test.setBlockState(POS, ((DishItem) item("pickle_sandwich")).getBlock());
+        test.setBlockState(POS.down(), Blocks.AIR);
+        test.assertTrue(test.getBlockState(POS).isAir(), "Unsupported sandwich stayed in midair");
+        test.expectItemsAt(item("pickle_sandwich"), POS, 1.5, 1);
+        test.complete();
+    }
+
+    /** 摆放和进食是两条独立路径，吃掉一份只归还一个容器。 */
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void eatPlaceableDishes(TestContext test) {
+        var player = test.createMockPlayer(GameMode.SURVIVAL);
+        var soup = new ItemStack(item("lotus_pork_soup"), 2);
+        player.setStackInHand(Hand.MAIN_HAND, soup);
+        player.getHungerManager().setFoodLevel(1);
+        test.assertTrue(soup.use(test.getWorld(), player, Hand.MAIN_HAND).getResult().isAccepted(), "Eat in air");
+        player.stopUsingItem();
+        var remaining = soup.finishUsing(test.getWorld(), player);
+        test.assertTrue(remaining.isOf(item("lotus_pork_soup")) && remaining.getCount() == 1, "Soup stack");
+        test.assertEquals(player.getInventory().count(Items.BOWL), 1, "One empty bowl");
+        test.assertTrue(remaining.finishUsing(test.getWorld(), player).isOf(Items.BOWL), "Last serving");
+        var snack = item("pickle_sandwich").getDefaultStack();
+        test.assertTrue(snack.finishUsing(test.getWorld(), player).isEmpty(), "Snack returned a container");
+        test.complete();
     }
 
     /**

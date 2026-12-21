@@ -633,6 +633,7 @@
   "tag.item.harvestkit.roots": "Root Vegetables",
   "tag.item.harvestkit.seeds": "Harvest Kit Seeds",
   "tag.item.harvestkit.skewer_vegetables": "Skewer Vegetables",
+  "tooltip.harvestkit.dish": "Use on a surface to place, break to pick up, or hold use in the air to eat.",
   "tooltip.harvestkit.frying": "Deep-fry with one portion of oil in a heated Cooking Pot.",
   "tooltip.harvestkit.process": "%1$s → %2$s ×%3$s"
 }
