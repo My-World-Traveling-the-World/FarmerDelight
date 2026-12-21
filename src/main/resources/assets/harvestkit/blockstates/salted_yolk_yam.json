@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "harvestkit:block/salted_yolk_yam",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "harvestkit:block/salted_yolk_yam",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "harvestkit:block/salted_yolk_yam",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "harvestkit:block/salted_yolk_yam",
+      "y": 270
+    }
+  }
+}

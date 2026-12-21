@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "harvestkit:block/dragon_steak",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "harvestkit:block/dragon_steak",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "harvestkit:block/dragon_steak",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "harvestkit:block/dragon_steak",
+      "y": 270
+    }
+  }
+}

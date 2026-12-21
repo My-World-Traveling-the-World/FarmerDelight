@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "harvestkit:block/sushi",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "harvestkit:block/sushi",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "harvestkit:block/sushi",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "harvestkit:block/sushi",
+      "y": 270
+    }
+  }
+}

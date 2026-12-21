@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "harvestkit:block/stuffed_pepper",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "harvestkit:block/stuffed_pepper",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "harvestkit:block/stuffed_pepper",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "harvestkit:block/stuffed_pepper",
+      "y": 270
+    }
+  }
+}

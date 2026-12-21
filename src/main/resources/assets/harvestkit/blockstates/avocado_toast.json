@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "harvestkit:block/avocado_toast",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "harvestkit:block/avocado_toast",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "harvestkit:block/avocado_toast",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "harvestkit:block/avocado_toast",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "harvestkit:block/seagrass_salad",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "harvestkit:block/seagrass_salad",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "harvestkit:block/seagrass_salad",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "harvestkit:block/seagrass_salad",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "harvestkit:block/millet_cake",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "harvestkit:block/millet_cake",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "harvestkit:block/millet_cake",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "harvestkit:block/millet_cake",
+      "y": 270
+    }
+  }
+}

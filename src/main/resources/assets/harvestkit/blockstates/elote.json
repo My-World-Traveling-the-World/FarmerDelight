@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "harvestkit:block/elote",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "harvestkit:block/elote",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "harvestkit:block/elote",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "harvestkit:block/elote",
+      "y": 270
+    }
+  }
+}

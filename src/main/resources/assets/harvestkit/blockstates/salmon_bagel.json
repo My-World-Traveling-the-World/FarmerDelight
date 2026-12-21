@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "harvestkit:block/salmon_bagel",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "harvestkit:block/salmon_bagel",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "harvestkit:block/salmon_bagel",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "harvestkit:block/salmon_bagel",
+      "y": 270
+    }
+  }
+}

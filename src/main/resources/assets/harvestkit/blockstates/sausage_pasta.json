@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "harvestkit:block/sausage_pasta",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "harvestkit:block/sausage_pasta",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "harvestkit:block/sausage_pasta",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "harvestkit:block/sausage_pasta",
+      "y": 270
+    }
+  }
+}

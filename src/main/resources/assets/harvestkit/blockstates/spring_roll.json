@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "harvestkit:block/spring_roll",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "harvestkit:block/spring_roll",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "harvestkit:block/spring_roll",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "harvestkit:block/spring_roll",
+      "y": 270
+    }
+  }
+}

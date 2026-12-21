@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "harvestkit:block/fish_and_chips",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "harvestkit:block/fish_and_chips",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "harvestkit:block/fish_and_chips",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "harvestkit:block/fish_and_chips",
+      "y": 270
+    }
+  }
+}

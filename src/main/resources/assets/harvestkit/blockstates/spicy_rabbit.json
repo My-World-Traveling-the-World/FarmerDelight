@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "harvestkit:block/spicy_rabbit",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "harvestkit:block/spicy_rabbit",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "harvestkit:block/spicy_rabbit",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "harvestkit:block/spicy_rabbit",
+      "y": 270
+    }
+  }
+}

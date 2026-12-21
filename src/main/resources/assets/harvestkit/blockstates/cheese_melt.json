@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "harvestkit:block/cheese_melt",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "harvestkit:block/cheese_melt",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "harvestkit:block/cheese_melt",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "harvestkit:block/cheese_melt",
+      "y": 270
+    }
+  }
+}

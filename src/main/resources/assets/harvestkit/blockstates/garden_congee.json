@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "harvestkit:block/garden_congee",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "harvestkit:block/garden_congee",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "harvestkit:block/garden_congee",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "harvestkit:block/garden_congee",
+      "y": 270
+    }
+  }
+}

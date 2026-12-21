@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "harvestkit:block/claypot_rice",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "harvestkit:block/claypot_rice",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "harvestkit:block/claypot_rice",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "harvestkit:block/claypot_rice",
+      "y": 270
+    }
+  }
+}

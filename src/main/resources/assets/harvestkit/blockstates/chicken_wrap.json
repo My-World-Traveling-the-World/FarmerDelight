@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "harvestkit:block/chicken_wrap",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "harvestkit:block/chicken_wrap",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "harvestkit:block/chicken_wrap",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "harvestkit:block/chicken_wrap",
+      "y": 270
+    }
+  }
+}

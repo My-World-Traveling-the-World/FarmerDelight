@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "harvestkit:block/fried_chicken",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "harvestkit:block/fried_chicken",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "harvestkit:block/fried_chicken",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "harvestkit:block/fried_chicken",
+      "y": 270
+    }
+  }
+}

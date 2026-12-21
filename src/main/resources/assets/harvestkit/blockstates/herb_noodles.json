@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "harvestkit:block/herb_noodles",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "harvestkit:block/herb_noodles",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "harvestkit:block/herb_noodles",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "harvestkit:block/herb_noodles",
+      "y": 270
+    }
+  }
+}

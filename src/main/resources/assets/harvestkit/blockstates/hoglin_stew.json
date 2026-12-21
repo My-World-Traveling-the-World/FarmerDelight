@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "harvestkit:block/hoglin_stew",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "harvestkit:block/hoglin_stew",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "harvestkit:block/hoglin_stew",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "harvestkit:block/hoglin_stew",
+      "y": 270
+    }
+  }
+}

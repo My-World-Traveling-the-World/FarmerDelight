@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "harvestkit:block/pork_bun",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "harvestkit:block/pork_bun",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "harvestkit:block/pork_bun",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "harvestkit:block/pork_bun",
+      "y": 270
+    }
+  }
+}

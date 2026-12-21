@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "harvestkit:block/katsu_curry",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "harvestkit:block/katsu_curry",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "harvestkit:block/katsu_curry",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "harvestkit:block/katsu_curry",
+      "y": 270
+    }
+  }
+}
