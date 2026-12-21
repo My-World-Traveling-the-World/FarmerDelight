@@ -1,0 +1,24 @@
+{
+  "type": "farmersdelight:cooking",
+  "recipe_book_tab": "meals",
+  "ingredients": [
+    {
+      "item": "harvestkit:basil"
+    },
+    {
+      "item": "harvestkit:cheese"
+    },
+    {
+      "item": "farmersdelight:raw_pasta"
+    },
+    {
+      "item": "harvestkit:garlic"
+    }
+  ],
+  "cookingtime": 200,
+  "experience": 1.0,
+  "result": {
+    "id": "harvestkit:pesto_pasta",
+    "count": 1
+  }
+}

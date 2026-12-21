@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "ingredient": {
+    "item": "harvestkit:bread_slice"
+  },
+  "cookingtime": 400,
+  "result": {
+    "id": "harvestkit:toast",
+    "count": 1
+  },
+  "experience": 0.35
+}

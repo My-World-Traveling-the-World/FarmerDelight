@@ -1,0 +1,23 @@
+{
+  "type": "farmersdelight:cooking",
+  "recipe_book_tab": "meals",
+  "ingredients": [
+    [
+      {
+        "item": "harvestkit:fried_fish"
+      },
+      {
+        "item": "minecraft:cooked_cod"
+      }
+    ],
+    {
+      "item": "harvestkit:french_fries"
+    }
+  ],
+  "cookingtime": 200,
+  "experience": 1.0,
+  "result": {
+    "id": "harvestkit:fish_and_chips",
+    "count": 1
+  }
+}

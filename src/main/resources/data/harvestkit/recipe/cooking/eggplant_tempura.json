@@ -1,0 +1,21 @@
+{
+  "type": "farmersdelight:cooking",
+  "recipe_book_tab": "misc",
+  "ingredients": [
+    {
+      "item": "harvestkit:eggplant_slices"
+    },
+    {
+      "item": "minecraft:wheat"
+    },
+    {
+      "item": "harvestkit:cooking_oil"
+    }
+  ],
+  "cookingtime": 200,
+  "experience": 0.5,
+  "result": {
+    "id": "harvestkit:eggplant_tempura",
+    "count": 1
+  }
+}

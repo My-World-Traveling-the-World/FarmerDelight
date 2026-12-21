@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "harvestkit:peanut"
+    },
+    {
+      "item": "harvestkit:peanut"
+    },
+    {
+      "item": "minecraft:sugar"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:peanut_butter",
+    "count": 1
+  }
+}

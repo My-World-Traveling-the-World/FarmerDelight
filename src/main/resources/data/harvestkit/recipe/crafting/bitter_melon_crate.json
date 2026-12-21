@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "harvestkit:bitter_melon"
+    }
+  },
+  "result": {
+    "id": "harvestkit:bitter_melon_crate",
+    "count": 1
+  }
+}

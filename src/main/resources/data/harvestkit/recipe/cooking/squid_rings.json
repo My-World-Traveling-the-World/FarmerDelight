@@ -1,0 +1,21 @@
+{
+  "type": "farmersdelight:cooking",
+  "recipe_book_tab": "meals",
+  "ingredients": [
+    {
+      "item": "harvestkit:cooked_tentacles"
+    },
+    {
+      "item": "minecraft:wheat"
+    },
+    {
+      "item": "harvestkit:cooking_oil"
+    }
+  ],
+  "cookingtime": 200,
+  "experience": 1.0,
+  "result": {
+    "id": "harvestkit:squid_rings",
+    "count": 1
+  }
+}

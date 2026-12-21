@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "harvestkit:cherry_tomato_crate"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:cherry_tomato",
+    "count": 9
+  }
+}

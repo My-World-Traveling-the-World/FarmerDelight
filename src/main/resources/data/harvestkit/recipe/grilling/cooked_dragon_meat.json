@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "ingredient": {
+    "item": "harvestkit:raw_dragon_meat"
+  },
+  "cookingtime": 400,
+  "result": {
+    "id": "harvestkit:cooked_dragon_meat",
+    "count": 1
+  },
+  "experience": 0.35
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "harvestkit:ube_crate"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:ube",
+    "count": 9
+  }
+}

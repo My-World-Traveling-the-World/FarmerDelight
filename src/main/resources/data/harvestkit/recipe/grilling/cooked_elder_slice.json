@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "ingredient": {
+    "item": "harvestkit:raw_elder_slice"
+  },
+  "cookingtime": 400,
+  "result": {
+    "id": "harvestkit:cooked_elder_slice",
+    "count": 1
+  },
+  "experience": 0.35
+}

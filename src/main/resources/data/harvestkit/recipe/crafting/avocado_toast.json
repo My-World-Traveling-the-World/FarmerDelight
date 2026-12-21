@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "harvestkit:toast"
+    },
+    {
+      "item": "harvestkit:avocado"
+    },
+    {
+      "item": "minecraft:bowl"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:avocado_toast",
+    "count": 1
+  }
+}

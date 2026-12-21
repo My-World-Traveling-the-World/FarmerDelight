@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "harvestkit:wooden_knife",
+    "harvestkit:stone_knife",
+    "harvestkit:copper_knife"
+  ]
+}

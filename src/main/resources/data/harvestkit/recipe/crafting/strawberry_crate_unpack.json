@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "harvestkit:strawberry_crate"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:strawberry",
+    "count": 9
+  }
+}

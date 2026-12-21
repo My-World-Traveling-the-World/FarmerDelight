@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "harvestkit:fennel_crate"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:fennel",
+    "count": 9
+  }
+}

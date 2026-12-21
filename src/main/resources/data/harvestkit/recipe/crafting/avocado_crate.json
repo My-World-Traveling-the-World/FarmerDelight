@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "harvestkit:avocado"
+    }
+  },
+  "result": {
+    "id": "harvestkit:avocado_crate",
+    "count": 1
+  }
+}

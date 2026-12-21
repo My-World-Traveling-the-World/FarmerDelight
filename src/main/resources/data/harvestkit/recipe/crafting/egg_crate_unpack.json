@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "harvestkit:egg_crate"
+    }
+  ],
+  "result": {
+    "id": "minecraft:egg",
+    "count": 9
+  }
+}

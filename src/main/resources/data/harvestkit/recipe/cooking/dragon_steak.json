@@ -1,0 +1,21 @@
+{
+  "type": "farmersdelight:cooking",
+  "recipe_book_tab": "meals",
+  "ingredients": [
+    {
+      "item": "harvestkit:cooked_dragon_meat"
+    },
+    {
+      "item": "minecraft:potato"
+    },
+    {
+      "item": "harvestkit:butter"
+    }
+  ],
+  "cookingtime": 200,
+  "experience": 1.0,
+  "result": {
+    "id": "harvestkit:dragon_steak",
+    "count": 1
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "harvestkit:mint_crate"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:mint",
+    "count": 9
+  }
+}

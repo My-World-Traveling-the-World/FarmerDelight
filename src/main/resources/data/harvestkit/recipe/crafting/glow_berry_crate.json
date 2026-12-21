@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "minecraft:glow_berries"
+    }
+  },
+  "result": {
+    "id": "harvestkit:glow_berry_crate",
+    "count": 1
+  }
+}

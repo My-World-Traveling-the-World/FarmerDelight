@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "harvestkit:basil_crate"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:basil",
+    "count": 9
+  }
+}

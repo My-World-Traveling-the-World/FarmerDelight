@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "ingredient": {
+    "item": "harvestkit:strider_meat"
+  },
+  "cookingtime": 400,
+  "result": {
+    "id": "harvestkit:cooked_strider",
+    "count": 1
+  },
+  "experience": 0.35
+}

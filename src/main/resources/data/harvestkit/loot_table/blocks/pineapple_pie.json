@@ -1,0 +1,84 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "conditions": [
+                {
+                  "block": "harvestkit:pineapple_pie",
+                  "condition": "minecraft:block_state_property",
+                  "properties": {
+                    "bites": "0"
+                  }
+                }
+              ],
+              "name": "harvestkit:pineapple_pie"
+            },
+            {
+              "type": "minecraft:item",
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": 3
+                }
+              ],
+              "conditions": [
+                {
+                  "block": "harvestkit:pineapple_pie",
+                  "condition": "minecraft:block_state_property",
+                  "properties": {
+                    "bites": "1"
+                  }
+                }
+              ],
+              "name": "harvestkit:pineapple_pie_slice"
+            },
+            {
+              "type": "minecraft:item",
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": 2
+                }
+              ],
+              "conditions": [
+                {
+                  "block": "harvestkit:pineapple_pie",
+                  "condition": "minecraft:block_state_property",
+                  "properties": {
+                    "bites": "2"
+                  }
+                }
+              ],
+              "name": "harvestkit:pineapple_pie_slice"
+            },
+            {
+              "type": "minecraft:item",
+              "conditions": [
+                {
+                  "block": "harvestkit:pineapple_pie",
+                  "condition": "minecraft:block_state_property",
+                  "properties": {
+                    "bites": "3"
+                  }
+                }
+              ],
+              "name": "harvestkit:pineapple_pie_slice"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

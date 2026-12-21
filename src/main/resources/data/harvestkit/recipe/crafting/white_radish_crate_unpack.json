@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "harvestkit:white_radish_crate"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:white_radish",
+    "count": 9
+  }
+}

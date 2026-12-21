@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "harvestkit:coffee_crate"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:coffee",
+    "count": 9
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "harvestkit:luncheon_meat"
+    },
+    {
+      "item": "minecraft:bread"
+    },
+    {
+      "item": "harvestkit:lettuce"
+    },
+    {
+      "item": "minecraft:bowl"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:luncheon_sandwich",
+    "count": 1
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "ingredient": {
+    "item": "harvestkit:coffee"
+  },
+  "cookingtime": 400,
+  "result": {
+    "id": "harvestkit:roasted_coffee",
+    "count": 1
+  },
+  "experience": 0.35
+}

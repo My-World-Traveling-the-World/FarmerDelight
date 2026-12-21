@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "harvestkit:pineapple_crate"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:pineapple",
+    "count": 9
+  }
+}

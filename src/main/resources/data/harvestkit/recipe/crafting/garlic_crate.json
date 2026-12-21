@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "harvestkit:garlic"
+    }
+  },
+  "result": {
+    "id": "harvestkit:garlic_crate",
+    "count": 1
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "type": "farmersdelight:cooking",
+  "recipe_book_tab": "misc",
+  "ingredients": [
+    {
+      "item": "farmersdelight:chicken_cuts"
+    },
+    {
+      "item": "minecraft:wheat"
+    },
+    {
+      "item": "harvestkit:cooking_oil"
+    }
+  ],
+  "cookingtime": 200,
+  "experience": 0.5,
+  "result": {
+    "id": "harvestkit:chicken_nuggets",
+    "count": 2
+  }
+}

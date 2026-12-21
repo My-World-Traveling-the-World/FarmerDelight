@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "harvestkit:hibiscus"
+    }
+  },
+  "result": {
+    "id": "harvestkit:hibiscus_crate",
+    "count": 1
+  }
+}

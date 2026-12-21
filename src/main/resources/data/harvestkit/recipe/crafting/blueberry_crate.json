@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "harvestkit:blueberry"
+    }
+  },
+  "result": {
+    "id": "harvestkit:blueberry_crate",
+    "count": 1
+  }
+}

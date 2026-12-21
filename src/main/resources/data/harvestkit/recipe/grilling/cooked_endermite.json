@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "ingredient": {
+    "item": "harvestkit:raw_endermite"
+  },
+  "cookingtime": 400,
+  "result": {
+    "id": "harvestkit:cooked_endermite",
+    "count": 1
+  },
+  "experience": 0.35
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "minecraft:egg"
+    }
+  },
+  "result": {
+    "id": "harvestkit:egg_crate",
+    "count": 1
+  }
+}

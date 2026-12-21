@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "harvestkit:coriander_crate"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:coriander",
+    "count": 9
+  }
+}

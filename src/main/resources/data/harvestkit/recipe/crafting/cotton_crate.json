@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "harvestkit:cotton"
+    }
+  },
+  "result": {
+    "id": "harvestkit:cotton_crate",
+    "count": 1
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "harvestkit:mint"
+    }
+  },
+  "result": {
+    "id": "harvestkit:mint_crate",
+    "count": 1
+  }
+}

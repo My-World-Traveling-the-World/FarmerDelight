@@ -1,0 +1,12 @@
+{
+  "type": "harvestkit:fermenting",
+  "category": "food",
+  "ingredient": {
+    "item": "minecraft:wheat"
+  },
+  "cookingtime": 1200,
+  "result": {
+    "id": "harvestkit:beer",
+    "count": 1
+  }
+}

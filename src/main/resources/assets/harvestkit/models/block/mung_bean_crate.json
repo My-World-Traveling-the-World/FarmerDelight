@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "harvestkit:block/crate_bottom",
+    "side": "harvestkit:block/mung_bean_crate_side",
+    "top": "harvestkit:block/mung_bean_crate_top"
+  }
+}

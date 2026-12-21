@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "harvestkit:broad_bean"
+    }
+  },
+  "result": {
+    "id": "harvestkit:broad_bean_crate",
+    "count": 1
+  }
+}

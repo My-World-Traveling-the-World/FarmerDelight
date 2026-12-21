@@ -1,0 +1,12 @@
+{
+  "type": "harvestkit:fermenting",
+  "category": "food",
+  "ingredient": {
+    "item": "harvestkit:dried_chorus"
+  },
+  "cookingtime": 1200,
+  "result": {
+    "id": "harvestkit:chorus_sauce",
+    "count": 1
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "harvestkit:fermenting",
+  "category": "food",
+  "ingredient": {
+    "item": "minecraft:honey_bottle"
+  },
+  "cookingtime": 1200,
+  "result": {
+    "id": "harvestkit:mead",
+    "count": 1
+  }
+}

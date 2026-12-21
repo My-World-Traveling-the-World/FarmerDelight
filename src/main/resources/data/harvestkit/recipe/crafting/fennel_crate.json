@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "harvestkit:fennel"
+    }
+  },
+  "result": {
+    "id": "harvestkit:fennel_crate",
+    "count": 1
+  }
+}

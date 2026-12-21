@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "stage=0": {
+      "model": "harvestkit:block/oil_press_0"
+    },
+    "stage=1": {
+      "model": "harvestkit:block/oil_press_1"
+    },
+    "stage=2": {
+      "model": "harvestkit:block/oil_press_2"
+    }
+  }
+}

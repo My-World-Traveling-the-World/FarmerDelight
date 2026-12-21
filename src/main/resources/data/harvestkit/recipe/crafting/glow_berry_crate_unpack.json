@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "harvestkit:glow_berry_crate"
+    }
+  ],
+  "result": {
+    "id": "minecraft:glow_berries",
+    "count": 9
+  }
+}

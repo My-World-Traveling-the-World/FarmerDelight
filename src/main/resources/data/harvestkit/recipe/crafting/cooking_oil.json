@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "tag": "harvestkit:oil_sources"
+    },
+    {
+      "tag": "harvestkit:oil_sources"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:cooking_oil",
+    "count": 1
+  }
+}

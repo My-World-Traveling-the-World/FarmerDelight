@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "harvestkit:chives_crate"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:chives",
+    "count": 9
+  }
+}

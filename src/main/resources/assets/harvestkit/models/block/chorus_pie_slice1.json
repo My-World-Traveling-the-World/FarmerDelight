@@ -1,0 +1,9 @@
+{
+  "parent": "farmersdelight:block/template_pie_slice1",
+  "textures": {
+    "bottom": "farmersdelight:block/pie_bottom",
+    "inner": "harvestkit:block/chorus_pie_inner",
+    "side": "farmersdelight:block/pie_side",
+    "top": "harvestkit:block/chorus_pie_top"
+  }
+}

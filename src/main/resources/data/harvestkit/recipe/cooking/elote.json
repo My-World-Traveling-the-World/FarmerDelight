@@ -1,0 +1,21 @@
+{
+  "type": "farmersdelight:cooking",
+  "recipe_book_tab": "meals",
+  "ingredients": [
+    {
+      "item": "harvestkit:corn"
+    },
+    {
+      "item": "harvestkit:butter"
+    },
+    {
+      "item": "harvestkit:cheese_slices"
+    }
+  ],
+  "cookingtime": 200,
+  "experience": 1.0,
+  "result": {
+    "id": "harvestkit:elote",
+    "count": 1
+  }
+}

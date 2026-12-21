@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "harvestkit:lemongrass"
+    }
+  },
+  "result": {
+    "id": "harvestkit:lemongrass_crate",
+    "count": 1
+  }
+}

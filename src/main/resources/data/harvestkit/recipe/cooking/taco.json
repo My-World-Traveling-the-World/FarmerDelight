@@ -1,0 +1,24 @@
+{
+  "type": "farmersdelight:cooking",
+  "recipe_book_tab": "meals",
+  "ingredients": [
+    {
+      "item": "harvestkit:tortilla"
+    },
+    {
+      "item": "minecraft:beef"
+    },
+    {
+      "item": "harvestkit:lettuce"
+    },
+    {
+      "item": "harvestkit:cheese"
+    }
+  ],
+  "cookingtime": 200,
+  "experience": 1.0,
+  "result": {
+    "id": "harvestkit:taco",
+    "count": 1
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "harvestkit:turnip_crate"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:turnip",
+    "count": 9
+  }
+}

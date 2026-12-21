@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "ingredient": {
+    "item": "harvestkit:hoglin_loin"
+  },
+  "cookingtime": 400,
+  "result": {
+    "id": "harvestkit:cooked_hoglin",
+    "count": 1
+  },
+  "experience": 0.35
+}

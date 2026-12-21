@@ -1,0 +1,6 @@
+{
+  "parent": "harvestkit:block/oil_press",
+  "textures": {
+    "side": "harvestkit:block/oil_press_0"
+  }
+}

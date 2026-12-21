@@ -1,0 +1,21 @@
+{
+  "type": "farmersdelight:cooking",
+  "recipe_book_tab": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:chicken"
+    },
+    {
+      "item": "harvestkit:cooking_oil"
+    },
+    {
+      "item": "minecraft:wheat"
+    }
+  ],
+  "cookingtime": 200,
+  "experience": 0.5,
+  "result": {
+    "id": "harvestkit:fried_chicken",
+    "count": 1
+  }
+}

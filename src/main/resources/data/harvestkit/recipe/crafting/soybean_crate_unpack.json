@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "harvestkit:soybean_crate"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:soybean",
+    "count": 9
+  }
+}

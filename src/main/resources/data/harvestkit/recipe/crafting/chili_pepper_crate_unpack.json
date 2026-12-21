@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "harvestkit:chili_pepper_crate"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:chili_pepper",
+    "count": 9
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "ingredient": {
+    "item": "harvestkit:raw_guardian_tail"
+  },
+  "cookingtime": 400,
+  "result": {
+    "id": "harvestkit:cooked_guardian_tail",
+    "count": 1
+  },
+  "experience": 0.35
+}

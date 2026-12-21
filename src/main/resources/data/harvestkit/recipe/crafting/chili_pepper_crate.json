@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "harvestkit:chili_pepper"
+    }
+  },
+  "result": {
+    "id": "harvestkit:chili_pepper_crate",
+    "count": 1
+  }
+}

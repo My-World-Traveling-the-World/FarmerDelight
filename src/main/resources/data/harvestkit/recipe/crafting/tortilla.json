@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "harvestkit:corn"
+    },
+    {
+      "item": "harvestkit:corn"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:tortilla",
+    "count": 2
+  }
+}

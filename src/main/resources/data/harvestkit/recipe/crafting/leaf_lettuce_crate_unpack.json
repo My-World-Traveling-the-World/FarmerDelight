@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "harvestkit:leaf_lettuce_crate"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:leaf_lettuce",
+    "count": 9
+  }
+}

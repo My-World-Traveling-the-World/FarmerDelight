@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "harvestkit:garland_chrysanthemum"
+    }
+  },
+  "result": {
+    "id": "harvestkit:garland_chrysanthemum_crate",
+    "count": 1
+  }
+}

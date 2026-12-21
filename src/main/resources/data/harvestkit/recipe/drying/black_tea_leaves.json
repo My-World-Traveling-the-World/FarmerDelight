@@ -1,0 +1,12 @@
+{
+  "type": "harvestkit:drying",
+  "category": "food",
+  "ingredient": {
+    "item": "harvestkit:tea"
+  },
+  "cookingtime": 600,
+  "result": {
+    "id": "harvestkit:black_tea_leaves",
+    "count": 1
+  }
+}

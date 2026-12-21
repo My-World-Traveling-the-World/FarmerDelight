@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "farmersdelight:wheat_dough"
+    },
+    {
+      "item": "harvestkit:cinnamon"
+    },
+    {
+      "item": "minecraft:sugar"
+    },
+    {
+      "item": "harvestkit:butter"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:cinnamon_roll",
+    "count": 1
+  }
+}

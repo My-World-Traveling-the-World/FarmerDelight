@@ -1,0 +1,12 @@
+{
+  "type": "harvestkit:pressing",
+  "category": "food",
+  "ingredient": {
+    "tag": "harvestkit:oil_sources"
+  },
+  "cookingtime": 60,
+  "result": {
+    "id": "harvestkit:cooking_oil",
+    "count": 1
+  }
+}

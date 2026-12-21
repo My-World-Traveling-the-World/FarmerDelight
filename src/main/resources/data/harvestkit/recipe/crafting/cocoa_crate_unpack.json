@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "harvestkit:cocoa_crate"
+    }
+  ],
+  "result": {
+    "id": "minecraft:cocoa_beans",
+    "count": 9
+  }
+}

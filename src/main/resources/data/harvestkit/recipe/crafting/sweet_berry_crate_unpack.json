@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "harvestkit:sweet_berry_crate"
+    }
+  ],
+  "result": {
+    "id": "minecraft:sweet_berries",
+    "count": 9
+  }
+}

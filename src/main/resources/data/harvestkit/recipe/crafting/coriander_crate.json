@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "harvestkit:coriander"
+    }
+  },
+  "result": {
+    "id": "harvestkit:coriander_crate",
+    "count": 1
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "harvestkit:winter_melon_crate"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:winter_melon",
+    "count": 9
+  }
+}

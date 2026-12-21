@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "harvestkit:raspberry_crate"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:raspberry",
+    "count": 9
+  }
+}
