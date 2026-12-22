@@ -27,6 +27,29 @@ dependencies {
 
     // 前置：农夫乐事。本模组只做增强，不重复实现灶台、锅、砧板等设备。
     modImplementation "maven.modrinth:farmers-delight-refabricated:${project.farmersdelight_version}"
+
+    // 开发环境：群系模组兼容性测试，使用 Modrinth 版本 ID 锁定 Fabric 构建。
+    modLocalRuntime "maven.modrinth:biomes-o-plenty:fhyqphwv" // 21.1.0.14
+    modLocalRuntime "maven.modrinth:oh-the-biomes-weve-gone:2VrEUzij" // 2.5.5-Fabric
+    modLocalRuntime "maven.modrinth:regions-unexplored:SffwLsGY" // 0.6.2-fabric-21.1
+
+    // 群系模组的前置（Fabric API 已在上方声明）。
+    modLocalRuntime "maven.modrinth:glitchcore:sux8kYHe" // 2.1.0.2
+    modLocalRuntime "maven.modrinth:terrablender:XNtIBXyQ" // 4.1.0.8
+    modLocalRuntime "maven.modrinth:corgilib:srVXMYcH" // 1.21.1-5.0.0.10-Fabric
+    modLocalRuntime "maven.modrinth:oh-the-trees-youll-grow:LGd9aQfS" // 1.21.1-5.3.6-Fabric
+    modLocalRuntime "maven.modrinth:geckolib:3GjkJptS" // 4.8.4
+    modLocalRuntime "maven.modrinth:lithostitched:JWtSqSeY" // 1.7.13-fabric-21.1
+
+    // Loom 开发运行时需要显式加载模组内嵌的非模组 Java 库。
+    localRuntime "com.electronwill.night-config:core:3.8.3"
+    localRuntime "com.electronwill.night-config:toml:3.8.3"
+    localRuntime "net.jodah:typetools:0.6.3"
+    localRuntime "de.marhali:json5-java:3.0.0"
+}
+
+loom {
+    accessWidenerPath = file("src/main/resources/harvestkit.accesswidener")
 }
 
 fabricApi {

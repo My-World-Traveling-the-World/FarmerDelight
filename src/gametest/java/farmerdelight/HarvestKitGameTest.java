@@ -23,6 +23,7 @@ import net.minecraft.recipe.ShapelessRecipe;
 import net.minecraft.recipe.input.CraftingRecipeInput;
 import net.minecraft.recipe.input.SingleStackRecipeInput;
 import net.minecraft.registry.Registries;
+import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.state.property.Properties;
@@ -37,7 +38,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.Heightmap;
-import net.minecraft.world.biome.BiomeKeys;
+import net.minecraft.world.biome.Biome;
 import vectorwing.farmersdelight.common.block.entity.CookingPotBlockEntity;
 import vectorwing.farmersdelight.common.block.entity.SkilletBlockEntity;
 import vectorwing.farmersdelight.common.crafting.CookingPotRecipe;
@@ -388,24 +389,121 @@ public class HarvestKitGameTest implements FabricGameTest {
             }
             var sheared = Block.getDroppedStacks(state, world, pos, null, null, Items.SHEARS.getDefaultStack());
             test.assertTrue(sheared.size() == 1 && sheared.getFirst().isOf(crop.wild().asItem()), "Shear: " + crop.id());
-            var habitats = biomes.getEntryList(crop.wildBiomes()).orElseThrow();
-            test.assertTrue(habitats.size() > 0, "No habitat: " + crop.id());
-            // 标签非空不代表生成步骤已经生效，必须逐一检查标记的群系。
-            for (var habitat : habitats) {
-                test.assertTrue(habitat.value().getGenerationSettings().isFeatureAllowed(patch),
-                        "Missing wild patch: " + crop.id() + " in " + habitat.getIdAsString());
-            }
+            test.assertTrue(crop.habitat() != null, "Missing habitat: " + crop.id());
         }
-        test.assertTrue(!biomes.entryOf(BiomeKeys.DESERT).value().getGenerationSettings().isFeatureAllowed(patch),
-                "Desert must not generate wild crops");
+        // 所有注册群系都应挂上共享特征；实际能不能生成由落点环境判断。
+        for (var biome : biomes) {
+            test.assertTrue(biome.getGenerationSettings().isFeatureAllowed(patch), "Missing shared wild patch");
+        }
         test.complete();
     }
 
-    /**
-     * 在红树林沼泽对比干泥地与人工河岸，验证野生空心菜只生成在水边。
-     *
-     * @param test 框架提供的服务端测试上下文，不能为 null
-     */
+    private static RegistryKey<Biome> testBiome(String path) {
+        return RegistryKey.of(RegistryKeys.BIOME, Identifier.of("harvestkit_test", path));
+    }
+
+    /** 未知群系无分类标签，实际相同的环境应产生相同的首株作物。 */
+    @GameTest(templateName = EMPTY_STRUCTURE, skyAccess = true)
+    public void wildUnknownBiome(TestContext test) {
+        var world = test.getWorld();
+        var feature = world.getRegistryManager().get(RegistryKeys.CONFIGURED_FEATURE)
+                .get(ModIdentifier.of("wild_crop_patch"));
+        var generator = world.getChunkManager().getChunkGenerator();
+        var origin = test.getAbsolutePos(new BlockPos(4, 3, 4));
+
+        // 粘土由测试数据包加入可支撑野生植株的土壤标签。
+        for (int x = 1; x <= 6; x++) {
+            for (int z = 1; z <= 6; z++) test.setBlockState(x, 2, z, Blocks.CLAY);
+        }
+        test.assertEquals(world.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, origin), origin,
+                "Field must be at the surface");
+
+        var first = testBiome("unknown_a");
+        var second = testBiome("unknown_b");
+        test.setBiome(first);
+        test.assertTrue(world.getBiome(origin).matchesKey(first), "Wrong first biome");
+        test.assertTrue(world.getBiome(origin).streamTags().findAny().isEmpty(), "Fixture must have no biome tags");
+        test.assertTrue(feature.generate(world, generator, Random.create(42), origin), "No crop in an untagged biome");
+        var initial = world.getBlockState(origin);
+        var crop = ModCrops.all().stream().filter(c -> initial.isOf(c.wild())).findFirst().orElseThrow();
+        test.assertTrue(initial.canPlaceAt(world, origin), "Crop must survive on the custom soil");
+        test.assertTrue(crop.habitat().matches(0.7F, true, 0.65F, false), "Crop does not match the initial environment");
+
+        test.setBlockState(4, 3, 4, Blocks.AIR);
+        test.setBiome(second);
+        test.assertTrue(world.getBiome(origin).matchesKey(second), "Wrong second biome");
+        test.assertTrue(world.getBiome(origin).streamTags().findAny().isEmpty(), "Renamed biome must also have no tags");
+        test.assertTrue(feature.generate(world, generator, Random.create(42), origin), "No crop after changing biome ID");
+        test.assertEquals(world.getBlockState(origin), initial, "Biome ID changed the selected crop");
+
+        // 温度与降水开关不变，仅降低气候降水参数，湿润型作物应被排除。
+        test.setBlockState(4, 3, 4, Blocks.AIR);
+        test.setBiome(testBiome("low_rain"));
+        test.assertTrue(feature.generate(world, generator, Random.create(42), origin), "Low rainfall must allow hardy crops");
+        var lowRainState = world.getBlockState(origin);
+        var lowRainCrop = ModCrops.all().stream().filter(c -> lowRainState.isOf(c.wild())).findFirst().orElseThrow();
+        test.assertTrue(lowRainCrop.habitat().matches(0.7F, true, 0.05F, false), "Rainfall selected an unsuitable crop");
+        test.assertTrue(!farmerdelight.crop.WildHabitat.COOL_OPEN.matches(0.7F, true, 0.05F, false),
+                "Moisture-demanding cool crops should reject low rainfall");
+
+        // 气候改变后仍保持同一种土壤、相同位置和同一个随机种子。
+        test.setBlockState(4, 3, 4, Blocks.AIR);
+        test.setBiome(testBiome("dry_warm"));
+        test.assertTrue(feature.generate(world, generator, Random.create(42), origin), "Dry warm soil must support hardy crops");
+        var dryState = world.getBlockState(origin);
+        var dryCrop = ModCrops.all().stream().filter(c -> dryState.isOf(c.wild())).findFirst().orElseThrow();
+        test.assertTrue(dryCrop.habitat().matches(1.4F, false, 0.0F, false), "Dry climate selected an unsuitable crop");
+
+        test.setBlockState(4, 3, 4, Blocks.AIR);
+        test.setBiome(testBiome("unknown_a"));
+        // 在保持气候不变的情况下增加实际树冠，地表高度仍应指向泥土上方。
+        var leaves = Blocks.OAK_LEAVES.getDefaultState().with(Properties.PERSISTENT, true);
+        test.setBlockState(4, 5, 4, leaves);
+        test.assertEquals(world.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, origin), origin,
+                "Canopy must not obscure the soil height");
+        test.assertTrue(feature.generate(world, generator, Random.create(42), origin), "No crop beside a canopy");
+        var shadedState = world.getBlockState(origin);
+        var shadedCrop = ModCrops.all().stream().filter(c -> shadedState.isOf(c.wild())).findFirst().orElseThrow();
+        test.assertTrue(shadedCrop.habitat().matches(0.7F, true, 0.65F, true), "Canopy selected a sun-demanding crop");
+
+        test.setBlockState(4, 3, 4, Blocks.AIR);
+        test.setBiome(testBiome("frozen"));
+        for (int seed = 0; seed < 8; seed++) feature.generate(world, generator, Random.create(seed), origin);
+        test.assertTrue(world.isAir(origin), "Crop grew on frozen ground");
+        test.complete();
+    }
+
+    /** 在固定的无标签群系维度中生成新区块，验证普通世界生成流程能找到野生植株。 */
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 600)
+    public void wildGeneratedChunks(TestContext test) {
+        var dimension = RegistryKey.of(RegistryKeys.WORLD, Identifier.of("harvestkit_test", "wild_generation"));
+        var world = test.getWorld().getServer().getWorld(dimension);
+        test.assertTrue(world != null, "Missing world generation test dimension");
+
+        var wild = TagKey.of(RegistryKeys.BLOCK, Identifier.of("farmersdelight", "wild_crops"));
+        // 测试服务器使用固定种子，且这个维度只生成未知群系与标准土壤。
+        int found = 0;
+        for (int cx = 0; cx < 6 && found == 0; cx++) {
+            for (int cz = 0; cz < 6 && found == 0; cz++) {
+                var chunk = world.getChunk(cx, cz);
+                for (int x = 0; x < 16; x++) {
+                    for (int z = 0; z < 16; z++) {
+                        var pos = world.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,
+                                new BlockPos(cx * 16 + x, 0, cz * 16 + z));
+                        if (chunk.getBlockState(pos).isIn(wild)) {
+                            test.assertTrue(world.getBiome(pos).matchesKey(testBiome("unknown_a")),
+                                    "Generated crop in wrong biome");
+                            found++;
+                        }
+                    }
+                }
+            }
+        }
+        test.assertTrue(found > 0, "No wild crops in normally generated unknown-biome chunks");
+        test.complete();
+    }
+
+    /** 在无群系标签的干热环境中用沙岸隔离邻水条件。 */
     @GameTest(templateName = EMPTY_STRUCTURE, skyAccess = true)
     public void wildRiverbank(TestContext test) {
         var world = test.getWorld();
@@ -413,33 +511,36 @@ public class HarvestKitGameTest implements FabricGameTest {
         var feature = world.getRegistryManager().get(RegistryKeys.CONFIGURED_FEATURE)
                 .get(ModIdentifier.of("wild_crop_patch"));
         var generator = world.getChunkManager().getChunkGenerator();
-        test.setBiome(BiomeKeys.MANGROVE_SWAMP);
-        test.assertTrue(world.getBiome(origin).matchesKey(BiomeKeys.MANGROVE_SWAMP), "Wrong test biome");
-        // 在相对高度 2 铺设 6×6 的泥地，植株的预期落点位于高度 3。
+        test.setBiome(testBiome("dry_warm"));
+        test.assertTrue(world.getBiome(origin).matchesKey(testBiome("dry_warm")), "Wrong test biome");
         for (int x = 1; x <= 6; x++) {
-            for (int z = 1; z <= 6; z++) test.setBlockState(x, 2, z, Blocks.MUD);
+            for (int z = 1; z <= 6; z++) test.setBlockState(x, 2, z, Blocks.SAND);
         }
         test.assertEquals(world.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, origin), origin,
                 "Bank must be at the surface");
-        // 固定随机种子以复现无水对照组的落点。
-        test.assertTrue(!feature.generate(world, generator, Random.create(42), origin), "Water spinach on dry land");
-        // 沿 x=4 挖一格宽的水道，两岸分别位于 x=3 和 x=5。
-        for (int z = 1; z <= 6; z++) test.setBlockState(4, 2, z, Blocks.WATER);
-        var spinach = Registries.BLOCK.get(ModIdentifier.of("wild_water_spinach"));
-        // 使用八组固定随机序列，降低单次抽样错过狭窄河岸的影响。
         for (int seed = 0; seed < 8; seed++) feature.generate(world, generator, Random.create(seed), origin);
-        int plants = 0;
-        // 检查整块试验田，既要排除远离河岸的植株，也要排除完全没有生成的情况。
         for (int x = 1; x <= 6; x++) {
             for (int z = 1; z <= 6; z++) {
-                // 只对生成的空心菜检查横向距离，水道两侧各一格才算岸边。
-                if (test.getBlockState(new BlockPos(x, 3, z)).isOf(spinach)) {
+                test.assertTrue(test.getBlockState(new BlockPos(x, 3, z)).isAir(), "Wild crop on dry sand");
+            }
+        }
+
+        // 开挖一格水道后才允许邻水作物生成，仍保持群系 ID、气候和沙土不变。
+        for (int z = 1; z <= 6; z++) test.setBlockState(4, 2, z, Blocks.WATER);
+        for (int seed = 0; seed < 16; seed++) feature.generate(world, generator, Random.create(seed), origin);
+        var waterside = TagKey.of(RegistryKeys.BLOCK, ModIdentifier.of("waterside_crops"));
+        int plants = 0;
+        for (int x = 1; x <= 6; x++) {
+            for (int z = 1; z <= 6; z++) {
+                var state = test.getBlockState(new BlockPos(x, 3, z));
+                if (!state.isAir()) {
                     plants++;
-                    test.assertTrue(Math.abs(x - 4) == 1, "Water spinach away from the bank");
+                    test.assertTrue(state.isIn(waterside), "Non-waterside crop on sand");
+                    test.assertTrue(Math.abs(x - 4) == 1, "Waterside crop away from the bank");
                 }
             }
         }
-        test.assertTrue(plants > 0, "No water spinach on a muddy bank");
+        test.assertTrue(plants > 0, "No waterside crop on a sandy bank");
         test.complete();
     }
 

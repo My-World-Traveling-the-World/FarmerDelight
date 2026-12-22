@@ -2,6 +2,7 @@ package farmerdelight.crop;
 
 import farmerdelight.core.registry.ModIdentifier;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
+import net.fabricmc.fabric.api.biome.v1.ModificationPhase;
 import net.minecraft.block.Block;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
@@ -11,94 +12,134 @@ import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.random.Random;
 import net.minecraft.world.Heightmap;
+import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.gen.GenerationStep;
 import net.minecraft.world.gen.feature.DefaultFeatureConfig;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.util.FeatureContext;
 
-import java.util.List;
-
-/** 先抽一个当地品种再成簇放置，让每个群系的总密度不随品种数增加。 */
+/** 每次生成只选择一个适合实际生境的品种，并在附近成簇放置。 */
 final class WildCropPatchFeature extends Feature<DefaultFeatureConfig> {
-    /** 需要在水边生成的野生方块标签；只限制自然生成，不限制玩家移植。 */
+    /** 只限制自然生成的邻水条件，不限制玩家移植。 */
     private static final TagKey<Block> WATERSIDE = TagKey.of(RegistryKeys.BLOCK, ModIdentifier.of("waterside_crops"));
 
     private WildCropPatchFeature() {
         super(DefaultFeatureConfig.CODEC);
     }
 
-    /**
-     * 注册共享的野生作物簇，仅向至少有一种本地作物的群系添加植被生成步骤。
-     *
-     * @param crops 用于判断群系适用性的作物快照，列表和元素均不能为 null
-     */
-    static void register(List<CropDefinition> crops) {
+    /** 注册共享的作物簇，群系无需声明任何特定标签。 */
+    static void register() {
         var id = ModIdentifier.of("wild_crop_patch");
         Registry.register(Registries.FEATURE, id, new WildCropPatchFeature());
-        BiomeModifications.addFeature(context -> crops.stream().anyMatch(crop -> context.hasTag(crop.wildBiomes())),
-                GenerationStep.Feature.VEGETAL_DECORATION, RegistryKey.of(RegistryKeys.PLACED_FEATURE, id));
+        var placed = RegistryKey.of(RegistryKeys.PLACED_FEATURE, id);
+        // 尽可能尾随其他植被生成特征，实际树冠和地表才能参与自然生境判断。
+        BiomeModifications.create(id).add(ModificationPhase.POST_PROCESSING,
+                context -> !context.hasPlacedFeature(placed),
+                context -> context.getGenerationSettings().addFeature(GenerationStep.Feature.VEGETAL_DECORATION, placed));
     }
 
-    /**
-     * 从起点群系允许的作物中等概率选一种，在附近地表尝试放置一簇。
-     *
-     * @param context 提供生成世界、起点和随机源的上下文，不能为 null
-     * @return 至少成功放置一株时为 true；没有本地品种或合适落点时为 false
-     */
     @Override
     public boolean generate(FeatureContext<DefaultFeatureConfig> context) {
         var world = context.getWorld();
+        var dimension = world.getDimension();
+        // 天然、露天的维度才有这一类地表生境，不根据维度 ID 判断。
+        if (!dimension.natural() || !dimension.hasSkyLight() || dimension.hasCeiling()) return false;
+
         var random = context.getRandom();
         var origin = context.getOrigin();
-        var biome = world.getBiome(origin);
-        var local = ModCrops.all().stream().filter(crop -> biome.isIn(crop.wildBiomes())).toList();
-        // 起点实际所在群系可能没有匹配的品种，此时跳过整簇。
-        if (local.isEmpty()) return false;
+        // 从实际落点挑选品种。起点可能在水面上或挡在树下，因此也采样周边。
+        for (int i = 0; i < 40; i++) {
+            var position = surfaceAt(world, i == 0 ? origin : offset(origin, random, 6));
+            var site = inspectSite(world, position);
+            if (site == null) continue;
 
-        var crop = local.get(random.nextInt(local.size()));
-        var plant = crop.wild().getDefaultState();
-        boolean waterside = plant.isIn(WATERSIDE);
-        // 每簇目标为 2～5 株；可用落点不足时允许少于目标数。
-        int target = 2 + random.nextInt(4);
-        int placed = 0;
-        // 河道中心常在水面上，给岸生植物更多落点尝试，但不增加每簇的上限。
-        int attempts = waterside ? 40 : 16;
-        // 横向偏移以方块为单位，岸生搜索到 6 格以触及河岸，陆生限制在 4 格内。
-        int radius = waterside ? 6 : 4;
-        // 达到目标株数或耗尽尝试次数就停止，避免在不适宜的地形上反复寻找。
-        for (int i = 0; i < attempts && placed < target; i++) {
-            int dx = random.nextBetween(-radius, radius);
-            int dz = random.nextBetween(-radius, radius);
-            var pos = world.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, origin.add(dx, 0, dz));
-            // 偏移可能越过群系边界；落点必须仍在栖息地内，且空置并能支撑植株。
-            if (!world.isAir(pos) || !plant.canPlaceAt(world, pos) || !world.getBiome(pos).isIn(crop.wildBiomes())) {
-                continue;
-            }
-            // 岸生品种需邻水，其他品种则要求脚下属于泥土标签。
-            if (waterside ? !nearWater(world, pos) : !world.getBlockState(pos.down()).isIn(BlockTags.DIRT)) {
-                continue;
-            }
-            // 只统计实际写入世界的植株，放置失败时继续尝试。
-            if (world.setBlockState(pos, plant, Block.NOTIFY_LISTENERS)) placed++;
+            var crops = ModCrops.all().stream()
+                    .filter(site::supports)
+                    .filter(crop -> crop.wild().getDefaultState().canPlaceAt(world, position))
+                    .toList();
+            if (crops.isEmpty()) continue;
+
+            var crop = crops.get(random.nextInt(crops.size()));
+            if (!world.setBlockState(position, crop.wild().getDefaultState(), Block.NOTIFY_LISTENERS)) continue;
+
+            completePatch(world, position, crop, random);
+            return true;
         }
-        return placed > 0;
+        return false;
     }
 
-    /**
-     * 判断根部附近是否有水，兼容高出水面一格的河岸。
-     *
-     * @param world 用于查询流体的世界视图，不能为 null
-     * @param pos 植株拟占据的空气格坐标，不能为 null
-     * @return 植株下方两层的邻域中存在水时为 true
-     */
+    private static void completePatch(StructureWorldAccess world, BlockPos anchor, CropDefinition crop, Random random) {
+        var plant = crop.wild().getDefaultState();
+        boolean waterside = plant.isIn(WATERSIDE);
+        int target = 2 + random.nextInt(4);
+        int radius = waterside ? 6 : 4;
+        int attempts = waterside ? 40 : 16;
+        // 已放置锚点一株；每个新落点重新判断环境，跨群系边界也适用同一规则。
+        int placed = 1;
+        for (int i = 0; i < attempts && placed < target; i++) {
+            var position = surfaceAt(world, offset(anchor, random, radius));
+            var site = inspectSite(world, position);
+            if (site == null || !site.supports(crop) || !plant.canPlaceAt(world, position)) continue;
+            if (world.setBlockState(position, plant, Block.NOTIFY_LISTENERS)) placed++;
+        }
+    }
+
+    private static BlockPos offset(BlockPos pos, Random random, int radius) {
+        return pos.add(random.nextBetween(-radius, radius), 0, random.nextBetween(-radius, radius));
+    }
+
+    private static BlockPos surfaceAt(WorldView world, BlockPos pos) {
+        return world.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, pos);
+    }
+
+    /** 在生成时直接读取实际地表。分类标签、群系名称和所属模组均不参与判断。 */
+    private static Site inspectSite(WorldView world, BlockPos pos) {
+        if (!world.isAir(pos)) return null;
+        var ground = world.getBlockState(pos.down());
+        boolean soil = ground.isIn(HarvestKitWildCropBlock.WILD_SOILS);
+        if (!soil && !ground.isIn(BlockTags.SAND)) return null;
+
+        var biome = world.getBiome(pos).value();
+        // 同一群系的高海拔地点可能过冷，因此还要检查落点自身的霜冻条件。
+        if (biome.isCold(pos)) return null;
+
+        boolean water = nearWater(world, pos);
+        if (!soil && !water) return null;
+        return new Site(biome.getTemperature(), biome.hasPrecipitation(), biome.weather.downfall(),
+                nearCanopy(world, pos), water, soil);
+    }
+
+    /** 通过两种地表高度图识别附近实际树冠，同时涵盖林缘空地。 */
+    private static boolean nearCanopy(WorldView world, BlockPos pos) {
+        return canopyAt(world, pos.getX(), pos.getZ())
+                || canopyAt(world, pos.getX() - 2, pos.getZ())
+                || canopyAt(world, pos.getX() + 2, pos.getZ())
+                || canopyAt(world, pos.getX(), pos.getZ() - 2)
+                || canopyAt(world, pos.getX(), pos.getZ() + 2);
+    }
+
+    private static boolean canopyAt(WorldView world, int x, int z) {
+        return world.getTopY(Heightmap.Type.MOTION_BLOCKING, x, z)
+                > world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
+    }
+
+    /** 支持紧邻水面或高出水面一格的河岸，包括斜向邻水位置。 */
     private static boolean nearWater(WorldView world, BlockPos pos) {
-        // 检查下方第 1、2 层各 3×3 格，包含斜向相邻的水。
         for (var neighbor : BlockPos.iterate(pos.add(-1, -2, -1), pos.add(1, -1, 1))) {
-            // 任一格有水即可满足岸生条件，无需继续检查水域大小。
             if (world.getFluidState(neighbor).isIn(FluidTags.WATER)) return true;
         }
         return false;
+    }
+
+    private record Site(float temperature, boolean precipitation, float downfall, boolean canopy,
+                        boolean water, boolean soil) {
+        boolean supports(CropDefinition crop) {
+            boolean waterside = crop.wild().getDefaultState().isIn(WATERSIDE);
+            return (waterside ? water : soil)
+                    && crop.habitat().matches(temperature, precipitation, downfall, canopy);
+        }
     }
 }

@@ -65,6 +65,6 @@ Minecraft 1.21.1 Fabric 版 [Farmer’s Delight Refabricated](https://modrinth.c
 - `farmersdelight:drinks`：瓶装饮品
 - `farmersdelight:sweets`：甜点
 
-增加作物时更新 `ModCrops`、种子和食材标签、方块状态、8 阶段模型及贴图、掉落和翻译。野生变体 `wild_<作物 ID>` 还需补齐方块状态、交叉模型、物品模型、掉落、翻译、农夫乐事 `wild_crops` 方块和物品标签及[群系标签](docs/wild-crops.md#数据包调整)。作物按分类进入 `harvestkit:leafy_greens`、`roots`、`legumes`、`berries`、`fruit`、`skewer_vegetables`，再由这些标签汇总进 `c:foods` 与 `c:crops`，供其他模组识别。
+增加作物时更新 `ModCrops`、种子和食材标签、方块状态、8 阶段模型及贴图、掉落和翻译。野生变体 `wild_<作物 ID>` 还需补齐方块状态、交叉模型、物品模型、掉落、翻译、农夫乐事 `wild_crops` 方块和物品标签，并在 `ModCrops` 中指定[自然生境](docs/wild-crops.md#按环境寻找作物)。作物按分类进入 `harvestkit:leafy_greens`、`roots`、`legumes`、`berries`、`fruit`、`skewer_vegetables`，再由这些标签汇总进 `c:foods` 与 `c:crops`，供其他模组识别。
 
 `src/gametest` 校验内置作物数量、每条自有配方的唯一性与容器类型、作物掉落、野生植株剪取与群系生成、砧板切片、厨锅盛装、榨油与油炸、风干暂停与发酵取放，增减内容时一并更新期望值。
