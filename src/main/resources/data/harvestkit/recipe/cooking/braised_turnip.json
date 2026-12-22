@@ -1,0 +1,24 @@
+{
+  "type": "farmersdelight:cooking",
+  "recipe_book_tab": "meals",
+  "ingredients": [
+    {
+      "item": "harvestkit:turnip"
+    },
+    {
+      "item": "harvestkit:butter"
+    },
+    {
+      "item": "farmersdelight:onion"
+    },
+    {
+      "item": "harvestkit:sea_salt"
+    }
+  ],
+  "cookingtime": 200,
+  "experience": 1.0,
+  "result": {
+    "id": "harvestkit:braised_turnip",
+    "count": 1
+  }
+}

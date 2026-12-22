@@ -1,0 +1,24 @@
+{
+  "type": "farmersdelight:cooking",
+  "recipe_book_tab": "meals",
+  "ingredients": [
+    {
+      "item": "harvestkit:water_spinach"
+    },
+    {
+      "item": "harvestkit:garlic"
+    },
+    {
+      "item": "harvestkit:cooking_oil"
+    },
+    {
+      "item": "harvestkit:sea_salt"
+    }
+  ],
+  "cookingtime": 200,
+  "experience": 1.0,
+  "result": {
+    "id": "harvestkit:garlic_water_spinach",
+    "count": 1
+  }
+}

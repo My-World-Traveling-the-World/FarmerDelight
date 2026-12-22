@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "harvestkit:green_radish"
+    },
+    {
+      "item": "harvestkit:red_radish"
+    },
+    {
+      "item": "harvestkit:rice_vinegar"
+    },
+    {
+      "item": "minecraft:sugar"
+    },
+    {
+      "item": "minecraft:bowl"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:radish_salad",
+    "count": 1
+  }
+}

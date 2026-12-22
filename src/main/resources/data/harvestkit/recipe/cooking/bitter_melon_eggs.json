@@ -1,0 +1,24 @@
+{
+  "type": "farmersdelight:cooking",
+  "recipe_book_tab": "meals",
+  "ingredients": [
+    {
+      "item": "harvestkit:bitter_melon"
+    },
+    {
+      "item": "minecraft:egg"
+    },
+    {
+      "item": "harvestkit:cooking_oil"
+    },
+    {
+      "item": "harvestkit:sea_salt"
+    }
+  ],
+  "cookingtime": 200,
+  "experience": 1.0,
+  "result": {
+    "id": "harvestkit:bitter_melon_eggs",
+    "count": 1
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "type": "farmersdelight:cooking",
+  "recipe_book_tab": "meals",
+  "ingredients": [
+    {
+      "item": "harvestkit:amaranth"
+    },
+    {
+      "item": "harvestkit:salted_egg"
+    },
+    {
+      "item": "harvestkit:garlic"
+    },
+    {
+      "item": "farmersdelight:bacon"
+    }
+  ],
+  "cookingtime": 200,
+  "experience": 1.0,
+  "result": {
+    "id": "harvestkit:amaranth_soup",
+    "count": 1
+  }
+}

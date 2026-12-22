@@ -1,0 +1,24 @@
+{
+  "type": "farmersdelight:cooking",
+  "recipe_book_tab": "meals",
+  "ingredients": [
+    {
+      "item": "harvestkit:broad_bean"
+    },
+    {
+      "item": "harvestkit:leek"
+    },
+    {
+      "item": "harvestkit:sea_salt"
+    },
+    {
+      "item": "harvestkit:cooking_oil"
+    }
+  ],
+  "cookingtime": 200,
+  "experience": 1.0,
+  "result": {
+    "id": "harvestkit:broad_bean_stir_fry",
+    "count": 1
+  }
+}

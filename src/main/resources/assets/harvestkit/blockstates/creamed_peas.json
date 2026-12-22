@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "harvestkit:block/creamed_peas",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "harvestkit:block/creamed_peas",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "harvestkit:block/creamed_peas",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "harvestkit:block/creamed_peas",
+      "y": 270
+    }
+  }
+}

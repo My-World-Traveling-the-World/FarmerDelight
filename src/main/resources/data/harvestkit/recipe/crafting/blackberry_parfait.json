@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "harvestkit:blackberry"
+    },
+    {
+      "item": "harvestkit:cream"
+    },
+    {
+      "item": "harvestkit:berry_cookie"
+    },
+    {
+      "item": "minecraft:bowl"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:blackberry_parfait",
+    "count": 1
+  }
+}

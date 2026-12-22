@@ -1,0 +1,24 @@
+{
+  "type": "farmersdelight:cooking",
+  "recipe_book_tab": "meals",
+  "ingredients": [
+    {
+      "item": "harvestkit:garland_chrysanthemum"
+    },
+    {
+      "item": "minecraft:porkchop"
+    },
+    {
+      "item": "harvestkit:ginger"
+    },
+    {
+      "item": "harvestkit:sea_salt"
+    }
+  ],
+  "cookingtime": 200,
+  "experience": 1.0,
+  "result": {
+    "id": "harvestkit:garland_pork_soup",
+    "count": 1
+  }
+}

@@ -110,7 +110,7 @@ public class HarvestKitGameTest implements FabricGameTest {
             test.setBlockState(POS, Blocks.AIR);
             placed++;
         }
-        test.assertEquals(placed, 97, "Placeable dishes");
+        test.assertEquals(placed, 117, "Placeable dishes");
         test.assertEquals(player.getInventory().count(Items.BOWL), 0, "Placement returned an empty bowl");
         for (String slice : List.of("pineapple_pie_slice", "chorus_pie_slice")) {
             test.assertTrue(!(item(slice) instanceof DishItem) && !Registries.BLOCK.containsId(ModIdentifier.of(slice)),
@@ -152,7 +152,7 @@ public class HarvestKitGameTest implements FabricGameTest {
         var recipes = world.getRecipeManager();
         var ours = recipes.values().stream().filter(r -> r.id().getNamespace().equals("harvestkit")).toList();
         // 用当前内置配方总数检查是否有资源漏装；下方的匹配检查还会考虑其他命名空间。
-        test.assertEquals(ours.size(), 355, "Recipe count");
+        test.assertEquals(ours.size(), 375, "Recipe count");
         for (var entry : ours) {
             var recipe = entry.value();
             test.assertTrue(!recipe.isEmpty(), "Unresolved ingredients: " + entry.id());

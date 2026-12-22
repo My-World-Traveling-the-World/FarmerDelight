@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "harvestkit:kale"
+    },
+    {
+      "item": "harvestkit:endive"
+    },
+    {
+      "item": "harvestkit:cherry_tomato"
+    },
+    {
+      "item": "harvestkit:cucumber_slices"
+    },
+    {
+      "item": "minecraft:bowl"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:garden_salad",
+    "count": 1
+  }
+}

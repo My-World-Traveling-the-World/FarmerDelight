@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "harvestkit:block/cowpea_stir_fry",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "harvestkit:block/cowpea_stir_fry",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "harvestkit:block/cowpea_stir_fry",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "harvestkit:block/cowpea_stir_fry",
+      "y": 270
+    }
+  }
+}

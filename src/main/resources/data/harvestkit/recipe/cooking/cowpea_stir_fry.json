@@ -1,0 +1,27 @@
+{
+  "type": "farmersdelight:cooking",
+  "recipe_book_tab": "meals",
+  "ingredients": [
+    {
+      "item": "harvestkit:cowpea"
+    },
+    {
+      "item": "harvestkit:dried_chili"
+    },
+    {
+      "item": "harvestkit:garlic"
+    },
+    {
+      "item": "harvestkit:cooking_oil"
+    },
+    {
+      "item": "harvestkit:soy_sauce"
+    }
+  ],
+  "cookingtime": 200,
+  "experience": 1.0,
+  "result": {
+    "id": "harvestkit:cowpea_stir_fry",
+    "count": 1
+  }
+}

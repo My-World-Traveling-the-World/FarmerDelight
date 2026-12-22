@@ -1,0 +1,1623 @@
+"""Build Harvest Kit Java 1.21.1 placed dishes + portable Blockbench projects (Pillow)."""
+
+import base64
+import json
+import math
+import re
+import uuid
+from pathlib import Path
+
+from PIL import Image, ImageColor
+
+BACKUP = Path(__file__).resolve().parent
+ROOT = BACKUP.parent
+ASSETS = ROOT / "src/main/resources/assets/harvestkit"
+ATLAS = ASSETS / "textures/item/cuisine.png"
+LANG = json.loads((ASSETS / "lang/zh_cn.json").read_text("utf8"))
+FACE = ("north", "east", "south", "west", "up", "down")
+
+# Each row of the palette goes from occlusion to highlight. Each material has
+# two adjacent 16px swatches: top/cut surface and vertical grain/crust.
+PALETTE = """
+walnut 42232a 71372a 9f5430 c27a40 e3a25a
+cedar 713426 9a4c29 c87536 e89c4b fdc470
+clay 291e2a 422836 623745 99524a c97a58
+jade 2e5360 467278 69a099 9bcabc cdf3d9
+china 626479 9694a2 cbc9c7 f3ecda fffdef
+blue 20325e 34528c 497fc0 71afd6 abe4ed
+glass 3f647e 6394af 8fc5d7 c5edec f4ffff
+bread 743622 a64c23 d97b31 f4aa48 ffda83
+crumb b36836 d88d45 f3ba6c ffd991 fff2c5
+toast 78371c a95620 d18033 f7b050 ffdd85
+bun b68b69 d9b892 f3dcb6 fff0d5 fffbf1
+rice a36e57 cba383 ecd3b1 fff0d2 fffdf2
+fried 8b3e1b b9601c e89424 fabe46 ffde80
+yolk b54c12 da7312 f69e0d ffca24 fff17b
+cheese b46618 da8b17 fab529 ffdd55 fff19b
+butter d69532 eeb949 ffdb74 ffeb9b fffad6
+cream a17c61 cba88d e9cdb1 fff0d4 fffff2
+milk 927481 c3959b e9c8bb fff1e1 fffffd
+lettuce 305632 467d32 74a836 a5d549 e3f57b
+basil 163f38 206240 38863c 6eb743 bbe562
+leek 37613b 619544 89c74c c2e976 f2ffbb
+olive 465828 6a7e28 9eab2d d2cf4d f5eb8c
+pickle 254634 41783a 6aa144 99ce42 dcf17a
+kelp 172631 233940 315547 497042 779e53
+nori 151724 242130 303345 41505b 60787a
+beef 461e24 682628 903729 b95931 e18d51
+pork 62232d 8e3125 c84b2b e97842 f8ab69
+sausage 5c1e2a 913026 bf3e26 e75f30 fd9b4e
+roast 70311e 99391d c05f20 e68b2d ffc257
+chicken 924426 b66433 d98e4a f5b966 ffdf93
+ham 8b3743 bb4d53 d96661 fa9480 ffc1a2
+salmon 9b3741 c64b3d e97150 ff9c72 ffd2a0
+cod b36c50 d29469 eeb98c ffdeaa fff6da
+tomato 821f30 ac2023 da3220 fa5832 ff9861
+chili 69122c 861322 bd1c17 e73519 ff7629
+carrot b4411d d85913 f77c16 ffab2e ffdb6c
+melon 609056 91b865 bcdc8b e7f6b2 fffbdc
+berry 601530 911436 c9253c f64854 ff9390
+blueberry 241944 34245f 51449e 766cca b6b4ff
+peach 9d3858 c5526d e97d91 ffaeb0 ffdad0
+mint 227158 319a70 55c691 87e7ae d2ffcd
+ube 552655 793a83 9a53ab c384d6 f2bcf0
+chorus 451c44 742856 a94077 dd66a4 f9acce
+choco 351a23 55242b 783634 99523c c87f58
+bean 45152c 6c1f32 903030 b44c39 de8151
+broth 994823 ba6828 d98b39 eeb252 ffdf87
+stock 70332b 973f23 b95a24 de7c2b ffb654
+red_oil 7c1920 a62312 ce3913 f1601d ff9f34
+curry 75301e 96411b b85a14 e07a18 ffa233
+stew 51222a 722b24 903e24 b75425 e78a3a
+corn b95917 d98419 f6ae1d ffd344 fff184
+pasta ba6b27 da9037 f9b948 ffda73 fff2a3
+pesto 56611f 7f8c23 a2af2f c3d258 f1ee93
+edamame 225444 388144 5fa448 91ca5c d4ee8b
+mushroom 694031 905339 b5794d d9a376 f1c793
+crimson 501337 7b1641 b52543 de3842 f78750
+warped 104047 106064 15877f 1bb7a0 62f0b7
+dragon 271a34 452244 682d4a 984154 db7b68
+honey a64c0c cc7211 e8920f ffbf19 ffe763
+ash 383046 59506b 82768c b1a8a4 e1d3bf
+"""
+COLORS = {
+    key: [ImageColor.getrgb("#" + v) for v in row]
+    for key, *row in (line.split() for line in PALETTE.strip().splitlines())
+}
+GRAIN = {
+    "wood": [
+        "0033332111222233",
+        "1122233333333222",
+        "2333332221112333",
+        "3333322222233332",
+        "2211122333333322",
+        "3333333332222223",
+        "2211122222333333",
+        "2333333332233222",
+    ],
+    "rice": [
+        "4233342332233343",
+        "3322333344332433",
+        "2334432233332322",
+        "4333323342233443",
+        "3342233333433332",
+        "2333344323322433",
+        "3422333324333332",
+        "3333442333332234",
+    ],
+    "liquid": [
+        "2222333222222222",
+        "2232222222223322",
+        "2322222221222222",
+        "2222222212222222",
+        "2222212222222232",
+        "2222222222332222",
+        "2223322222222222",
+        "2222222222222122",
+    ],
+    "noodle": [
+        "2343321234333321",
+        "3211232321122323",
+        "2233232323332323",
+        "3232232123212323",
+        "3232323323232321",
+        "1243211233232333",
+        "3321233322232112",
+        "2233312233332333",
+    ],
+    "leaf": [
+        "1122233211223321",
+        "1222332112233211",
+        "2223321122332112",
+        "2233211223321122",
+        "2332112233211222",
+        "3321122332112223",
+        "3211223321122233",
+        "2112233211222332",
+    ],
+    "flesh": [
+        "2333321223321233",
+        "2333212233212333",
+        "2334122334212332",
+        "3341222342122332",
+        "3341223421223322",
+        "3412233421233321",
+        "4122334212333212",
+        "1223342123333122",
+    ],
+    "crumb": [
+        "2223322223222221",
+        "2232223222212222",
+        "2322212222332212",
+        "3322222223222222",
+        "2223322122223322",
+        "2222222221233221",
+        "2212223222222212",
+        "2222332222212222",
+    ],
+    "corn": [
+        "3432343232323432",
+        "3322332233323332",
+        "2111211121112111",
+        "2323432332343233",
+        "2323332332333233",
+        "1112112112112111",
+        "3432333234323232",
+        "3322332233323332",
+    ],
+}
+
+
+def swatch(key, side):
+    style = "crumb"
+    if key in ("cedar", "walnut", "clay"):
+        style = "wood"
+    if key in ("rice", "fried", "bun"):
+        style = "rice"
+    if key in (
+        "broth",
+        "stock",
+        "red_oil",
+        "curry",
+        "stew",
+        "honey",
+        "glass",
+        "jade",
+        "china",
+        "blue",
+        "milk",
+    ):
+        style = "liquid"
+    if key in ("pasta", "pesto"):
+        style = "noodle"
+    if key in ("lettuce", "basil", "kelp", "leek", "nori", "pickle"):
+        style = "leaf"
+    if key in ("ham", "salmon", "pork", "beef", "dragon"):
+        style = "flesh"
+    if key == "corn":
+        style = "corn"
+    pixels = Image.new("RGB", (16, 16))
+    for y in range(16):
+        for x in range(16):
+            v = int(GRAIN[style][y % 8][(x + (5 if y >= 8 else 0)) % 16])
+            if side:
+                if y in (0, 1):
+                    v += 1
+                if y >= 11:
+                    v -= 1
+                if y >= 15:
+                    v -= 1
+                if key == "glass" and x in (2, 3, 12):
+                    v += 2
+            elif style not in ("liquid", "wood"):
+                if x + y < 6:
+                    v += 1
+                if x + y >= 25:
+                    v -= 1
+            pixels.putpixel((x, y), COLORS[key][min(4, max(0, v))])
+    return pixels
+
+
+def atlas():
+    img = Image.new("RGB", (256, 256))
+    for i, key in enumerate(COLORS):
+        for side in (0, 1):
+            img.paste(swatch(key, side), (i % 8 * 32 + 16 * side, i // 8 * 16))
+    img.save(ATLAS)
+    return "data:image/png;base64," + base64.b64encode(ATLAS.read_bytes()).decode()
+
+
+def uv(key, side, w, h):
+    i = list(COLORS).index(key)
+    x, y = (i % 8) * 2 + int(side), i // 8
+    # Crop instead of squeezing the whole grain onto a small garnish.
+    u = min(16, max(2, round(w * 1.5))) / 16
+    v = min(16, max(2, round(h * 1.5))) / 16
+    return [
+        x + 0.5 - u / 2,
+        y + 1 - v if side else y + 0.5 - v / 2,
+        x + 0.5 + u / 2,
+        y + 1 if side else y + 0.5 + v / 2,
+    ]
+
+
+class Dish:
+    def __init__(self, key):
+        self.key = key
+        self.elements = []
+        self.group = "Food"
+
+    def box(self, material, x, y, z, width, height, depth, angle=0, top=None, pivot=None):
+        # Coordinates relative to table center, y is height above the foot.
+        l, b, r = x - width / 2, y, z - depth / 2
+        e = {"from": [l, b, r], "to": [l + width, b + height, r + depth]}
+        if angle:
+            a, c = pivot or (x, z)
+            e["rotation"] = {"origin": [a, y, c], "axis": "y", "angle": angle}
+        faces = {}
+        for face in FACE:
+            vertical = face not in ("up", "down")
+            mat = (top or material) if face == "up" else material
+            w = depth if face in ("west", "east") else width
+            faces[face] = {"uv": uv(mat, vertical, w, height if vertical else depth), "texture": "#0"}
+        e["faces"] = faces
+        self.elements.append((self.group, material, e))
+
+    def slab(self, mat, x, y, z, w, h, d, cut=1, angle=0, top=None):
+        # Stepped corners; all three parts share a pivot.
+        for shift, width, depth in (
+            (0, w, d - 2 * cut),
+            ((cut - d) / 2, w - 2 * cut, cut),
+            ((d - cut) / 2, w - 2 * cut, cut),
+        ):
+            self.box(mat, x, y, z + shift, width, h, depth, angle, top, (x, z))
+
+    def ring(self, mat, x, y, z, w, h, d, t, cut=0):
+        for sign in (-1, 1):
+            self.box(mat, x, y, z + sign * (d - t) / 2, w - 2 * cut, h, t)
+            self.box(mat, x + sign * (w - t) / 2, y, z, t, h, d - 2 * t)
+
+    def bowl(self, liquid, mat="walnut", rim="cedar", tall=False):
+        self.group = "Bowl"
+        self.box(mat, 0, 0, 0, 6, 1, 6)
+        self.slab(mat, 0, 1, 0, 9, 1.5, 9)
+        self.slab(mat, 0, 2.5, 0, 11, 2 if tall else 1.5, 11)
+        y = 4.5 if tall else 4
+        self.slab(rim, 0, y, 0, 13, 0.75, 13, 1.5)
+        self.ring(rim, 0, y + 0.75, 0, 13, 0.5, 13, 1.5, 1.5)
+        self.group = "Surface"
+        self.box(liquid, 0, y + 0.75, 0, 10, 0.25, 10)
+        self.group = "Toppings"
+        return y + 1
+
+    def plate(self, mat="china", rim="jade"):
+        self.group = "Plate"
+        self.slab(mat, 0, 0, 0, 10, 0.5, 10)
+        self.slab(mat, 0, 0.5, 0, 14, 0.75, 14, 1.5)
+        self.ring(rim, 0, 1.25, 0, 14, 0.375, 14, 1.5, 1.5)
+        self.group = "Food"
+        return 1.25
+
+    def scatter(self, y, rows):
+        for i, (mat, x, z, w, d, h, angle) in enumerate(rows):
+            # Sink each overlapping garnish into the sauce at a different level.
+            inset = 0.012 * (i + 1)
+            self.box(mat, x, y - inset, z, w, h + inset, d, angle)
+
+    def export(self, bitmap):
+        name = LANG["item.harvestkit." + self.key]
+        elems, bb, groups = [], [], {}
+
+        def uid(part):
+            return str(uuid.uuid5(uuid.NAMESPACE_URL, "harvestkit:" + self.key + ":" + str(part)))
+
+        for index, (group, mat, e) in enumerate(self.elements):
+            for point in [e["from"], e["to"]] + ([e["rotation"]["origin"]] if "rotation" in e else []):
+                point[:] = [round(v + offset, 5) for v, offset in zip(point, (8, 0, 8))]
+            elems.append(e)
+            rot = e.get("rotation", {})
+            bb.append(
+                {
+                    "type": "cube",
+                    "name": mat,
+                    "uuid": uid(index),
+                    "from": e["from"],
+                    "to": e["to"],
+                    "origin": rot.get("origin", [8, 8, 8]),
+                    "rotation": [0, rot.get("angle", 0), 0],
+                    "box_uv": False,
+                    "autouv": 0,
+                    "faces": {k: {"uv": v["uv"], "texture": 0} for k, v in e["faces"].items()},
+                }
+            )
+            groups.setdefault(group, []).append(uid(index))
+        model = {
+            "textures": {"particle": "#0", "0": "harvestkit:item/cuisine"},
+            "elements": elems,
+        }
+        project = {
+            "meta": {"format_version": "4.10", "model_format": "java_block", "box_uv": False},
+            "name": name,
+            "resolution": {"width": 16, "height": 16},
+            "elements": bb,
+            "outliner": [
+                {"name": k, "origin": [8, 8, 8], "uuid": uid(k), "children": v} for k, v in groups.items()
+            ],
+            "textures": [
+                {
+                    "name": "cuisine.png",
+                    "id": "0",
+                    "uuid": uid("texture"),
+                    "namespace": "harvestkit",
+                    "folder": "item",
+                    "source": bitmap,
+                    "mode": "bitmap",
+                    "internal": True,
+                    "saved": True,
+                }
+            ],
+        }
+        # Only the placed block is 3D. Never write over the existing item sprites.
+        file = self.key + ".json"
+        path = ASSETS / "models/block" / file
+        text = (
+            json.dumps(model, separators=(",", ":"))
+            .replace('"elements":[', '\n"elements":[\n')
+            .replace('},{"from"', '},\n{"from"')
+        )
+        path.write_text(text + "\n", encoding="utf8")
+        variants = {}
+        for turn, facing in enumerate(("north", "east", "south", "west")):
+            variants["facing=" + facing] = {"model": "harvestkit:block/" + self.key, "y": turn * 90}
+        loot = {
+            "type": "minecraft:block",
+            "pools": [
+                {
+                    "rolls": 1,
+                    "conditions": [{"condition": "minecraft:survives_explosion"}],
+                    "entries": [{"type": "minecraft:item", "name": "harvestkit:" + self.key}],
+                }
+            ],
+        }
+        (ASSETS / "blockstates" / file).write_text(
+            json.dumps({"variants": variants}, indent=2) + "\n", encoding="utf8"
+        )
+        loot_dir = ROOT / "src/main/resources/data/harvestkit/loot_table/blocks"
+        (loot_dir / file).write_text(json.dumps(loot, indent=2) + "\n", encoding="utf8")
+        # Never overwrite work saved by hand in Blockbench.
+        backup = BACKUP / (self.key + ".bbmodel")
+        if backup.exists() and "display" in json.loads(backup.read_text("utf8")):
+            backup = BACKUP / (self.key + "_block.bbmodel")
+        if not backup.exists():
+            backup.write_text(json.dumps(project, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
+
+
+def lotus(m):
+    y = m.bowl("broth")
+    for x, z in [(-2.5, -1.7), (1.5, 2.4)]:
+        m.slab("cod", x, y, z, 4, 0.7, 4, 0.8, top="bun")
+        for dx, dz in [(1, 0), (-1, 0), (0, 1), (0, -1)]:
+            m.box("mushroom", x + dx, y + 0.7, z + dz, 0.65, 0.08, 0.65)
+    m.scatter(
+        y,
+        [
+            ("pork", 2, -2, 3, 2, 1.35, 22.5),
+            ("ham", -2.6, 2, 2.5, 2, 1, -22.5),
+            ("leek", 0, -3.8, 1.8, 0.75, 0.4, 22.5),
+            ("basil", 3.6, 0, 1, 1.6, 0.35, 45),
+            ("leek", 0, -0.6, 1, 1, 0.4, 0),
+        ],
+    )
+    m.box("bun", 2, y + 1.35, -2, 1.25, 0.2, 1)
+
+
+def sandwich(m):
+    m.group = "Lower toast"
+    m.slab("bread", 0, 0, 0, 11, 1.75, 10, 1, top="crumb")
+    m.group = "Filling"
+    m.slab("lettuce", 0, 1.75, 0, 11.6, 0.8, 10.8, 1.25, 22.5)
+    if m.key == "pickle_sandwich":
+        for x in (-2.6, 2.6):
+            m.slab("pork", x, 2.55, 0, 5, 1, 9, 1, top="ham")
+        for i, x in enumerate([-3.75, 0, 3.75]):
+            m.slab("pickle", x, 3.55, i % 2 - 0.5, 3.5, 1.35, 10.5, 0.6, top="melon")
+        m.box("lettuce", 0, 4.9, 0, 9.5, 0.45, 9.8)
+        y = 5.35
+    else:
+        m.slab("ham", 0, 2.55, 0, 11, 2.25, 10, 0.65)
+        m.slab("lettuce", 0, 4.8, 0, 10.7, 0.75, 10.5, 0.5, -22.5)
+        y = 5.55
+    m.group = "Top toast"
+    m.slab("bread", 0, y, 0, 11, 1.5, 10, 1, top="toast")
+    m.slab("toast", 0, y + 1.5, 0, 9, 0.5, 8, 1, top="crumb")
+    for x, z in ((-3, -2), (-1, 1), (2, -1), (3, 2)):
+        m.box("bun", x, y + 2, z, 1.2, 0.12, 0.5, 22.5)
+
+
+# Broths are kept visible. Each tuple describes one ingredient on the surface:
+# material, offset X/Z, width/depth, height above the broth, turn in degrees.
+SOUPS = {
+    "sauerkraut_fish": (
+        "broth",
+        [
+            ("cod", -2.5, -2, 4, 2, 1.1, -22.5),
+            ("cod", 1, 0, 4.5, 2, 1, 22.5),
+            ("olive", 2.7, -2.8, 3, 1.5, 0.6, 45),
+            ("lettuce", -2.7, 1.5, 3.5, 1.5, 0.85, -45),
+            ("olive", 0, 3.2, 4.5, 1, 0.5, 0),
+            ("chili", -1, -0.5, 2.6, 0.7, 0.8, 45),
+            ("chili", 3.5, 2, 1, 1.5, 0.55, 0),
+        ],
+    ),
+    "garden_congee": (
+        "rice",
+        [
+            ("basil", -2.5, 1, 2, 3, 0.55, -22.5),
+            ("edamame", 1, -2.2, 3.5, 2, 0.7, 22.5),
+            ("leek", 2, 2, 2, 1.5, 0.6, -45),
+            ("bean", -2.5, -2.3, 1.3, 1, 0.4, 0),
+            ("bean", 0, 0, 1.3, 1, 0.45, 0),
+            ("leek", -0.6, 3.6, 1.4, 0.75, 0.4, 0),
+        ],
+    ),
+    "red_bean_soup": (
+        "bean",
+        [
+            ("rice", -1.5, 0, 3, 2.5, 0.65, 22.5),
+            ("rice", 1, 1.4, 2, 2, 0.5, 0),
+            ("berry", 2, -2.2, 1.8, 1.3, 0.6, 22.5),
+            ("choco", -2, -2.9, 1.75, 1.3, 0.4, -22.5),
+            ("choco", -3, 2.5, 1.5, 1, 0.6, 22.5),
+            ("berry", 3.5, 1.5, 1, 1.6, 0.5, 0),
+        ],
+    ),
+    "winter_melon_soup": (
+        "broth",
+        [
+            ("melon", -2, -1.5, 4, 2.8, 1.4, 22.5),
+            ("melon", 2.7, 1, 3, 3, 1.2, -22.5),
+            ("melon", -2, 2.3, 3, 2, 0.8, 0),
+            ("ham", 2, -2.7, 3.2, 1.3, 0.85, 22.5),
+            ("ham", 0, 0.8, 1, 2, 0.55, 0),
+            ("leek", 1, 3.7, 1.5, 0.8, 0.4, 0),
+        ],
+    ),
+    "root_stew": (
+        "stock",
+        [
+            ("carrot", -2.5, -2, 2.8, 2, 1.1, -22.5),
+            ("mushroom", 1.5, -2, 3, 2.2, 1.5, 22.5),
+            ("bun", -2, 1.5, 2.3, 3, 1.3, -22.5),
+            ("carrot", 2.7, 1.6, 2, 2, 1, 45),
+            ("leek", 0, 0, 2, 1, 0.6, 0),
+            ("mushroom", 0.3, 3.4, 2, 1.3, 0.65, 0),
+        ],
+    ),
+    "egg_custard": (
+        "butter",
+        [
+            ("basil", 0, 0, 3, 0.8, 0.35, 45),
+            ("leek", 1.7, 0.5, 1, 1.6, 0.45, -22.5),
+            ("leek", -1, -1.5, 1.7, 0.7, 0.5, 22.5),
+            ("stew", -3, 0.5, 1.5, 1.3, 0.1, 0),
+            ("stew", 1, 2.2, 2, 1, 0.1, 0),
+        ],
+    ),
+    "ginger_pudding": (
+        "milk",
+        [
+            ("butter", -1.4, 0, 4, 0.9, 0.45, -45),
+            ("broth", 1, -1, 0.8, 3, 0.6, 22.5),
+            ("butter", 1, 1, 3, 0.75, 0.35, 22.5),
+            ("cream", -3, 2.4, 1.8, 0.65, 0.25, 0),
+        ],
+    ),
+    "lamb_stew": (
+        "cream",
+        [
+            ("beef", -2, -2, 3, 3, 1.6, 0),
+            ("pork", 2.5, 1, 3, 2, 1.2, 22.5),
+            ("chicken", 0, 3, 2, 2, 1, 0),
+            ("butter", 2.5, -2.5, 2.7, 2, 1.3, -22.5),
+            ("leek", -2.8, 1.4, 3, 1.5, 0.7, 45),
+            ("basil", 0.5, 0, 1, 1, 0.6, 0),
+        ],
+    ),
+    "butter_chicken": (
+        "red_oil",
+        [
+            ("chicken", -2.3, -2.5, 3, 2.5, 1.6, 22.5),
+            ("roast", 1.8, -2, 3.1, 2.8, 1.9, 0),
+            ("chicken", -2.5, 1, 2.3, 2.8, 1, 0),
+            ("chicken", 1.5, 2.3, 3.7, 2.4, 1.4, 22.5),
+            ("cream", -0.3, 0.25, 3.1, 1, 0.25, 0),
+            ("cream", 3.8, 0, 0.8, 2.4, 0.3, 0),
+        ],
+    ),
+    "salmon_chowder": (
+        "cream",
+        [
+            ("salmon", -2, -2, 3.8, 2.5, 1.4, -22.5),
+            ("salmon", 2, 1.2, 3.3, 2.2, 1.3, 22.5),
+            ("butter", -2.6, 1.8, 2, 2, 0.9, 0),
+            ("butter", 2.4, -2.6, 2, 1.8, 0.85, 0),
+            ("basil", 0.1, 0, 1.6, 1.2, 0.6, 22.5),
+            ("basil", -0.5, 3, 1, 1, 0.5, 0),
+        ],
+    ),
+    "guardian_soup": (
+        "stock",
+        [
+            ("warped", -2, 0, 2.8, 5, 1.75, -22.5),
+            ("warped", 2.2, 1.7, 2, 3, 1, 22.5),
+            ("butter", 2, -2.3, 3, 2, 0.75, 0),
+            ("kelp", -2.5, 3.7, 3, 1, 0.5, 0),
+            ("kelp", -0.5, -3.5, 2.3, 1, 0.6, 0),
+        ],
+    ),
+    "hoglin_stew": (
+        "stew",
+        [
+            ("pork", -2.1, -1.8, 3.6, 3, 2.1, -22.5),
+            ("ham", 2.5, 1.4, 3, 2.8, 1.65, 0),
+            ("chicken", -2.5, 2.2, 2.5, 2.5, 1.2, 22.5),
+            ("butter", 2.4, -2.5, 2, 2, 1.15, 0),
+            ("bun", 0, 1, 1, 3, 0.5, 0),
+        ],
+    ),
+    "strider_soup": (
+        "red_oil",
+        [
+            ("crimson", 0, -2, 6, 2, 1.3, -22.5),
+            ("crimson", 0.5, 1.5, 5, 2.4, 1.65, 22.5),
+            ("chili", -3.5, 1.4, 1.5, 2, 1, 0),
+            ("bun", -2, 3.3, 1.4, 1.1, 0.5, 0),
+            ("bun", 3.5, -1.4, 1.2, 1.8, 0.4, 0),
+        ],
+    ),
+    "shulker_soup": (
+        "ube",
+        [
+            ("chorus", -2, -2, 3, 3, 1.8, 0),
+            ("chorus", 2, 2, 3.4, 3.4, 1.45, 0),
+            ("milk", 2.4, -2.5, 2, 2, 1, 0),
+            ("milk", -2.3, 2, 2, 2, 1, 0),
+            ("dragon", 0, 0, 1, 1, 0.5, 0),
+        ],
+    ),
+    "creamed_corn": (
+        "butter",
+        [
+            ("corn", -2, -1, 3.7, 2, 0.65, 22.5),
+            ("corn", 1.5, 1.6, 3.2, 2.5, 0.55, 0),
+            ("cream", 2.4, -1.8, 2.8, 2, 0.65, 0),
+            ("corn", -2.6, 2.2, 1.8, 1.7, 0.5, 0),
+        ],
+    ),
+    "corn_chowder": (
+        "cream",
+        [
+            ("corn", -1, 1.5, 5, 3, 1.1, 22.5),
+            ("corn", 2, -2.3, 3, 2, 0.65, 0),
+            ("ham", -2.7, -2.2, 2.7, 1.2, 0.9, -22.5),
+            ("ham", 3.5, 1, 1.2, 2, 0.8, 0),
+            ("butter", -3.8, 0, 1.5, 2, 0.6, 0),
+        ],
+    ),
+    "millet_porridge": (
+        "corn",
+        [
+            ("cream", -2, -1.5, 3, 1.5, 0.3, 22.5),
+            ("butter", 1.5, -1, 2, 1.5, 0.6, 0),
+            ("cream", 0, 1.7, 3, 1, 0.45, -22.5),
+            ("rice", 2, 2.5, 1, 1, 0.3, 0),
+        ],
+    ),
+    "clam_chowder": (
+        "milk",
+        [
+            ("cod", -1.5, -2, 4, 2, 1.5, -22.5),
+            ("cod", 2, 1.5, 3.5, 2, 1.1, 22.5),
+            ("kelp", -2.2, 1.8, 1, 4, 0.6, 45),
+            ("kelp", 1, -0.5, 1.3, 1, 0.7, 0),
+            ("chicken", 2.6, -2.3, 2, 2, 0.9, 0),
+            ("butter", -1, 3, 2, 1, 0.55, 0),
+        ],
+    ),
+    "rice_pudding": (
+        "milk",
+        [("rice", 0, 0, 6, 4, 0.85, 0), ("rice", 0, 2.5, 4, 1, 0.5, 0), ("rice", 0, -2.5, 4, 1, 0.55, 0)],
+    ),
+    "cheese_fondue": (
+        "cheese",
+        [
+            ("bread", -2, -2, 3, 3, 1.3, 22.5),
+            ("bread", 2.3, 1, 2.7, 2.8, 1.6, 0),
+            ("pickle", -2.5, 2, 2, 2, 1, -22.5),
+            ("leek", 1.7, -2.6, 2.5, 1.5, 0.7, 0),
+        ],
+    ),
+}
+
+
+def soup(m):
+    key = m.key
+    liquid, pieces = SOUPS[key]
+    mat = ("walnut", "cedar")
+    if key in (
+        "rice_pudding",
+        "ginger_pudding",
+        "egg_custard",
+        "salmon_chowder",
+        "clam_chowder",
+        "creamed_corn",
+    ):
+        mat = ("china", "blue" if key.endswith("chowder") else "jade")
+    if key in ("hoglin_stew", "strider_soup", "shulker_soup", "cheese_fondue", "lamb_stew", "butter_chicken"):
+        mat = ("clay", "clay")
+    y = m.bowl(liquid, *mat)
+    m.scatter(y, pieces)
+    if key == "rice_pudding":
+        m.box("honey", 0, y + 0.85, 0, 4, 0.24, 1.5, 22.5)
+    if key == "cheese_fondue":
+        for x in (-6.75, 6.75):
+            m.box("clay", x, 3.5, 0, 2, 1, 3)
+        m.box("cedar", 3, y + 1.6, 1, 0.65, 3, 0.65)
+    if key == "guardian_soup":
+        for z in (-1, 1):
+            m.box("carrot", -2, y + 1.75, z, 1, 1.1, 0.6)
+    if key == "shulker_soup":
+        for a in (-2, 2):
+            m.box("butter", a, y + (1.8 if a < 0 else 1.45), a, 1.5, 0.4, 1.5)
+
+
+def egg(m, x, y, z):
+    m.slab("milk", x, y - 0.04, z, 4.7, 0.69, 4.5, 1)
+    m.box("yolk", x + 0.2, y + 0.65, z, 2.4, 0.85, 2.4)
+
+
+def greens(m, x, y, z):
+    m.box("basil", x - 0.65, y - 0.075, z, 1.5, 0.675, 3, 45)
+    m.box("lettuce", x + 0.7, y + 0.14, z, 1.6, 0.71, 2.5, -45)
+
+
+def main_course(m):
+    key = m.key
+    if key in ("claypot_rice", "egg_noodles", "ghasta_noodles"):
+        y = m.bowl(
+            {"claypot_rice": "rice", "egg_noodles": "red_oil", "ghasta_noodles": "chorus"}[key],
+            "clay",
+            "clay",
+        )
+        if key == "claypot_rice":
+            for x in (-3.5, -1.7, 0.1):
+                m.box("pork", x, y, 1, 1.45, 1.6, 5.4, 0)
+            greens(m, 3, y, 2)
+            egg(m, 2, y, -2)
+        else:
+            for i in range(4):
+                m.box(
+                    "pasta" if i % 2 or key == "egg_noodles" else "milk",
+                    0,
+                    y,
+                    -3 + i * 2,
+                    7 + i % 2,
+                    1 + (i % 2) * 0.45,
+                    1.6,
+                )
+            if key == "egg_noodles":
+                egg(m, -1.5, y + 1.45, -1)
+                greens(m, 2.5, y + 1.45, 1)
+            else:
+                m.slab("milk", 0, y + 1.45, 0, 5, 0.85, 5)
+                for x in (-1.6, 0, 1.6):
+                    m.box("chorus", x, y + 2.3, 0, 1, 0.5, 2.8)
+    elif key in ("spicy_bean_rice", "pineapple_fried_rice", "mushroom_risotto", "katsu_curry"):
+        y = m.plate("china", "blue" if key == "pineapple_fried_rice" else "jade")
+        if key == "katsu_curry":
+            m.slab("curry", 0, y, 0, 11, 0.6, 10, 1.5)
+            m.slab("rice", -2.7, y + 0.6, 0, 5.3, 1.5, 9, 1)
+            for i in range(4):
+                m.box("fried", 1.4, y + 0.55, i * 2 - 3, 5.1, 1.75, 1.65, top="roast")
+            for z in (-2, 1.5):
+                m.box("carrot", 4.7, y + 0.6, z, 1, 1, 1.5)
+            return
+        mat = {"spicy_bean_rice": "broth", "pineapple_fried_rice": "butter", "mushroom_risotto": "rice"}[key]
+        m.slab(mat, 0, y, 0, 11, 1.35, 10, 2)
+        m.slab(mat, 0, y + 1.35, 0, 8, 1.45, 7, 1.5)
+        m.slab(mat, 0, y + 2.8, 0, 5, 0.9, 4, 0.8)
+        a, b, c = {
+            "spicy_bean_rice": ("bean", "chili", "basil"),
+            "pineapple_fried_rice": ("corn", "yolk", "leek"),
+            "mushroom_risotto": ("mushroom", "cheese", "basil"),
+        }[key]
+        m.scatter(
+            y + 3.7, [(a, -1, 0, 2, 2, 1, 22.5), (b, 1.5, 0.6, 1.4, 1.5, 0.6, 0), (c, 1, -1, 1.3, 1, 0.7, 0)]
+        )
+        for x, z, t in [(-3.2, 1, a), (0, -2.8, b), (2, 2.7, a), (3.2, -0.8, c)]:
+            m.box(t, x, y + 2.8, z, 1.35, 0.7, 1.15)
+    else:
+        y = m.plate() if key != "herb_noodles" else m.bowl("pasta")
+        mat = "pesto" if key == "pesto_pasta" else "pasta"
+        m.slab(mat, 0, y, 0, 10, 1.25, 9, 1.5)
+        m.slab(mat, 0, y + 1.25, 0, 8, 1.15, 7, 1.25)
+        y += 2.4
+        if key == "sausage_pasta":
+            m.slab("cheese", 0, y, 0, 7, 0.55, 6)
+            for x, z in [(-2, -1.5), (1.6, -1), (0, 1.5)]:
+                m.slab("sausage", x, y + 0.55, z, 2.5, 0.95, 2.5, 0.5, top="ham")
+        elif key == "basil_pasta":
+            m.slab("tomato", 0, y, 0, 6.8, 0.8, 5.5, 1)
+            greens(m, 0, y + 0.8, 0)
+        elif key == "herb_noodles":
+            for x in (-2.7, -1.1, 0.5):
+                m.box("pickle", x, y, 0, 1.25, 0.8, 5, top="melon")
+            greens(m, 2.4, y, 0)
+        else:
+            for x, z in [(-2, 1), (2, -1), (1, 2), (-2, -2)]:
+                m.box("butter", x, y, z, 1.5, 0.4, 0.9, 22.5)
+            greens(m, 0, y, 0)
+
+
+STIR_FRY = {
+    # sauce, mains, side vegetables, finishing touch, cut (width,depth,height)
+    "chili_chicken": ("red_oil", "roast", "chicken", "chili", "lettuce", "chili", (2.5, 2.5, 1.8)),
+    "spicy_rabbit": ("chili", "beef", "pork", "chili", "butter", "carrot", (2.8, 1.75, 1.4)),
+    "braised_beef": ("stew", "beef", "beef", "bun", "rice", "leek", (3, 2.9, 2.2)),
+    "sweet_sour_pork": ("tomato", "pork", "salmon", "lettuce", "tomato", "honey", (3.4, 1.8, 1.65)),
+    "tomato_eggs": ("yolk", "tomato", "butter", "yolk", "tomato", "basil", (3.1, 2.4, 1.5)),
+    "salted_yolk_yam": ("butter", "fried", "corn", "butter", "fried", "yolk", (3.5, 1.4, 1.5)),
+    "pepper_steak": ("stew", "beef", "beef", "tomato", "lettuce", "cream", (3.5, 1.25, 1.2)),
+    "lemongrass_chicken": ("broth", "chicken", "roast", "leek", "butter", "olive", (3, 2.3, 1.8)),
+}
+
+
+def stir_fry(m):
+    sauce, a, b, c, d, e, (w, t, h) = STIR_FRY[m.key]
+    if m.key == "braised_beef":
+        y = m.bowl(sauce, "clay", "cedar")
+    else:
+        y = m.plate(
+            "china", "blue" if m.key in ("sweet_sour_pork", "tomato_eggs", "lemongrass_chicken") else "jade"
+        )
+        m.slab(sauce, 0, y, 0, 10, 0.45, 9, 1.6)
+        y += 0.45
+    # Offset the high pieces so the garnish remains visible from both hands.
+    for i, (x, z) in enumerate([(-2.9, -3.2), (1.1, -3.2), (-1.6, 0), (2.5, 0.2), (-2.9, 3.2), (1.1, 3.2)]):
+        m.box(
+            a if i % 3 else b,
+            x,
+            y,
+            z,
+            w,
+            h if i in (2, 3) else h - 0.25,
+            t,
+            (-22.5, 0, 22.5)[i % 3] if w < 3 and t < 2.5 else 0,
+        )
+    m.scatter(
+        y,
+        [
+            (c, -4, 0, 1, 2.6, 1.25, -22.5),
+            (d, 3.7, -2.8, 1.3, 2.4, 1.8, 22.5),
+            (c, 3.8, 3, 1.4, 2.2, 1.45, -22.5),
+        ],
+    )
+    m.scatter(y + h, [(b, -1.4, -0.5, w, t, h * 0.75, 22.5), (c, 1.8, 0.4, 1.2, 3.8, 0.95, -45)])
+    m.box(e, -1.4, y + h * 1.75, -0.5, 2.4, 0.38, 0.75, -22.5)
+
+
+def salads(m):
+    key = m.key
+    if key == "cucumber_salad":
+        y = m.bowl("pickle", "china", "blue")
+        for x, z in [(-2.5, -2.3), (2, -2.3), (-2.5, 2), (2, 2), (0, 0)]:
+            m.slab("pickle", x, y + (0.95 if x == 0 else 0), z, 4, 0.95, 4, 0.85, top="melon")
+        m.box("chili", 0, y + 1.9, 0, 2, 0.55, 1, 45)
+        for x, z in [(-3, 1.5), (2, -2.5)]:
+            m.box("cream", x, y + 0.95, z, 1, 0.65, 1)
+    elif key == "guacamole":
+        y = m.bowl("edamame", "clay", "clay")
+        m.slab("edamame", 0, y, 0, 8, 1.3, 8, 2)
+        m.slab("lettuce", 0, y + 1.3, 0, 5, 0.75, 4)
+        m.scatter(y + 2.05, [("chili", -1, 0, 1.4, 1.5, 0.65, 0), ("bun", 1, 0.5, 1.2, 1.6, 0.5, 0)])
+        for x in (-3, 3):
+            m.box("tomato", x, y + 1.3, 1, 1, 0.45, 1.8)
+    elif key == "braised_sea_pickle":
+        y = m.plate("china", "jade")
+        m.slab("stew", 0, y, 0, 10, 0.45, 9)
+        for x, z, h in [(-3, -2, 2.6), (0, -1, 3.4), (3, -2, 2.75), (-2, 2, 2), (2, 2, 2.2)]:
+            m.box("olive", x, y + 0.45, z, 2.3, h, 2.3, top="pickle")
+            m.box("butter", x, y + 0.45 + h, z, 1, 0.6, 1)
+    else:
+        y = m.bowl("kelp" if key != "nether_salad" else "crimson")
+        a, b, c = {
+            "nether_salad": ("crimson", "warped", "dragon"),
+            "seagrass_salad": ("kelp", "edamame", "leek"),
+            "honey_kelp": ("kelp", "kelp", "honey"),
+        }[key]
+        for i in range(5):
+            m.box(a if i % 2 else b, i * 2 - 4, y, 0, 1.7, 1.4 + i % 2 * 0.6, 7 + i % 2)
+        if key == "nether_salad":
+            for x, z, t in [(-2, -1, a), (2, 1, b)]:
+                m.box(c, x, y + 2, z, 1.7, 1.3, 1.7)
+                m.slab(t, x, y + 3.3, z, 4, 1.15, 4, 0.75)
+                m.box("carrot", x, y + 4.45, z, 1.65, 0.35, 1.35)
+        else:
+            for i, z in enumerate((-2.4, 0, 2.4)):
+                m.box(c if i != 1 else b, 0, y + 2, z, 6 - i, 0.45 + i * 0.15, 1.2, 22.5)
+
+
+def ice(m):
+    key = m.key
+    if key in ("sundae", "halo_halo", "glow_sorbet"):
+        m.group = "Glass"
+        m.slab("glass", 0, 0, 0, 7, 0.8, 7)
+        m.box("glass", 0, 0.8, 0, 3.5, 2, 3.5)
+        m.slab("glass", 0, 2.8, 0, 7, 1, 7)
+        m.slab("ube" if key == "halo_halo" else "peach" if key == "sundae" else "honey", 0, 3.8, 0, 8, 2, 8)
+        m.slab("glass", 0, 5.8, 0, 10, 0.75, 10)
+        y = 6.55
+    else:
+        y = m.bowl(
+            "milk" if key != "elote" else "corn",
+            "china",
+            "jade" if key in ("mint_ice_cream", "elote") else "blue",
+            True,
+        )
+    m.group = "Scoops"
+    if key == "berry_yogurt":
+        for i, (x, z) in enumerate([(-2.6, -2.3), (0, -1), (2.5, -2), (-2.5, 1), (2, 2), (0, 2.5)]):
+            m.box("berry" if i % 2 else "blueberry", x, y, z, 1.9, 1.4 if i % 2 else 1, 1.9, 22.5)
+        greens(m, 0, y + 1.4, 0)
+        return
+    if key == "elote":
+        m.slab("corn", 0, y, 0, 8, 1.6, 8, 1.5)
+        m.slab("corn", 0, y + 1.6, 0, 6, 1.1, 5)
+        m.box("butter", 0, y + 2.7, 0, 3.4, 1, 2.4, 22.5)
+        for x in (-3.5, 3.5):
+            m.box("cheese", x, y + 1.6, 0, 1, 0.5, 3)
+        return
+    a, b, c, extra = {
+        "berry_ice_cream": ("peach", "milk", "peach", "berry"),
+        "mint_ice_cream": ("mint", "choco", "mint", "choco"),
+        "glow_sorbet": ("honey", "butter", "melon", "honey"),
+        "pineapple_ice_cream": ("butter", "cream", "corn", "lettuce"),
+        "halo_halo": ("ube", "milk", "ube", "berry"),
+        "sundae": ("choco", "peach", "milk", "berry"),
+    }[key]
+    for x, z, dy, mat in [(-2.25, -0.6, 0, a), (2.25, 0.6, 0, b), (0, 0, 3, c)]:
+        m.slab(mat, x, y + dy, z, 4.5, 2.6, 5.4, 0.85)
+        m.box(mat, x, y + dy + 2.6, z, 3.5, 0.9, 3.5)
+    if key == "pineapple_ice_cream":
+        greens(m, 0, y + 6.5, 0)
+    else:
+        m.box(extra, 0, y + 6.5, 0, 1.8, 1.5, 1.8, 22.5)
+        for x in (-3.3, 3.3):
+            m.box(extra, x, y + 3.5, 0, 1.2, 0.6, 1.3)
+        if key == "sundae":
+            m.box("choco", 0, y + 6.1, -1.8, 2, 0.45, 1.6)
+            m.box("choco", 0, y + 4.2, -2.75, 1.1, 2, 0.5)
+        if key == "halo_halo":
+            m.box("crumb", 3, y + 3.4, 1, 1, 4.7, 1)
+
+
+def fish(m):
+    key = m.key
+    y = m.plate("china", "blue" if key in ("sushi", "fugu_roll", "elder_roll", "cod_meuniere") else "jade")
+    if key in ("elder_roll", "fugu_roll"):
+        for x, z in [(-2.7, -2.4), (2.7, -2.4), (0, 2.4)]:
+            m.slab("nori", x, y, z, 4.6, 3.3, 4.6, 0.75)
+            m.slab("rice", x, y + 3.3, z, 3.9, 0.22, 3.9, 0.6)
+            m.box("ash" if key == "elder_roll" else "salmon", x, y + 3.52, z, 2, 0.45, 2)
+            if key == "elder_roll":
+                m.box("warped", x, y + 3.97, z, 1, 0.18, 1)
+    elif key == "sushi":
+        for x in (-2.6, 2.6):
+            m.slab("rice", x, y, 0, 4.4, 2.25, 9, 0.8)
+            m.slab("salmon", x, y + 2.25, 0, 4.6, 1.4, 9.7, 0.8)
+            m.box("nori", x, y + 0.08, 0, 4.85, 3.72, 2.3)
+    elif key == "squid_rings":
+        for x, z, dy in [(-2.6, -2.3, 0), (2.6, -2.3, 0), (0, 2.5, 0), (0, 0, 1.8)]:
+            m.ring("fried", x, y + dy, z, 5, 1.4, 4.6, 1.5, 1.5)
+            m.ring("cream", x, y + dy + 1.4, z, 4.6, 0.4, 4.2, 1.1, 1.1)
+    elif key == "onion_rings":
+        for x, z, dy in [(-2.7, -2.4, 0), (2.7, -2.4, 0), (0, 2.4, 0), (0, 0, 1.45)]:
+            m.ring("fried", x, y + dy, z, 5.2, 1.45, 4.8, 1.2, 1.2)
+    elif key in ("cod_meuniere", "dragon_steak"):
+        dragon = key == "dragon_steak"
+        m.slab(
+            "dragon" if dragon else "cod",
+            -1.5,
+            y,
+            0,
+            6.5,
+            2.1,
+            10,
+            1.25,
+            top="dragon" if dragon else "chicken",
+        )
+        for z in (-2.6, 0, 2.6):
+            m.box("choco" if dragon else "roast", -1.5, y + 2.1, z, 5, 0.15, 0.7, 22.5)
+        m.box("butter", -1.6, y + 2.25, 0, 2.3, 0.75, 2.3, -22.5)
+        if dragon:
+            for z in (-3, 0, 3):
+                m.slab("fried", 3.5, y, z, 3, 1.65, 2.8, 0.6)
+        else:
+            greens(m, 3.4, y, 1)
+            greens(m, 3.1, y, -2)
+    elif key == "fish_and_chips":
+        m.slab("fried", -2.5, y, 0, 4.7, 2.3, 10, 1)
+        m.slab("fried", -2.5, y + 2.3, -0.5, 3.3, 0.8, 7, 0.5)
+        for i in range(4):
+            m.box("butter" if i % 2 else "fried", 0.8 + 1.3 * i, y, i % 2 - 0.5, 1, 1.2, 8)
+        for z in (-2.6, -0.7, 1.4):
+            m.box("fried", 2.8, y + 1.2, z, 5.2, 1, 1, 22.5)
+    elif key == "honey_wings":
+        for x, z, a in [(-3.65, -0.7, 0), (0, 0, 0), (3.65, 0.7, 0)]:
+            m.box("bun", x, y + 0.4, z, 1, 1.25, 8, a)
+            m.slab("roast", x, y, z, 3, 2.75, 5.5, 0.75, a)
+            m.box("honey", x, y + 2.75, z, 1, 0.3, 3, a)
+        m.box("carrot", -1, y, 4.8, 4, 1, 0.9)
+
+
+def pastries(m):
+    y = m.plate("china", "cedar")
+    if m.key == "yorkshire_pudding":
+        m.slab("bread", 0, y, 0, 8, 1.8, 8, 1.6, top="toast")
+        m.ring("bread", 0, y + 1.8, 0, 10, 2.4, 10, 2, 2)
+        m.ring("crumb", 0, y + 4.2, 0, 9.6, 0.65, 9.6, 1.75, 1.75)
+    elif m.key == "fried_dumpling":
+        for x in (-3.6, 0, 3.6):
+            m.slab("fried", x, y, 0, 3.3, 1.6, 8, 0.6)
+            m.box("crumb", x, y + 1.6, 0, 2.2, 1.2, 6.5)
+            for z in (-2, 0, 2):
+                m.box("fried", x, y + 2.8, z, 1.1, 0.6, 1.45, 22.5)
+    else:
+        cake = m.key == "millet_cake"
+        for x, z in [(-2.5, -2.5), (2.5, -2.5), (-2.5, 2.5), (2.5, 2.5)]:
+            mat = "corn" if cake else "choco"
+            m.box(mat, x, y, z, 4.5, 2.8 if cake else 1.8, 4.5, top="butter" if cake else "choco")
+            if cake:
+                m.box("corn", x, y + 2.8, z, 2.5, 0.35, 2.5)
+            else:
+                m.box("choco", x, y + 1.8, z, 3, 0.6, 3, top="mushroom")
+
+
+def toast(m):
+    y = m.plate() if m.key == "avocado_toast" else 0
+    m.slab("bread", 0, y, 0, 10, 2.1, 11, 1, top="crumb")
+    y += 2.1
+    if m.key == "avocado_toast":
+        m.slab("edamame", 0, y, 0, 8.5, 0.8, 9)
+        for i in range(5):
+            m.box(
+                "melon" if i % 2 else "lettuce",
+                i * 1.55 - 3,
+                y + 0.8,
+                0,
+                1.35,
+                1 + i * 0.12,
+                7 - abs(i - 2),
+                0,
+            )
+    elif m.key == "egg_toast":
+        m.slab("lettuce", 0, y, 0, 10.75, 0.9, 11, 2, 22.5)
+        m.slab("butter", 0, y + 0.9, 0, 8.8, 1.55, 9, 1.65)
+        for x, z in [(-2, -2), (2, 1), (-2, 2), (2, -2)]:
+            m.box("milk", x, y + 2.45, z, 2.5, 0.85, 2.3, 22.5)
+            m.box("yolk", x, y + 3.3, z, 1.5, 0.35, 1.35)
+    else:
+        m.slab("cheese", 0, y, 0, 10.5, 1.8, 11.5, 1, 22.5)
+        for x, z in [(-2, -5.7), (4.9, -2), (1.7, 5.6)]:
+            m.box("cheese", x, y - 1, z, 1.5, 2.3, 1.3)
+        m.slab("toast", 0, y + 1.8, 0, 10, 2, 11, 1)
+        for x in (-3, 0, 3):
+            m.box("bread", x, y + 3.8, 0, 0.8, 0.18, 7, -22.5)
+
+
+def bagel(m):
+    for mat, y, w, h, t in [
+        ("bread", 0, 10, 1.1, 3),
+        ("toast", 1.1, 12, 1.9, 4),
+        ("cream", 3, 11.5, 1.2, 3.75),
+        ("salmon", 4.2, 12.5, 1.3, 4.25),
+        ("pickle", 5.5, 11.5, 0.8, 3.75),
+        ("bread", 6.3, 12, 1.5, 4),
+        ("toast", 7.8, 10.5, 1.15, 3.25),
+    ]:
+        m.ring(mat, 0, y, 0, w, h, w, t, 1.5)
+    for x, z in [(-3, -3), (2, -3.5), (-3.5, 1), (1, 3.5), (3.5, 0), (-1, -4.5)]:
+        m.box("bun", x, 8.95, z, 1.1, 0.2, 0.55, 22.5)
+
+
+def long_bun(m):
+    hot = m.key == "mustard_hotdog"
+    shell = "bread" if hot else "corn"
+    m.slab(shell, 0, 0, 0, 13, 1.6, 7, 1)
+    if hot:
+        for z in (-2.55, 2.55):
+            m.slab("bread", 0, 1.6, z, 13, 3.4, 2.8, 0.8, top="toast")
+            m.box("toast", 0, 5, z, 10, 0.6, 1.8)
+        m.box("olive", 0, 1.6, 0, 12, 1.4, 2.3)
+        m.slab("sausage", 0, 3, 0, 15, 3.35, 2.6, 0.65)
+        for i in range(6):
+            m.box("yolk", -5.5 + 2.2 * i, 6.35, 0, 2.32, 0.46, 0.72, 45 if i % 2 else -45)
+    else:
+        for z in (-3, 3):
+            m.box("corn", 0, 1.6, z, 13, 3.2, 1.2)
+            m.box("corn", 0, 4.8, z, 10, 1.5, 1.2)
+            m.box("corn", 0, 6.3, z, 6, 1, 1.2)
+        m.box("beef", 0, 1.6, 0, 12.5, 4, 4.8)
+        for i in range(5):
+            x = i * 2.4 - 4.8
+            m.box("lettuce", x, 5.6, 0, 2.25, 1.2 + (i % 2), 4.6)
+            m.box("cheese" if i % 2 else "pork", x, 6.8 + (i % 2), 0, 1.55, 1, 2.3, 22.5)
+
+
+def wraps(m):
+    key = m.key
+    if key == "chicken_wrap":
+        m.slab("bun", 0, 0, 0, 8, 1, 8)
+        m.box("crumb", 0, 1, 0, 8, 4, 8)
+        m.box("bun", 0, 5, 0, 6, 1, 8)
+        m.box("bun", 0, 1.4, -4, 6.5, 3.3, 3)
+        m.box("lettuce", 0, 1.6, 4.5, 7, 3.15, 2)
+        m.box("basil", 0, 2, 5.8, 6.5, 2.25, 0.85)
+        for x in (-1.8, 1.8):
+            m.box("chicken", x, 2.1, 6, 2.5, 2.4, 1.85)
+        m.box("butter", 0, 4.5, 5.8, 4, 1, 1.6)
+    elif key == "egg_roll":
+        m.slab("butter", 0, 0, 0, 12, 1, 7)
+        m.box("yolk", 0, 1, 0, 12, 3.6, 7)
+        m.slab("butter", 0, 4.6, 0, 12, 1, 7)
+        for sign in (-1, 1):
+            m.box("butter", sign * 6.05, 1.5, 0, 0.15, 2.6, 5)
+            m.box("cheese", sign * 6.15, 2.2, 0, 0.15, 1.2, 3.5)
+        for x in (-3, 0, 3):
+            m.box("leek", x, 5.6, x / 2, 2, 0.45, 0.9, 22.5)
+    elif key == "rice_parcel":
+        m.slab("kelp", 0, 0, 0, 11, 4, 9, 1.4)
+        m.slab("basil", 0, 4, 0, 9, 1.5, 8)
+        m.slab("rice", 0, 5.5, 0, 6.5, 1.2, 5.5)
+        m.box("chicken", 0, 6.7, 0, 3.5, 1, 3)
+        for x in (-3.9, 3.9):
+            m.box("olive", x, 0.05, 0, 0.75, 5.75, 9.2)
+    elif key == "jerky_rice_ball":
+        for y, w, h, d in [(0, 12, 3.5, 7), (3.5, 10, 2.5, 7), (6, 8, 2, 6), (8, 5, 2, 5)]:
+            m.slab("rice", 0, y, 0, w, h, d, 1)
+        m.box("nori", 0, 0.12, 0, 5.2, 5.18, 7.4)
+        m.box("beef", 0, 6.3, -3.1, 2.7, 1.45, 0.65)
+    elif key == "stuffed_pepper":
+        m.slab("tomato", 0, 0, 0, 8, 2, 8)
+        m.slab("tomato", 0, 2, 0, 11, 5, 10, 2)
+        m.slab("beef", 0, 7, 0, 9, 1.5, 8, 1.5)
+        m.slab("cheese", 0, 8.5, 0, 8, 0.9, 7)
+        m.box("cheese", 1, 6.6, -4.4, 2.4, 2.2, 1.5)
+        greens(m, 0, 9.4, 0)
+    elif key == "chive_dumpling":
+        m.slab("bun", 0, 0, 0, 13, 2.75, 7, 1.6)
+        m.slab("cream", 0, 2.75, 0, 11, 2.1, 5, 1)
+        m.box("bun", 0, 4.85, 0, 10, 1, 2)
+        for x in (-4, -2, 0, 2, 4):
+            m.box("bun", x, 5.85, 0, 1.4, 1.1, 2.4, -22.5)
+        m.box("basil", 0, 3, -2.5, 3, 1, 0.6)
+    else:
+        mat = "bun" if key == "pork_bun" else "butter"
+        m.slab(mat, 0, 0, 0, 9, 1.3, 9, 2)
+        m.slab(mat, 0, 1.3, 0, 12, 4.5, 12, 2.5)
+        m.slab(mat, 0, 5.8, 0, 10, 1.65, 10, 2)
+        if key == "pork_bun":
+            for i in range(4):
+                a = i * math.pi / 2
+                m.box("bun", 2.4 * math.cos(a), 7.45, 2.4 * math.sin(a), 2.4, 1.3, 2, 45)
+            m.box("pork", 0, 7.45, 0, 1.4, 0.4, 1.4)
+        else:
+            m.slab(mat, 0, 7.45, 0, 6, 1, 6)
+            m.box("yolk", 0, 8.45, 0, 2.5, 0.5, 2.5)
+            m.box("yolk", 0, 4.3, -6, 4, 1.45, 0.6)
+            m.box("honey", 0, 2.9, -6, 1.45, 1.4, 0.5)
+
+
+def skewers(m):
+    if m.key == "satay":
+        y = m.plate("walnut", "cedar")
+        for x in (-3.5, 0, 3.5):
+            m.box("crumb", x, y + 0.75, 0, 0.8, 0.8, 14)
+            for z in (-3.7, -0.6, 2.5):
+                m.box("roast", x, y, z, 2.9, 2.35, 2.65, top="mushroom")
+                m.box("butter", x, y + 2.35, z, 1.5, 0.25, 0.7, 22.5)
+    else:
+        veg = m.key == "vegetable_skewer"
+        # Lie the skewer across the table rather than balancing it on the stick.
+        m.box("cedar", 0, 2.4, 0, 1.15, 1.15, 15)
+        for i, t in enumerate(
+            ("tomato", "lettuce", "mushroom", "corn", "pickle")
+            if veg
+            else ("beef", "chili", "pork", "lettuce", "beef")
+        ):
+            m.slab(t, 0, 0, i * 2 - 2.5, 5 + i % 2, 4.5 + i % 2, 1.9, 0.45)
+
+
+def fried_food(m):
+    key = m.key
+    if key == "spring_roll":
+        for z in (-2.3, 2.3):
+            m.slab("fried", 0, 0, z, 12, 1, 4.6, 0.6)
+            m.box("crumb", 0, 1, z, 12, 2.5, 4.6)
+            m.slab("fried", 0, 3.5, z, 12, 1, 4.6, 0.6)
+            m.box("lettuce", 6.25, 1, z, 0.5, 2.5, 2.75)
+            m.box("carrot", 6.75, 1.5, z, 0.5, 1.5, 1)
+    elif key == "french_fries":
+        m.slab("cream", 0, 0, 0, 8, 2, 5)
+        m.slab("tomato", 0, 2, 0, 10, 4.5, 6)
+        m.box("butter", 0, 3, -3, 4, 2.3, 0.4)
+        for i, h in enumerate((4, 6, 5, 6.5, 3.5, 5, 4.5, 6)):
+            m.box(
+                "fried" if i % 2 else "butter",
+                i % 4 * 2.2 - 3.3,
+                6.5,
+                1.3 if i < 4 else -1.3,
+                1.8,
+                h,
+                1.8,
+                22.5 if i % 2 else 0,
+            )
+    elif key == "chicken_nuggets":
+        for x, z, y in [(-3, -2.4, 0), (3, -2.4, 0), (0, 2.4, 0), (0, 0, 2.35)]:
+            m.slab("fried", x, y, z, 5.75, 2.35, 4.6, 1, 22.5 if y else 0)
+    elif key == "fried_chicken":
+        m.box("bun", -4, 1.5, 0, 7, 2.3, 2.3)
+        for z in (-1, 1):
+            m.box("bun", -6.6, 1, z, 2.4, 3, 1.85)
+        m.slab("fried", 2, 0, 0, 10, 5, 8, 1.6)
+        m.slab("fried", 2.5, 5, 0, 7, 1.8, 6, 1)
+        for x in (0, 3.5):
+            m.box("roast", x, 2, -4, 1.4, 1.4, 0.6)
+    else:
+        fish = key == "fried_fish"
+        m.slab("fried", 0, 0, 0, 13, 2.6, 7, 1.4)
+        m.slab("fried", 0, 2.6, 0, 10, 1.4, 5, 1)
+        if fish:
+            m.box("cod", 6.4, 0.5, 0, 0.75, 1.7, 4)
+            for x in (-3, 0, 3):
+                m.box("roast", x, 4, 0, 0.8, 0.25, 3, 22.5)
+        else:
+            m.box("ube", 5.8, 2.6, 0, 1.6, 0.7, 4)
+            m.box("basil", 7.1, 2.6, 0, 1, 0.7, 2)
+            for z in (-2, 0, 2):
+                m.box("butter", -5, 4, z, 3, 0.3, 0.75)
+
+
+def bake(m):
+    key = m.key
+    if key.endswith("pancake"):
+        n = 2 if key == "pancake" else 3
+        for i in range(n):
+            m.slab("crumb", 0, 1.6 * i, 0, 12, 1.6, 12, 2.5, top="toast")
+        if n == 3:
+            mat = "choco" if key.startswith("chocolate") else "honey"
+            m.slab(mat, 0, 4.8, 0, 9, 0.45, 8, 1.75)
+            m.box(mat, 1, 4.8, -4.95, 2.4, 0.42, 1.9)
+            m.box(mat, 1, 2.6, -6.1, 2.3, 2.6, 0.4)
+            if mat == "honey":
+                m.box("butter", 0, 5.25, 0, 4, 1, 3.5, 22.5)
+            else:
+                for x, z in [(2, -1), (-2, 1), (-1, -2)]:
+                    m.box("choco", x, 5.25, z, 1.7, 0.85, 1.5, 22.5)
+    elif key == "raisin_bread":
+        m.slab("bread", 0, 0, 0, 13, 4.7, 8, 1)
+        m.slab("toast", 0, 4.7, 0, 11, 2, 7, 1)
+        for x in (-3, 0, 3):
+            m.box("crumb", x, 6.7, 0, 1.1, 0.4, 4, 22.5)
+        for x, y in [(-4, 3), (-1, 1.3), (2, 2.6), (4, 1)]:
+            m.box("bean", x, y, -4, 1.3, 1.1, 0.45)
+    elif key == "cinnamon_roll":
+        m.slab("toast", 0, 0, 0, 12, 4.6, 12, 2, top="crumb")
+        for x, z, w, d in [
+            (0, -4, 7, 1),
+            (4, 0, 1, 9),
+            (0, 4, 7, 1),
+            (-4, 1, 1, 7),
+            (-1, -2, 5, 1),
+            (2, 0, 1, 5),
+            (-0.5, 2, 4, 1),
+            (-2, 0.5, 1, 2),
+            (0, 0, 3, 1),
+        ]:
+            m.box("choco", x, 4.6, z, w, 0.35, d)
+
+
+def garlic_water_spinach(m):
+    y = m.plate()
+    m.group = "Hollow stems"
+    for i, length in enumerate((7, 9, 8, 10, 9, 8, 9, 7)):
+        m.box("leek" if i % 3 else "edamame", i * 1.25 - 4.375, y, 0, 1, 0.8, length)
+    y += 0.8
+    m.group = "Wilted leaves"
+    for x in (-3.3, 0, 3.3):
+        for z in (-2.2, 2.2):
+            m.slab("basil" if x * z <= 0 else "pickle", x, y, z, 3.1, 0.9, 4.3, 0.65)
+    y += 0.9
+    # Each stalk, its leaf and the mince on it turn about the same centre.
+    for i, length in enumerate((6.5, 8.5, 9, 7.5, 6)):
+        z = (i - 2) * 1.75
+        end = (-1 if i % 2 else 1) * (length / 2 - 1.25)
+        m.box("edamame", 0, y, z, length, 0.9, 1, 22.5, "leek")
+        m.box("basil", end, y + 0.9, z, 2.5, 0.65, 1.45, 22.5, pivot=(0, z))
+        m.box("cream", -end / 2, y + 0.9, z, 0.8, 0.55, 0.8, 22.5, pivot=(0, z))
+        if 0 < i < 4:
+            m.box("bun", end, y + 1.55, z, 0.7, 0.5, 0.65, 22.5, pivot=(0, z))
+
+
+def bitter_melon_eggs(m):
+    y = m.plate("china", "blue")
+    m.group = "Egg curds"
+    for x, z in [(-2.4, -2.4), (2.4, -2.4), (-2.4, 2.4), (2.4, 2.4)]:
+        m.slab("yolk", x, y, z, 4.7, 1.25, 4.6, 0.9, top="butter" if x == z else "yolk")
+    y += 1.25
+    m.slab("butter", 2.4, y, 2.4, 4, 1.5, 3.6, 0.8, 22.5, "yolk")
+    m.box("butter", 3, y + 1.5, 2.8, 2.2, 0.7, 1.3, -22.5)
+    m.group = "Ridged melon rings"
+    for x, z in [(-2.4, -2.4), (2.4, -2.4), (-2.4, 2.4)]:
+        m.ring("pickle", x, y, z, 4.4, 1, 4.4, 1.15, 0.65)
+        m.ring("leek", x, y + 1, z, 4, 0.5, 4, 0.95, 0.55)
+        for dx in (-0.8, 0.8):
+            m.box("edamame", x + dx, y + 1.5, z + (1.65 if z > 0 else -1.65), 0.65, 0.35, 0.6)
+    m.slab("yolk", -0.2, y + 1.5, 0.2, 3.8, 1, 2, 0.45, 45, "butter")
+
+
+def luffa_egg_soup(m):
+    y = m.bowl("broth", "china", "jade", tall=True)
+    m.group = "Luffa wedges"
+    for x, z, angle, h in [(-2.6, -2.5, 22.5, 1.1), (2.5, 0, -22.5, 1.35), (-2.5, 2, 45, 0.9)]:
+        m.slab("pickle", x, y, z, 3.6, h, 2.4, 0.55, angle, "melon")
+        for dx in (-0.6, 0.6):
+            m.box("bun", x + dx, y + h, z, 0.45, 0.15, 0.8, angle, pivot=(x, z))
+    m.group = "Egg ribbons and ginger"
+    for x, z, angle in [(2, -3.2, 22.5), (2, 3.2, -22.5)]:
+        m.box("butter", x, y, z, 4, 0.6, 1.2, angle)
+        m.box("yolk", x, y + 0.6, z, 2.7, 0.4, 0.85, -angle)
+    m.box("butter", 0, y, 0, 0.8, 0.65, 3.5)
+    m.box("crumb", 0, y + 0.65, 0, 0.5, 0.3, 2.1)
+
+
+def celery_beef(m):
+    y = m.plate()
+    m.slab("stew", 0, y, 0, 10, 0.4, 9, 1.25)
+    y += 0.4
+    m.group = "Sliced beef"
+    for i, x in enumerate((-3.75, -1.25, 1.25, 3.75)):
+        m.slab("beef", x, y, (-1) ** i * 0.5, 2.35, 1.25, 7.5, 0.55, top="roast" if i == 1 else "beef")
+    y += 1.25
+    m.group = "Split celery ribs"
+    for z in (-3.6, -1.8, 0, 1.8, 3.6):
+        length = 8.5 - abs(z) * 0.75
+        m.box("lettuce", 0, y, z, length, 0.6, 1.4, -22.5)
+        for dz in (-0.5, 0.5):
+            m.box("leek", 0, y + 0.6, z + dz, length, 0.35, 0.4, -22.5, pivot=(0, z))
+    for x, z, angle in [(-2.4, -0.6, 22.5), (1.4, 0.5, -22.5)]:
+        m.slab("beef", x, y + 0.95, z, 2.3, 0.8, 5, 0.5, angle)
+        m.box("cream", x, y + 1.75, z, 0.8, 0.35, 1, -angle)
+
+
+def garlic_leaf_lettuce(m):
+    y = m.plate("china", "blue")
+    m.slab("stock", 0, y, 0, 10.5, 0.25, 10, 1.5)
+    y += 0.25
+    for x in (-3.3, 0, 3.3):
+        m.slab("basil", x, y, 0, 3.25, 1, 9.5, 0.8)
+    y += 1
+    m.group = "Leaf blades and pale ribs"
+    for x, sign in [(-3.3, 1), (0, -1), (3.3, 1)]:
+        m.slab("pickle", x, y, -sign, 3.2, 1, 7, 0.7, top="lettuce")
+        m.box("leek", x, y, sign * 3.6, 1.6, 1, 2.2)
+        m.box("leek", x, y + 1, sign, 1.1, 0.45, 6.6)
+        for dx in (-1.1, 1.1):
+            m.box("edamame", x + dx, y + 1, -sign * 2.3, 0.8, 0.65, 2.7)
+        for z, h in [(-1.5, 0.7), (0.1, 1.05), (1.4, 0.6)]:
+            m.box("cream" if z < 1 else "bun", x, y + 1.45, z * sign, 1, h, 0.85, 22.5)
+
+
+def amaranth_soup(m):
+    y = m.bowl("broth", "clay", "cedar", tall=True)
+    m.group = "Amaranth leaves"
+    for x, z, angle in [(-2.6, -2.3, 22.5), (2.6, -2.3, -22.5), (-2.5, 2.3, -22.5)]:
+        m.slab("basil", x, y, z, 3.6, 0.75, 3.3, 0.7, angle)
+        m.box("chorus", x, y + 0.75, z, 1.7, 0.3, 2.6, angle)
+        m.box("crimson", x, y + 1.05, z, 0.5, 0.25, 3.4, angle)
+    m.group = "Salted egg and bacon"
+    m.slab("milk", 2.5, y, 2.5, 3.6, 0.8, 3.6, 0.8)
+    m.slab("yolk", 2.5, y + 0.8, 2.5, 2.1, 0.7, 2.1, 0.4)
+    for z in (-2.5, 1.6):
+        m.box("ham", 0, y, z, 0.9, 1, 3.5)
+        m.box("cream", 0, y + 1, z, 0.65, 0.4, 0.9)
+
+
+def cowpea_stir_fry(m):
+    y = m.plate("china", "cedar")
+    m.group = "Dry fried long beans"
+    for i in range(8):
+        m.box("pickle" if i % 2 else "basil", i * 1.3 - 4.55, y, 0, 1.1, 1, 9 - i % 3)
+    y += 1
+    for i, length in enumerate((6, 8, 9, 8, 7, 6)):
+        m.box("edamame" if i % 2 else "pickle", 0, y, i * 1.6 - 4, length, 1, 1.25, -22.5)
+    y += 1
+    for z, length in [(-2.8, 6.5), (-1.4, 7.5), (0, 8), (1.4, 7), (2.8, 5.5)]:
+        m.box("basil", 0, y, z, length, 1, 1.1, 22.5, "pickle")
+        for dx in (-1.8, 1.8):
+            m.box("olive", dx, y + 1, z, 0.5, 0.15, 0.9, 22.5, pivot=(0, z))
+    m.group = "Chilli and garlic"
+    for z in (-2.8, 0, 2.8):
+        m.box("chili", 0, y + 1, z, 2.2, 0.75, 0.9, 22.5)
+    for z in (-1.4, 1.4):
+        m.box("bun", 0, y + 1, z, 1.1, 0.55, 0.8, 22.5)
+
+
+def broad_bean_stir_fry(m):
+    y = m.plate()
+    m.group = "Broad beans"
+    for z in (-3.2, 0, 3.2):
+        for x in (-3.4, 0, 3.4):
+            angle = 22.5 if x * z > 0 else -22.5
+            m.slab("edamame", x, y, z, 3, 1.25, 2.25, 0.55, angle, "leek")
+            if x and z:
+                m.box("olive", x, y + 1.25, z, 1.35, 0.2, 0.45, angle)
+    y += 1.25
+    for x in (-1.9, 1.9):
+        for z in (-1.5, 1.5):
+            m.slab("pickle", x, y, z, 3.5, 1.5, 2.7, 0.65, top="edamame")
+            m.box("basil", x, y + 1.5, z + 0.65, 1.6, 0.2, 0.45)
+            m.ring("leek", x, y + 1.5, z - 0.4, 1.4, 1, 1.4, 0.4, 0.2)
+
+
+def mung_bean_soup(m):
+    y = m.bowl("olive", "china", "jade")
+    m.group = "Split mung beans and rice"
+    for i, (x, z) in enumerate([(-3.3, -3), (-0.9, -3.6), (2, -3), (3.5, -1), (-2, -1),
+                                (0.6, -0.5), (-3.4, 1.2), (-0.8, 1.8), (2.5, 1.3), (-2, 3.5), (2, 3.6)]):
+        angle = (22.5, -45, 0)[i % 3]
+        h = (0.55, 0.8, 0.4)[i % 3]
+        m.slab("pickle", x, y, z, 1.65, h, 1.25, 0.35, angle, "edamame")
+        if i % 3:
+            m.box("melon", x, y + h, z, 0.85, 0.2, 0.35, angle)
+    for x, z in [(-3.9, -0.9), (0.8, -2.1), (0, 3.8), (4, 2.8)]:
+        m.box("rice", x, y, z, 0.65, 0.35, 1.15, 22.5)
+
+
+def creamed_peas(m):
+    y = m.bowl("cream", "china", "blue")
+    m.group = "Peas in cream"
+    for i, (x, z) in enumerate([(-3.6, -2), (-2, -3.5), (-1.4, -1.5), (0.3, -3.2),
+                                (3.4, -3), (3.5, -1), (-3, 0.6), (-1, 0.7), (3.3, 1.3),
+                                (-3.7, 3.4), (-1.6, 2.8), (0.4, 3.6), (2.6, 3.3)]):
+        h = 0.5 + 0.15 * (i % 3)
+        m.slab("edamame", x, y, z, 1.75, h, 1.75, 0.4)
+        m.box("leek" if i % 2 else "lettuce", x, y + h, z, 1.1, 0.2, 1.1)
+    m.slab("butter", 1.2, y, 0.1, 2, 0.7, 2.5, 0.45, -22.5)
+
+
+def cassava_fries(m):
+    y = m.plate("china", "blue")
+    m.group = "Thick cassava batons"
+    for i, x in enumerate((-3.75, -1.25, 1.25, 3.75)):
+        m.box("fried", x, y, 0, 2.15, 1.75, 8 + i % 2, top="crumb")
+    y += 1.75
+    for i, length in enumerate((7, 8.5, 9, 7.5)):
+        z = i * 2.5 - 3.75
+        m.box("fried", 0, y, z, length, 2, 2.1, 22.5, "butter" if i % 2 else "crumb")
+        # Pale broken ends, flush with the fried crust.
+        for side in (-1, 1):
+            m.box("bun", side * (length / 2 + 0.15), y + 0.25, z, 0.3, 1.5, 1.6, 22.5, pivot=(0, z))
+
+
+def radish_salad(m):
+    y = m.bowl("melon", "china", "blue", tall=True)
+    m.group = "Shingled red and green radish"
+    # The exposed skin forms a narrow rim around each thin cut face.
+    for layer, radius in enumerate((2.55, 2.25, 1.95)):
+        for x in (-radius, radius):
+            for z in (-radius, radius):
+                red = (x * z > 0) != (layer == 1)
+                skin, flesh = ("berry", "milk") if red else ("pickle", "melon")
+                size = 2 * radius - 0.25
+                m.slab(skin, x, y, z, size, 0.45, size, 0.9)
+                m.slab(flesh, x, y + 0.45, z, size - 0.65, 0.2, size - 0.65, 0.7)
+        y += 0.65
+    for x, z in [(-2.2, -1.8), (1.5, -1.8), (-1.6, 1.3), (2, 2.5)]:
+        m.box("rice", x, y, z, 0.65, 0.55, 0.55, 22.5)
+
+
+def garland_pork_soup(m):
+    y = m.bowl("broth", tall=True)
+    m.group = "Pork slices"
+    for x, z, angle in [(-2.5, -2.95, -22.5), (2.5, 0, 22.5), (-2.5, 2.95, -22.5)]:
+        m.slab("pork", x, y, z, 4.2, 0.85, 2.2, 0.5, angle, "ham")
+        m.box("bun", x, y + 0.85, z + 0.6, 3.1, 0.25, 0.55, angle, pivot=(x, z))
+    m.group = "Garland chrysanthemum sprigs"
+    for x, z, sign in [(2.5, -3.1, 1), (-2.5, 0, -1), (2.5, 3.1, 1)]:
+        m.box("leek", x, y, z, 4.4, 0.65, 0.6)
+        for i, dx in enumerate((-0.8, 0.5, 1.8)):
+            m.box("basil" if i != 1 else "lettuce", x + sign * dx, y + 0.65, z,
+                  0.9, 0.85 - 0.15 * i, 2.1 - 0.35 * i, 22.5 * sign)
+
+
+def braised_turnip(m):
+    y = m.plate("china", "cedar")
+    m.slab("broth", 0, y, 0, 10, 0.35, 10, 1.5)
+    y += 0.35
+    m.group = "Glazed turnip halves"
+    for x, z in [(-2.45, -2.4), (2.45, -2.4), (-2.45, 2.4), (2.45, 2.4)]:
+        m.slab("crumb", x, y, z, 4.6, 1.4, 4.5, 1)
+        m.slab("bun", x, y + 1.4, z, 3.8, 1, 3.7, 0.8, top="butter")
+        if x * z > 0:
+            m.slab("butter", x, y + 2.4, z, 2.6, 1, 2.1, 0.35, -22.5)
+        else:
+            for dx in (-0.8, 0.8):
+                m.box("toast", x + dx, y + 2.4, z, 0.5, 0.2, 2, 22.5)
+
+
+def lentil_stew(m):
+    y = m.bowl("stew", "clay", "clay")
+    m.group = "Braised meat"
+    for x, z, h in [(-2.8, -2.5, 2), (1, -1, 1.65), (2.7, 2.8, 1.45)]:
+        m.slab("beef", x, y, z, 3.1, h, 2.8, 0.65, 22.5, "roast")
+    m.group = "Flat lentils"
+    for i, (x, z) in enumerate([(-4, 0.3), (-2.2, 0), (-3.3, 2), (-3.7, 3.8), (-1.5, 3.1),
+                                (-0.4, 1.7), (0.1, 4), (-0.2, -3.8), (1.8, -3.8),
+                                (3.8, -3.5), (4, -1.6), (3.9, 0.2)]):
+        m.slab("olive" if i % 3 else "mushroom", x, y, z, 1.6, 0.5 + 0.2 * (i % 3), 1.25,
+               0.35, 22.5 if i % 2 else -22.5, "olive" if i % 2 else "broth")
+
+
+def garden_salad(m):
+    y = m.bowl("basil", "walnut", "cedar", tall=True)
+    m.group = "Curled kale and endive"
+    for i, (x, z) in enumerate([(-3.2, -3.2), (0, -3.2), (3.2, -3.2), (-3.2, 0), (0, 0),
+                                (3.2, 0), (-3.2, 3.2), (0, 3.2), (3.2, 3.2)]):
+        mat = "basil" if i % 2 == 0 else "lettuce"
+        m.slab(mat, x, y, z, 3.2, 1.25, 3.2, 0.6)
+        if i in (0, 5, 6):
+            m.group = "Cherry tomatoes"
+            m.slab("tomato", x, y + 1.25, z, 2.65, 1.8, 2.65, 0.65, 22.5)
+            m.box("pickle", x, y + 3.05, z, 1.1, 0.45, 0.75, -22.5)
+            m.group = "Curled kale and endive"
+        else:
+            m.box("leek" if i % 2 else "edamame", x, y + 1.25, z, 0.65, 1, 3)
+            for side in (-1, 1):
+                m.box(mat, x + side, y + 1.25, z, 1.2, 1.5 + side * 0.45, 2.8)
+                m.box(mat, x + side, y + 2.75 + side * 0.45, z + side * 0.65, 1.2, 0.3, 1.5)
+
+
+def garlic_eggplant(m):
+    y = m.plate()
+    m.group = "Grilled eggplant rounds"
+    for x, z, layer in [(-2.6, -2.6, 0), (2.6, -2.6, 0), (-2.6, 2.6, 0), (2.6, 2.6, 0), (0, 0, 1)]:
+        base = y + layer * 1.45
+        m.slab("dragon", x, base, z, 5, 1.1, 5, 1)
+        m.slab("crumb", x, base + 1.1, z, 4.3, 0.35, 4.3, 0.9, top="butter")
+        # Keep the inside corners clear for the fifth slice.
+        outside = 1 if x >= 0 else -1
+        for dz in (-0.9, 0.9):
+            m.box("roast", x + outside * 1.15, base + 1.45, z + dz, 1.4, 0.2, 0.45, 22.5)
+        for dz in (-0.7, 0.65):
+            m.box("cream", x, base + 1.45, z + dz, 0.8, 0.85, 0.8)
+        if layer:
+            m.box("basil", -1.3, base + 1.45, 0, 0.75, 0.45, 2, -22.5)
+
+
+def blueberry_pancakes(m):
+    m.group = "Pancakes"
+    for i, size in enumerate((12, 11.4, 11.8, 11.4)):
+        y = 1.5 * i
+        m.slab("crumb", 0, y, 0, size, 1.15, size, 2.5)
+        m.slab("toast", 0, y + 1.15, 0, size - 0.4, 0.35, size - 0.4, 2.4)
+    m.group = "Blueberry compote"
+    m.slab("blueberry", 0, 6, 0, 8, 0.4, 7, 1.5)
+    m.box("blueberry", -1, 6, -4.75, 2.1, 0.4, 2.5)
+    m.box("blueberry", -1, 4.5, -5.85, 2.1, 1.5, 0.3)
+    for x, z in [(-2.6, -1), (0, -2), (2.4, -0.5), (-1.4, 1.5), (1.2, 1.7)]:
+        m.slab("blueberry", x, 6.4, z, 2, 1.4, 2, 0.45)
+        m.box("nori", x, 7.8, z, 0.7, 0.2, 0.7, 45)
+
+
+def raspberry_yogurt(m):
+    y = m.bowl("milk", "china", "jade", tall=True)
+    m.group = "Honey swirl"
+    m.slab("cream", 0, y, 0, 9, 0.6, 9, 1.5)
+    y += 0.6
+    for x, z, w, d in [(0, -3.5, 5.5, 0.7), (3.1, -1.2, 0.7, 5.3),
+                       (1.6, 1.1, 2.3, 0.7), (0.1, 2.3, 0.7, 3.1), (-1.1, 3.5, 1.7, 0.7)]:
+        m.box("honey", x, y, z, w, 0.35, d)
+    m.group = "Raspberries"
+    for x, z in [(-2.6, -1.4), (0.6, -1.2), (-2.2, 1.4), (2.3, 2.9)]:
+        m.slab("berry", x, y, z, 2.3, 1.15, 2.3, 0.45)
+        m.ring("crimson", x, y + 1.15, z, 2, 0.75, 2, 0.65, 0.35)
+
+
+def blackberry_parfait(m):
+    m.group = "Stemmed glass"
+    m.slab("glass", 0, 0, 0, 7, 0.75, 7, 1.25)
+    m.box("glass", 0, 0.75, 0, 2, 3.25, 2)
+    m.slab("glass", 0, 4, 0, 6, 1, 6)
+    m.group = "Parfait layers"
+    for mat, y, size, h in [("dragon", 5, 7, 1.25), ("milk", 6.25, 8, 1.5),
+                             ("crumb", 7.75, 8, 0.75), ("blueberry", 8.5, 9, 1.5), ("glass", 10, 10, 0.7)]:
+        m.slab(mat, 0, y, 0, size, h, size, 1.5)
+    m.group = "Chipped cookie"
+    m.box("crumb", 0, 10.7, 3, 4.5, 3.6, 1)
+    m.box("toast", 0, 14.3, 3, 3, 0.7, 1)
+    for x, y in [(-1.2, 12.5), (0.6, 13.4), (1.4, 11.5)]:
+        m.box("choco", x, y, 3.6, 0.7, 0.7, 0.2)
+    m.group = "Whipped cream"
+    m.slab("cream", 0, 10.7, -1, 8.5, 1.2, 7, 1.25)
+    m.slab("milk", 0, 11.9, 0.9, 4, 1.5, 3, 0.7)
+    m.slab("cream", -0.4, 13.4, 0.8, 2.5, 1, 2, 0.5)
+    m.group = "Blackberries"
+    for x, z in [(-2.7, -2.1), (0, -2.1), (2.7, -2.1)]:
+        m.slab("dragon", x, 11.9, z, 2.5, 1.5, 2.5, 0.5)
+        for dx in (-0.55, 0.55):
+            for dz in (-0.55, 0.55):
+                m.box("blueberry" if dx == dz else "dragon", x + dx, 13.4, z + dz, 1, 0.85, 1)
+
+
+MENUS = {
+    garland_pork_soup: "garland_pork_soup",
+    braised_turnip: "braised_turnip",
+    lentil_stew: "lentil_stew",
+    garden_salad: "garden_salad",
+    garlic_eggplant: "garlic_eggplant",
+    blueberry_pancakes: "blueberry_pancakes",
+    raspberry_yogurt: "raspberry_yogurt",
+    blackberry_parfait: "blackberry_parfait",
+    garlic_water_spinach: "garlic_water_spinach",
+    bitter_melon_eggs: "bitter_melon_eggs",
+    luffa_egg_soup: "luffa_egg_soup",
+    celery_beef: "celery_beef",
+    garlic_leaf_lettuce: "garlic_leaf_lettuce",
+    amaranth_soup: "amaranth_soup",
+    cowpea_stir_fry: "cowpea_stir_fry",
+    broad_bean_stir_fry: "broad_bean_stir_fry",
+    mung_bean_soup: "mung_bean_soup",
+    creamed_peas: "creamed_peas",
+    cassava_fries: "cassava_fries",
+    radish_salad: "radish_salad",
+    lotus: "lotus_pork_soup",
+    soup: " ".join(SOUPS),
+    stir_fry: " ".join(STIR_FRY),
+    main_course: "claypot_rice egg_noodles ghasta_noodles spicy_bean_rice pineapple_fried_rice mushroom_risotto katsu_curry basil_pasta sausage_pasta herb_noodles pesto_pasta",
+    ice: "sundae halo_halo glow_sorbet mint_ice_cream berry_ice_cream pineapple_ice_cream berry_yogurt elote",
+    fish: "sushi elder_roll fugu_roll squid_rings onion_rings cod_meuniere dragon_steak fish_and_chips honey_wings",
+    salads: "cucumber_salad guacamole braised_sea_pickle honey_kelp nether_salad seagrass_salad",
+    pastries: "chocolate_fudge millet_cake fried_dumpling yorkshire_pudding",
+    sandwich: "pickle_sandwich luncheon_sandwich",
+    bagel: "salmon_bagel",
+    long_bun: "mustard_hotdog taco",
+    toast: "egg_toast avocado_toast cheese_melt",
+    wraps: "chicken_wrap egg_roll rice_parcel jerky_rice_ball stuffed_pepper chive_dumpling pork_bun custard_bun",
+    skewers: "lamb_skewer vegetable_skewer satay",
+    fried_food: "chicken_nuggets french_fries fried_chicken fried_fish eggplant_tempura spring_roll",
+    bake: "pancake honey_pancake chocolate_pancake cinnamon_roll raisin_bread",
+}
+
+
+def generate():
+    table = {}
+    for build, keys in MENUS.items():
+        for key in keys.split():
+            assert key not in table, key
+            table[key] = build
+    src = (ROOT / "src/main/java/farmerdelight/core/registry/ModItems.java").read_text("utf8")
+    bowls = set(re.findall(r'bowl\("(\w+)"', src))
+    snacks = set(re.findall(r'platedSnack\("(\w+)"', src))
+    assert bowls <= table.keys(), bowls - table.keys()
+    assert table.keys() == bowls | snacks, table.keys() ^ (bowls | snacks)
+    bitmap = atlas()
+    for key, build in table.items():
+        m = Dish(key)
+        build(m)
+        m.export(bitmap)
+    print(len(bowls), "bowls +", len(table) - len(bowls), "snacks =", len(table), "models")
+
+
+if __name__ == "__main__":
+    generate()

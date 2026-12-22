@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "harvestkit:blueberry"
+    },
+    {
+      "item": "harvestkit:pancake"
+    },
+    {
+      "item": "harvestkit:cream"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:blueberry_pancakes",
+    "count": 1
+  }
+}
