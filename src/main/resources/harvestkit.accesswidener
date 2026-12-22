@@ -1,0 +1,5 @@
+accessWidener v2 named
+
+# 暴露群系的降水参数，用于自然生境判断。
+accessible class net/minecraft/world/biome/Biome$Weather
+accessible field net/minecraft/world/biome/Biome weather Lnet/minecraft/world/biome/Biome$Weather;
