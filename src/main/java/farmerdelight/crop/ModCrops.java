@@ -120,8 +120,7 @@ public final class ModCrops {
         // 同组作物共用食物属性，但每种都要独立绑定耕地作物、播种物和野生植株。
         for (CropSpec crop : species) {
             Identifier id = ModIdentifier.of(crop.path());
-            Block block = Registry.register(Registries.BLOCK, id, new HarvestKitCropBlock(
-                    AbstractBlock.Settings.copy(Blocks.WHEAT).mapColor(color)));
+            Block block = Registry.register(Registries.BLOCK, id, createCrop(crop.path(), color));
             Item.Settings foodSettings = food == null ? new Item.Settings() : new Item.Settings().food(food);
             Identifier seedId = ModIdentifier.of(crop.path() + "_seeds");
             Item fruit;
@@ -141,6 +140,18 @@ public final class ModCrops {
             Items.register(wild);
             sink.add(new CropDefinition(id, category, block, block.asItem(), fruit, wild, crop.habitat()));
         }
+    }
+
+    /** 株型与食物分类分开。山药按地下块茎整株收获，沿用单格根菜逻辑。 */
+    private static Block createCrop(String path, MapColor color) {
+        var settings = AbstractBlock.Settings.copy(Blocks.WHEAT).mapColor(color);
+        return switch (path) {
+            case "grape", "kiwi", "cucumber", "luffa", "bitter_melon", "cherry_tomato", "pea", "cowpea" ->
+                    new TrellisCropBlock(settings);
+            case "avocado", "coffee", "hibiscus", "cotton" -> new TallCropBlock(settings, true);
+            case "corn", "millet", "cassava", "cinnamon" -> new TallCropBlock(settings, false);
+            default -> new HarvestKitCropBlock(settings);
+        };
     }
 
     private static CropSpec spec(String path, WildHabitat habitat) {

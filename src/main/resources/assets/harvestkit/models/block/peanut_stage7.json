@@ -1,5 +1,5 @@
 {
-  "parent": "minecraft:block/crop",
+  "parent": "harvestkit:block/template_stalk_single",
   "textures": {
     "crop": "harvestkit:block/peanut_stage7"
   }

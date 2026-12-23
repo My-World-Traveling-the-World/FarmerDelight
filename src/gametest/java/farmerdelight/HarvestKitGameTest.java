@@ -4,6 +4,8 @@ import farmerdelight.core.registry.ModBlocks;
 import farmerdelight.core.registry.ModIdentifier;
 import farmerdelight.crop.CropCategory;
 import farmerdelight.crop.ModCrops;
+import farmerdelight.crop.TallCropBlock;
+import farmerdelight.crop.TrellisCropBlock;
 import farmerdelight.food.DishBlock;
 import farmerdelight.food.DishItem;
 import farmerdelight.processing.PreservingRecipe;
@@ -12,8 +14,11 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.CropBlock;
 import net.minecraft.block.LeveledCauldronBlock;
+import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.entity.ItemEntity;
+import net.minecraft.item.BoneMealItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUsageContext;
@@ -33,6 +38,7 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
@@ -153,7 +159,7 @@ public class HarvestKitGameTest implements FabricGameTest {
         var recipes = world.getRecipeManager();
         var ours = recipes.values().stream().filter(r -> r.id().getNamespace().equals("harvestkit")).toList();
         // 用当前内置配方总数检查是否有资源漏装；下方的匹配检查还会考虑其他命名空间。
-        test.assertEquals(ours.size(), 375, "Recipe count");
+        test.assertEquals(ours.size(), 376, "Recipe count");
         for (var entry : ours) {
             var recipe = entry.value();
             test.assertTrue(!recipe.isEmpty(), "Unresolved ingredients: " + entry.id());
@@ -327,6 +333,244 @@ public class HarvestKitGameTest implements FabricGameTest {
             test.assertTrue(slots.getStackInSlot(0).isEmpty() && slots.getStackInSlot(1).isEmpty(), "Unused ingredients");
             test.complete();
         });
+    }
+
+    /** 从实际播种开始验证限高、骨粉跳级、上下同步、留株采摘和拆除。 */
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void tallCrops(TestContext test) {
+        var world = test.getWorld();
+        var player = test.createMockPlayer(GameMode.SURVIVAL);
+        var base = test.getAbsolutePos(POS);
+        var hit = new BlockHitResult(Vec3d.ofBottomCenter(base), Direction.UP, base.down(), false);
+        test.setBlockState(POS.down(), Blocks.FARMLAND);
+        int count = 0;
+        for (var crop : ModCrops.all()) {
+            if (!(crop.block() instanceof TallCropBlock plant)) continue;
+            player.setYaw(90 * (count++ % 2));
+            var seeds = crop.seeds().getDefaultStack();
+            player.setStackInHand(Hand.MAIN_HAND, seeds);
+            seeds.useOnBlock(new ItemUsageContext(player, Hand.MAIN_HAND, hit));
+            var seedling = world.getBlockState(base);
+            test.assertTrue(seedling.isOf(plant) && seeds.isEmpty(), "Plant: " + crop.id());
+            // 骨粉一次可能跨过多个阶段，低棚下最多只能长到第 3 阶段。
+            test.setBlockState(POS.up(), Blocks.GLASS);
+            for (int i = 0; i < 3; i++) plant.applyGrowth(world, base, world.getBlockState(base));
+            test.assertTrue(world.getBlockState(base).get(CropBlock.AGE) == 3
+                    && !plant.isFertilizable(world, base, world.getBlockState(base))
+                    && world.getBlockState(base.up()).isOf(Blocks.GLASS), "Blocked: " + crop.id());
+            var meal = new ItemStack(Items.BONE_MEAL, 3);
+            test.assertTrue(!BoneMealItem.useOnFertilizable(meal, world, base) && meal.getCount() == 3,
+                    "Wasted bone meal: " + crop.id());
+            if (plant instanceof TrellisCropBlock) {
+                var frame = new ItemStack(ModBlocks.TRELLIS, 2);
+                player.setStackInHand(Hand.MAIN_HAND, frame);
+                test.useBlock(POS, player);
+                test.assertTrue(frame.getCount() == 2 && test.getBlockState(POS.up()).isOf(Blocks.GLASS),
+                        "Cannot install through ceiling");
+                test.setBlockState(POS.up(), Blocks.AIR);
+                test.assertTrue(!BoneMealItem.useOnFertilizable(meal, world, base) && meal.getCount() == 3,
+                        "Missing trellis: " + crop.id());
+                test.useBlock(POS, player);
+                test.assertTrue(frame.getCount() == 1 && test.getBlockState(POS).get(CropBlock.AGE) == 3,
+                        "Install without resetting crop: " + crop.id());
+            } else {
+                test.setBlockState(POS.up(), Blocks.AIR);
+            }
+            test.assertTrue(BoneMealItem.useOnFertilizable(meal, world, base), "Grow: " + crop.id());
+            for (int i = 0; i < 2; i++) BoneMealItem.useOnFertilizable(meal, world, base.up());
+            var root = world.getBlockState(base);
+            var top = world.getBlockState(base.up());
+            test.assertTrue(plant.isMature(root) && !root.hasRandomTicks() && !top.hasRandomTicks()
+                    && root.get(TallCropBlock.PART) == TallCropBlock.Part.LOWER
+                    && top == root.with(TallCropBlock.PART, TallCropBlock.Part.UPPER), "Growth: " + crop.id());
+            if (plant instanceof TrellisCropBlock) {
+                test.assertEquals(top.get(Properties.HORIZONTAL_AXIS),
+                        player.getHorizontalFacing().rotateYClockwise().getAxis(), "Trellis: " + crop.id());
+            }
+            test.assertTrue(Block.getDroppedStacks(top, world, base.up(), null).isEmpty(), "Extra loot: " + crop.id());
+            player.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
+            test.useBlock(POS.up(), player);
+            int age = plant.isPickable() ? 4 : 7;
+            test.assertTrue(world.getBlockState(base) == root.with(CropBlock.AGE, age)
+                    && world.getBlockState(base.up()) == top.with(CropBlock.AGE, age), "Picking: " + crop.id());
+            // 从任意一端拆除都要清理另一端，下一轮播种不得残留顶部。
+            world.breakBlock(count % 2 == 0 ? base : base.up(), true);
+            test.assertTrue(world.isAir(base) && world.isAir(base.up()), "Orphan: " + crop.id());
+        }
+        test.assertEquals(count, 16, "Tall crop count");
+        test.complete();
+    }
+
+    /** 沿两个轴各连续摆两架，检查上下朝向，并模拟旧版错位架的校正和播种。 */
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void trellisRows(TestContext test) {
+        var world = test.getWorld();
+        var player = test.createMockPlayer(GameMode.SURVIVAL);
+        for (var along : List.of(Direction.EAST, Direction.SOUTH)) {
+            player.setYaw(along == Direction.EAST ? 0 : 90);
+            var frames = new ItemStack(ModBlocks.TRELLIS, 2);
+            player.setStackInHand(Hand.MAIN_HAND, frames);
+            for (int i = 0; i < 2; i++) {
+                var base = test.getAbsolutePos(POS.offset(along, i));
+                world.setBlockState(base.down(), Blocks.FARMLAND.getDefaultState());
+                var hit = new BlockHitResult(Vec3d.ofBottomCenter(base), Direction.UP, base.down(), false);
+                frames.useOnBlock(new ItemUsageContext(player, Hand.MAIN_HAND, hit));
+                var lower = world.getBlockState(base);
+                test.assertTrue(lower.isOf(ModBlocks.TRELLIS) && lower.get(Properties.HORIZONTAL_AXIS) == along.getAxis()
+                        && world.getBlockState(base.up()) == lower.with(Properties.DOUBLE_BLOCK_HALF, DoubleBlockHalf.UPPER),
+                        "Misaligned frame " + along + " at " + i);
+            }
+            var second = POS.offset(along);
+            var top = test.getBlockState(second.up());
+            test.setBlockState(second.up(), top.cycle(Properties.HORIZONTAL_AXIS));
+            player.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
+            test.useBlock(second, player);
+            test.assertEquals(test.getBlockState(second.up()), top, "Repair old frame");
+            test.setBlockState(second.up(), top.cycle(Properties.HORIZONTAL_AXIS));
+            player.setStackInHand(Hand.MAIN_HAND, item("grape_seeds").getDefaultStack());
+            test.useBlock(second.up(), player);
+            var vine = test.getBlockState(second);
+            test.assertTrue(vine.getBlock() instanceof TrellisCropBlock && vine.get(Properties.HORIZONTAL_AXIS) == along.getAxis()
+                    && test.getBlockState(second.up()) == vine.with(TallCropBlock.PART, TallCropBlock.Part.UPPER),
+                    "Seeding must keep the lower axis");
+            test.setBlockState(second, Blocks.AIR);
+            test.setBlockState(POS, Blocks.AIR);
+        }
+        test.complete();
+    }
+
+    /** 检查合成、先搭架再播种、上下两端拆除和空架回收。 */
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void placeTrellis(TestContext test) {
+        var world = test.getWorld();
+        var player = test.createMockPlayer(GameMode.SURVIVAL);
+        var base = test.getAbsolutePos(POS);
+        var hit = new BlockHitResult(Vec3d.ofBottomCenter(base), Direction.UP, base.down(), false);
+        var stick = Items.STICK.getDefaultStack();
+        var string = Items.STRING.getDefaultStack();
+        var input = CraftingRecipeInput.create(3, 3, List.of(
+                stick, string, stick, stick, ItemStack.EMPTY, stick, stick, string, stick));
+        var recipes = world.getRecipeManager().getAllMatches(RecipeType.CRAFTING, input, world);
+        test.assertEquals(recipes.size(), 1, "Trellis recipe conflict");
+        var frames = recipes.getFirst().value().craft(input, world.getRegistryManager());
+        test.assertTrue(frames.isOf(ModBlocks.TRELLIS.asItem()) && frames.getCount() == 2, "Craft two trellises");
+        test.setBlockState(POS.down(), Blocks.FARMLAND);
+        for (int i = 0; i < 2; i++) {
+            player.setStackInHand(Hand.MAIN_HAND, frames);
+            frames.useOnBlock(new ItemUsageContext(player, Hand.MAIN_HAND, hit));
+            var lower = world.getBlockState(base);
+            test.assertTrue(lower.isOf(ModBlocks.TRELLIS) && world.getBlockState(base.up()).isOf(ModBlocks.TRELLIS)
+                    && frames.getCount() == 1 - i, "Place standalone trellis");
+            if (i == 1) {
+                player.setYaw(player.getYaw() + 90);
+                var seeds = new ItemStack(item("grape_seeds"), 2);
+                player.setStackInHand(Hand.MAIN_HAND, seeds);
+                test.useBlock(POS.up(), player);
+                var vine = world.getBlockState(base);
+                test.assertTrue(seeds.getCount() == 1 && vine.getBlock() instanceof TrellisCropBlock
+                        && vine.get(Properties.HORIZONTAL_AXIS) == lower.get(Properties.HORIZONTAL_AXIS)
+                        && vine.get(CropBlock.AGE) == 0, "Seed a frame without turning it");
+                test.assertTrue(BoneMealItem.useOnFertilizable(Items.BONE_MEAL.getDefaultStack(), world, base.up())
+                        && world.getBlockState(base.up()).isOf(vine.getBlock()), "Keep frame during early growth");
+            }
+            world.breakBlock(i == 0 ? base.up() : base, true);
+            int drops = world.getEntitiesByClass(ItemEntity.class, new Box(base).expand(2),
+                    entity -> entity.getStack().isOf(ModBlocks.TRELLIS.asItem())).stream()
+                    .mapToInt(entity -> entity.getStack().getCount()).sum();
+            test.assertTrue(world.isAir(base) && world.isAir(base.up()) && drops == i + 1, "One frame per removal");
+        }
+        test.complete();
+    }
+
+    /** 山药在低棚下也能成熟，挖出块茎时不会产出藤架。 */
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void yamUnderCover(TestContext test) {
+        var world = test.getWorld();
+        var base = test.getAbsolutePos(POS);
+        var yam = (CropBlock) Registries.BLOCK.get(ModIdentifier.of("yam"));
+        test.setBlockState(POS.down(), Blocks.FARMLAND);
+        test.setBlockState(POS.up(), Blocks.GLASS);
+        test.setBlockState(POS, yam);
+        for (int i = 0; i < 4; i++) yam.applyGrowth(world, base, world.getBlockState(base));
+        var root = world.getBlockState(base);
+        test.assertTrue(yam.isMature(root) && !root.contains(TallCropBlock.PART)
+                && world.getBlockState(base.up()).isOf(Blocks.GLASS), "Yam must stay at ground level");
+        var drops = Block.getDroppedStacks(root, world, base, null);
+        test.assertTrue(drops.stream().anyMatch(s -> s.isOf(item("yam")))
+                && drops.stream().noneMatch(s -> s.isOf(ModBlocks.TRELLIS.asItem())), "Harvest tuber");
+        test.complete();
+    }
+
+    /** 验证随机刻长高、耕地失效时的清理以及旧版单格植株的首次采摘。 */
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void grapeGrowth(TestContext test) {
+        var world = test.getWorld();
+        var base = test.getAbsolutePos(POS);
+        var grape = (TallCropBlock) Registries.BLOCK.get(ModIdentifier.of("grape"));
+        test.setBlockState(POS.down(), Blocks.FARMLAND);
+        test.setBlockState(POS.east(), Blocks.GLOWSTONE);
+        test.setBlockState(POS, grape.withAge(7));
+        test.useBlock(POS, test.createMockPlayer(GameMode.SURVIVAL));
+        test.assertTrue(test.getBlockState(POS) == grape.withAge(3), "Legacy single crop");
+        test.runAtTick(10, () -> {
+            var random = Random.create(37);
+            for (int i = 0; i < 512; i++) world.getBlockState(base).randomTick(world, base, random);
+            test.assertTrue(test.getBlockState(POS) == grape.withAge(3) && world.isAir(base.up()),
+                    "Natural growth created a trellis");
+            var player = test.createMockPlayer(GameMode.SURVIVAL);
+            player.setStackInHand(Hand.MAIN_HAND, new ItemStack(ModBlocks.TRELLIS));
+            test.useBlock(POS, player);
+            for (int i = 0; i < 512 && !grape.isMature(world.getBlockState(base)); i++) {
+                world.getBlockState(base).randomTick(world, base, random);
+            }
+            test.assertTrue(grape.isMature(world.getBlockState(base)) && world.getBlockState(base.up()).isOf(grape)
+                    && grape.isMature(world.getBlockState(base.up())), "Natural growth");
+            test.setBlockState(POS.down(), Blocks.DIRT);
+            test.assertTrue(world.isAir(base) && world.isAir(base.up()), "Vine left without farmland");
+            test.complete();
+        });
+    }
+
+    /** 上方采摘、重复点击和从顶部破坏时，每轮只能掉一份葡萄。 */
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void grapeHarvest(TestContext test) {
+        var world = test.getWorld();
+        var player = test.createMockPlayer(GameMode.SURVIVAL);
+        var base = test.getAbsolutePos(POS);
+        var grape = (TallCropBlock) Registries.BLOCK.get(ModIdentifier.of("grape"));
+        test.setBlockState(POS.down(), Blocks.FARMLAND);
+        test.setBlockState(POS, grape.withAge(3));
+        for (int round = 1; round <= 3; round++) {
+            if (round != 2) {
+                test.setBlockState(POS, grape.withAge(3));
+                player.setStackInHand(Hand.MAIN_HAND, new ItemStack(ModBlocks.TRELLIS));
+                test.useBlock(POS, player);
+                player.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
+            }
+            for (int i = 0; i < 3; i++) grape.applyGrowth(world, base, world.getBlockState(base));
+            if (round == 1) {
+                test.useBlock(POS.up(), player);
+                test.useBlock(POS, player);
+            } else if (round == 2) {
+                world.breakBlock(base.up(), true);
+            } else {
+                // 按原版玩家挖掘顺序检查工具结算用的状态和实际物品数。
+                var root = world.getBlockState(base);
+                var broken = grape.onBreak(world, base.up(), world.getBlockState(base.up()), player);
+                test.assertTrue(broken == root && world.isAir(base) && world.removeBlock(base.up(), false),
+                        "Breaking the top must pass the root to afterBreak");
+                grape.afterBreak(world, player, base.up(), broken, null, new ItemStack(Items.IRON_HOE));
+            }
+            int grapes = world.getEntitiesByClass(ItemEntity.class, new Box(base).expand(2),
+                    entity -> entity.getStack().isOf(item("grape"))).stream()
+                    .mapToInt(entity -> entity.getStack().getCount()).sum();
+            test.assertEquals(grapes, round, "Grapes per harvest");
+            int frames = world.getEntitiesByClass(ItemEntity.class, new Box(base).expand(2),
+                    entity -> entity.getStack().isOf(ModBlocks.TRELLIS.asItem())).stream()
+                    .mapToInt(entity -> entity.getStack().getCount()).sum();
+            test.assertEquals(frames, round - 1, "Only return a frame on removal");
+        }
+        test.complete();
     }
 
     /**

@@ -1,28 +1,76 @@
 {
   "variants": {
-    "age=0": {
+    "age=0,part=single": {
       "model": "harvestkit:block/hibiscus_stage0"
     },
-    "age=1": {
+    "age=0,part=lower": {
+      "model": "harvestkit:block/hibiscus_lower4"
+    },
+    "age=0,part=upper": {
+      "model": "harvestkit:block/hibiscus_upper4"
+    },
+    "age=1,part=single": {
       "model": "harvestkit:block/hibiscus_stage1"
     },
-    "age=2": {
+    "age=1,part=lower": {
+      "model": "harvestkit:block/hibiscus_lower4"
+    },
+    "age=1,part=upper": {
+      "model": "harvestkit:block/hibiscus_upper4"
+    },
+    "age=2,part=single": {
       "model": "harvestkit:block/hibiscus_stage2"
     },
-    "age=3": {
+    "age=2,part=lower": {
+      "model": "harvestkit:block/hibiscus_lower4"
+    },
+    "age=2,part=upper": {
+      "model": "harvestkit:block/hibiscus_upper4"
+    },
+    "age=3,part=single": {
       "model": "harvestkit:block/hibiscus_stage3"
     },
-    "age=4": {
+    "age=3,part=lower": {
+      "model": "harvestkit:block/hibiscus_lower4"
+    },
+    "age=3,part=upper": {
+      "model": "harvestkit:block/hibiscus_upper4"
+    },
+    "age=4,part=single": {
       "model": "harvestkit:block/hibiscus_stage4"
     },
-    "age=5": {
+    "age=4,part=lower": {
+      "model": "harvestkit:block/hibiscus_lower4"
+    },
+    "age=4,part=upper": {
+      "model": "harvestkit:block/hibiscus_upper4"
+    },
+    "age=5,part=single": {
       "model": "harvestkit:block/hibiscus_stage5"
     },
-    "age=6": {
+    "age=5,part=lower": {
+      "model": "harvestkit:block/hibiscus_lower5"
+    },
+    "age=5,part=upper": {
+      "model": "harvestkit:block/hibiscus_upper5"
+    },
+    "age=6,part=single": {
       "model": "harvestkit:block/hibiscus_stage6"
     },
-    "age=7": {
+    "age=6,part=lower": {
+      "model": "harvestkit:block/hibiscus_lower6"
+    },
+    "age=6,part=upper": {
+      "model": "harvestkit:block/hibiscus_upper6"
+    },
+    "age=7,part=single": {
       "model": "harvestkit:block/hibiscus_stage7"
+    },
+    "age=7,part=lower": {
+      "model": "harvestkit:block/hibiscus_lower7"
+    },
+    "age=7,part=upper": {
+      "model": "harvestkit:block/hibiscus_upper7"
     }
   }
 }

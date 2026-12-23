@@ -7,17 +7,17 @@
   ],
   "pools": [
     {
-      "bonus_rolls": 0.0,
+      "bonus_rolls": 0,
       "entries": [
         {
           "type": "minecraft:item",
           "name": "harvestkit:pea"
         }
       ],
-      "rolls": 1.0
+      "rolls": 1
     },
     {
-      "bonus_rolls": 0.0,
+      "bonus_rolls": 0,
       "conditions": [
         {
           "block": "harvestkit:pea",
@@ -44,7 +44,25 @@
           "name": "harvestkit:pea"
         }
       ],
-      "rolls": 1.0
+      "rolls": 1
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "harvestkit:pea",
+          "properties": {
+            "part": "lower"
+          }
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "harvestkit:trellis"
+        }
+      ]
     }
   ],
   "random_sequence": "harvestkit:blocks/pea"

@@ -48,6 +48,8 @@
   "block.harvestkit.cucumber": "Cucumber",
   "block.harvestkit.cucumber_crate": "Cucumber Crate",
   "block.harvestkit.drying_rack": "Drying Rack",
+  "block.harvestkit.trellis": "Trellis",
+  "block.harvestkit.trellis.hint": "Place on farmland or use on a young vine. Requires two blocks of space.",
   "block.harvestkit.drying_rack.hint": "Dry brine, cured beef, fruits and vegetables under a clear sky.",
   "block.harvestkit.egg_crate": "Egg Crate",
   "block.harvestkit.eggplant": "Eggplant",
@@ -655,5 +657,8 @@
   "tag.item.harvestkit.skewer_vegetables": "Skewer Vegetables",
   "tooltip.harvestkit.dish": "Use on a surface to place, break to pick up, or hold use in the air to eat.",
   "tooltip.harvestkit.frying": "Deep-fry with one portion of oil in a heated Cooking Pot.",
+  "tooltip.harvestkit.pick": "Right-click when ripe with an empty hand to pick and regrow.",
+  "tooltip.harvestkit.tall": "Leave one block of air above this plant.",
+  "tooltip.harvestkit.trellis": "Plant on a trellis or use one on the seedling to let it climb.",
   "tooltip.harvestkit.process": "%1$s → %2$s ×%3$s"
 }

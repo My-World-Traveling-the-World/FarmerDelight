@@ -1,28 +1,116 @@
 {
-  "variants": {
-    "age=0": {
-      "model": "harvestkit:block/kiwi_stage0"
+  "multipart": [
+    {
+      "when": { "part": "lower", "axis": "x" },
+      "apply": { "model": "harvestkit:block/trellis_lower" }
     },
-    "age=1": {
-      "model": "harvestkit:block/kiwi_stage1"
+    {
+      "when": { "part": "lower", "axis": "z" },
+      "apply": { "model": "harvestkit:block/trellis_lower", "y": 90 }
     },
-    "age=2": {
-      "model": "harvestkit:block/kiwi_stage2"
+    {
+      "when": { "part": "upper", "axis": "x" },
+      "apply": { "model": "harvestkit:block/trellis_upper" }
     },
-    "age=3": {
-      "model": "harvestkit:block/kiwi_stage3"
+    {
+      "when": { "part": "upper", "axis": "z" },
+      "apply": { "model": "harvestkit:block/trellis_upper", "y": 90 }
     },
-    "age=4": {
-      "model": "harvestkit:block/kiwi_stage4"
+    {
+      "when": { "part": "single|lower", "age": "0" },
+      "apply": { "model": "harvestkit:block/kiwi_stage0" }
     },
-    "age=5": {
-      "model": "harvestkit:block/kiwi_stage5"
+    {
+      "when": { "part": "single|lower", "age": "1" },
+      "apply": { "model": "harvestkit:block/kiwi_stage1" }
     },
-    "age=6": {
-      "model": "harvestkit:block/kiwi_stage6"
+    {
+      "when": { "part": "single|lower", "age": "2" },
+      "apply": { "model": "harvestkit:block/kiwi_stage2" }
     },
-    "age=7": {
-      "model": "harvestkit:block/kiwi_stage7"
+    {
+      "when": { "part": "single|lower", "age": "3" },
+      "apply": { "model": "harvestkit:block/kiwi_stage3" }
+    },
+    {
+      "when": { "part": "single", "age": "4" },
+      "apply": { "model": "harvestkit:block/kiwi_stage4" }
+    },
+    {
+      "when": { "part": "lower", "axis": "x", "age": "4" },
+      "apply": { "model": "harvestkit:block/kiwi_lower4" }
+    },
+    {
+      "when": { "part": "lower", "axis": "z", "age": "4" },
+      "apply": { "model": "harvestkit:block/kiwi_lower4", "y": 90 }
+    },
+    {
+      "when": { "part": "upper", "axis": "x", "age": "4" },
+      "apply": { "model": "harvestkit:block/kiwi_upper4" }
+    },
+    {
+      "when": { "part": "upper", "axis": "z", "age": "4" },
+      "apply": { "model": "harvestkit:block/kiwi_upper4", "y": 90 }
+    },
+    {
+      "when": { "part": "single", "age": "5" },
+      "apply": { "model": "harvestkit:block/kiwi_stage5" }
+    },
+    {
+      "when": { "part": "lower", "axis": "x", "age": "5" },
+      "apply": { "model": "harvestkit:block/kiwi_lower5" }
+    },
+    {
+      "when": { "part": "lower", "axis": "z", "age": "5" },
+      "apply": { "model": "harvestkit:block/kiwi_lower5", "y": 90 }
+    },
+    {
+      "when": { "part": "upper", "axis": "x", "age": "5" },
+      "apply": { "model": "harvestkit:block/kiwi_upper5" }
+    },
+    {
+      "when": { "part": "upper", "axis": "z", "age": "5" },
+      "apply": { "model": "harvestkit:block/kiwi_upper5", "y": 90 }
+    },
+    {
+      "when": { "part": "single", "age": "6" },
+      "apply": { "model": "harvestkit:block/kiwi_stage6" }
+    },
+    {
+      "when": { "part": "lower", "axis": "x", "age": "6" },
+      "apply": { "model": "harvestkit:block/kiwi_lower6" }
+    },
+    {
+      "when": { "part": "lower", "axis": "z", "age": "6" },
+      "apply": { "model": "harvestkit:block/kiwi_lower6", "y": 90 }
+    },
+    {
+      "when": { "part": "upper", "axis": "x", "age": "6" },
+      "apply": { "model": "harvestkit:block/kiwi_upper6" }
+    },
+    {
+      "when": { "part": "upper", "axis": "z", "age": "6" },
+      "apply": { "model": "harvestkit:block/kiwi_upper6", "y": 90 }
+    },
+    {
+      "when": { "part": "single", "age": "7" },
+      "apply": { "model": "harvestkit:block/kiwi_stage7" }
+    },
+    {
+      "when": { "part": "lower", "axis": "x", "age": "7" },
+      "apply": { "model": "harvestkit:block/kiwi_lower7" }
+    },
+    {
+      "when": { "part": "lower", "axis": "z", "age": "7" },
+      "apply": { "model": "harvestkit:block/kiwi_lower7", "y": 90 }
+    },
+    {
+      "when": { "part": "upper", "axis": "x", "age": "7" },
+      "apply": { "model": "harvestkit:block/kiwi_upper7" }
+    },
+    {
+      "when": { "part": "upper", "axis": "z", "age": "7" },
+      "apply": { "model": "harvestkit:block/kiwi_upper7", "y": 90 }
     }
-  }
+  ]
 }

@@ -4,6 +4,8 @@ import farmerdelight.core.registry.ModBlocks;
 import farmerdelight.core.registry.ModItems;
 import farmerdelight.crop.CropDefinition;
 import farmerdelight.crop.ModCrops;
+import farmerdelight.crop.TallCropBlock;
+import farmerdelight.crop.TrellisCropBlock;
 import farmerdelight.food.DishItem;
 import farmerdelight.processing.PreservingBlock;
 import farmerdelight.processing.PreservingRecipe.Method;
@@ -36,9 +38,20 @@ public final class HarvestKitClient implements ClientModInitializer {
         }
         // 风干架是镂空木质框架，同理
         BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.DRYING_RACK, RenderLayer.getCutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.TRELLIS, RenderLayer.getCutout());
         // 派不是满格方块，透明边必须走 cutout，否则侧面会裁成黑洞。
         ModBlocks.pies().forEach(pie -> BlockRenderLayerMap.INSTANCE.putBlock(pie, RenderLayer.getCutout()));
         ItemTooltipCallback.EVENT.register((stack, context, type, lines) -> {
+            if (stack.isOf(ModBlocks.TRELLIS.asItem())) {
+                lines.add(Text.translatable("block.harvestkit.trellis.hint").formatted(Formatting.GRAY));
+            }
+            if (stack.getItem() instanceof BlockItem item && item.getBlock() instanceof TallCropBlock crop) {
+                String key = crop instanceof TrellisCropBlock ? "tooltip.harvestkit.trellis" : "tooltip.harvestkit.tall";
+                lines.add(Text.translatable(key).formatted(Formatting.GRAY));
+                if (crop.isPickable()) {
+                    lines.add(Text.translatable("tooltip.harvestkit.pick").formatted(Formatting.GREEN));
+                }
+            }
             // 设备的使用说明只依赖翻译键，尚未进入世界时也能显示。
             if (stack.getItem() instanceof BlockItem item && item.getBlock() instanceof PreservingBlock block) {
                 lines.add(Text.translatable(block.getTranslationKey() + ".hint").formatted(Formatting.GRAY));

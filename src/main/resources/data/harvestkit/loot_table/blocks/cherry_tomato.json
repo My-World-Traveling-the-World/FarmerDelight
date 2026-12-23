@@ -7,7 +7,7 @@
   ],
   "pools": [
     {
-      "bonus_rolls": 0.0,
+      "bonus_rolls": 0,
       "entries": [
         {
           "type": "minecraft:alternatives",
@@ -32,10 +32,10 @@
           ]
         }
       ],
-      "rolls": 1.0
+      "rolls": 1
     },
     {
-      "bonus_rolls": 0.0,
+      "bonus_rolls": 0,
       "conditions": [
         {
           "block": "harvestkit:cherry_tomato",
@@ -62,7 +62,25 @@
           "name": "harvestkit:cherry_tomato_seeds"
         }
       ],
-      "rolls": 1.0
+      "rolls": 1
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "harvestkit:cherry_tomato",
+          "properties": {
+            "part": "lower"
+          }
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "harvestkit:trellis"
+        }
+      ]
     }
   ],
   "random_sequence": "harvestkit:blocks/cherry_tomato"

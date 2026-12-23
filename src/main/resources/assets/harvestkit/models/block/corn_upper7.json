@@ -1,0 +1,6 @@
+{
+  "parent": "harvestkit:block/template_stalk_upper",
+  "textures": {
+    "crop": "harvestkit:block/corn_tall7"
+  }
+}

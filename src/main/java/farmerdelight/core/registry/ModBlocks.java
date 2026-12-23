@@ -1,5 +1,6 @@
 package farmerdelight.core.registry;
 
+import farmerdelight.crop.TrellisBlock;
 import farmerdelight.processing.PreservingBlock;
 import farmerdelight.processing.PreservingBlockEntity;
 import farmerdelight.processing.PreservingRecipe.Method;
@@ -22,6 +23,10 @@ import java.util.List;
 
 /** 注册加工设备及其同名方块物品。各设备共用方块实体，由方块指定加工方式。 */
 public final class ModBlocks {
+    /** 一件藤架占两格，空架与种上作物后的支架均可回收。 */
+    public static final TrellisBlock TRELLIS = Registry.register(Registries.BLOCK, ModIdentifier.of("trellis"),
+            new TrellisBlock(AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).strength(0.8F)
+                    .noCollision().notSolid().nonOpaque().pistonBehavior(PistonBehavior.DESTROY)));
     /** 风干架，露天且未淋雨时推进风干。 */
     public static final PreservingBlock DRYING_RACK = register("drying_rack", Method.DRYING);
     /** 发酵桶，无需热源或其他环境条件。 */
@@ -56,6 +61,7 @@ public final class ModBlocks {
         if (!CRATES.isEmpty()) {
             return;
         }
+        Registry.register(Registries.ITEM, ModIdentifier.of("trellis"), new BlockItem(TRELLIS, new Item.Settings()));
         // 原版前置尚未装箱的食材，以及本模组新增作物。
         crate("apple_crate");
         crate("egg_crate");

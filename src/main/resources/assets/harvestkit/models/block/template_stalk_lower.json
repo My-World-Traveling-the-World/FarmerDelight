@@ -1,0 +1,49 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "#crop"
+  },
+  "elements": [
+    {
+      "from": [-1.75, -1, 8],
+      "to": [17.75, 16, 8],
+      "rotation": {
+        "origin": [8, 8, 8],
+        "axis": "y",
+        "angle": -45
+      },
+      "shade": false,
+      "faces": {
+        "north": {
+          "texture": "#crop",
+          "uv": [8, 7.5, 0, 16]
+        },
+        "south": {
+          "texture": "#crop",
+          "uv": [0, 7.5, 8, 16]
+        }
+      }
+    },
+    {
+      "from": [-1.75, -1, 8],
+      "to": [17.75, 16, 8],
+      "rotation": {
+        "origin": [8, 8, 8],
+        "axis": "y",
+        "angle": 45
+      },
+      "shade": false,
+      "faces": {
+        "north": {
+          "texture": "#crop",
+          "uv": [16, 7.5, 8, 16]
+        },
+        "south": {
+          "texture": "#crop",
+          "uv": [8, 7.5, 16, 16]
+        }
+      }
+    }
+  ]
+}

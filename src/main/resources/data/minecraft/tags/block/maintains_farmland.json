@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "harvestkit:trellis",
     "harvestkit:spinach",
     "harvestkit:lettuce",
     "harvestkit:leaf_lettuce",

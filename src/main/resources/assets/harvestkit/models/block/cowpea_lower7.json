@@ -1,0 +1,6 @@
+{
+  "parent": "harvestkit:block/template_trellis_lower",
+  "textures": {
+    "crop": "harvestkit:block/cowpea_tall7"
+  }
+}

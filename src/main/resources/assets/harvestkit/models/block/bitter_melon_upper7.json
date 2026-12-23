@@ -1,0 +1,6 @@
+{
+  "parent": "harvestkit:block/template_trellis_upper",
+  "textures": {
+    "crop": "harvestkit:block/bitter_melon_tall7"
+  }
+}

@@ -18,6 +18,7 @@ public final class ModCreativeTabs {
                 .icon(() -> ModBlocks.DRYING_RACK.asItem().getDefaultStack())
                 .entries((context, entries) -> {
                     for (Method method : Method.values()) entries.add(method.station());
+                    entries.add(ModBlocks.TRELLIS);
                     ModBlocks.crates().forEach(entries::add);
                     ModBlocks.pies().forEach(entries::add);
                     ModItems.all().forEach(entries::add);

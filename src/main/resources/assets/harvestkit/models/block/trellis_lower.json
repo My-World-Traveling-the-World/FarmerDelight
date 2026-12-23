@@ -1,0 +1,161 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "particle": "#wood",
+    "wood": "harvestkit:block/rack_wood",
+    "tie": "minecraft:block/stripped_oak_log"
+  },
+  "elements": [
+    {
+      "from": [1, -1, 7],
+      "to": [3, 16, 9],
+      "faces": {
+        "north": {
+          "texture": "#wood",
+          "uv": [0, 0, 2, 16]
+        },
+        "south": {
+          "texture": "#wood",
+          "uv": [0, 0, 2, 16]
+        },
+        "east": {
+          "texture": "#wood",
+          "uv": [0, 0, 2, 16]
+        },
+        "west": {
+          "texture": "#wood",
+          "uv": [0, 0, 2, 16]
+        },
+        "up": {
+          "texture": "#wood",
+          "uv": [0, 0, 2, 2]
+        },
+        "down": {
+          "texture": "#wood",
+          "uv": [0, 0, 2, 2]
+        }
+      }
+    },
+    {
+      "from": [13, -1, 7],
+      "to": [15, 16, 9],
+      "faces": {
+        "north": {
+          "texture": "#wood",
+          "uv": [0, 0, 2, 16]
+        },
+        "south": {
+          "texture": "#wood",
+          "uv": [0, 0, 2, 16]
+        },
+        "east": {
+          "texture": "#wood",
+          "uv": [0, 0, 2, 16]
+        },
+        "west": {
+          "texture": "#wood",
+          "uv": [0, 0, 2, 16]
+        },
+        "up": {
+          "texture": "#wood",
+          "uv": [0, 0, 2, 2]
+        },
+        "down": {
+          "texture": "#wood",
+          "uv": [0, 0, 2, 2]
+        }
+      }
+    },
+    {
+      "from": [0, 8, 6.5],
+      "to": [16, 9.5, 9.5],
+      "faces": {
+        "north": {
+          "texture": "#wood",
+          "uv": [0, 0, 16, 1.5]
+        },
+        "south": {
+          "texture": "#wood",
+          "uv": [0, 0, 16, 1.5]
+        },
+        "east": {
+          "texture": "#wood",
+          "uv": [0, 0, 3, 1.5]
+        },
+        "west": {
+          "texture": "#wood",
+          "uv": [0, 0, 3, 1.5]
+        },
+        "up": {
+          "texture": "#wood",
+          "uv": [0, 0, 16, 3]
+        },
+        "down": {
+          "texture": "#wood",
+          "uv": [0, 0, 16, 3]
+        }
+      }
+    },
+    {
+      "from": [0.8500000000000001, 7.75, 6.35],
+      "to": [3.15, 9.75, 9.65],
+      "faces": {
+        "north": {
+          "texture": "#tie",
+          "uv": [0, 0, 2.3, 2]
+        },
+        "south": {
+          "texture": "#tie",
+          "uv": [0, 0, 2.3, 2]
+        },
+        "east": {
+          "texture": "#tie",
+          "uv": [0, 0, 3.3, 2]
+        },
+        "west": {
+          "texture": "#tie",
+          "uv": [0, 0, 3.3, 2]
+        },
+        "up": {
+          "texture": "#tie",
+          "uv": [0, 0, 2.3, 3.3]
+        },
+        "down": {
+          "texture": "#tie",
+          "uv": [0, 0, 2.3, 3.3]
+        }
+      }
+    },
+    {
+      "from": [12.85, 7.75, 6.35],
+      "to": [15.15, 9.75, 9.65],
+      "faces": {
+        "north": {
+          "texture": "#tie",
+          "uv": [0, 0, 2.3, 2]
+        },
+        "south": {
+          "texture": "#tie",
+          "uv": [0, 0, 2.3, 2]
+        },
+        "east": {
+          "texture": "#tie",
+          "uv": [0, 0, 3.3, 2]
+        },
+        "west": {
+          "texture": "#tie",
+          "uv": [0, 0, 3.3, 2]
+        },
+        "up": {
+          "texture": "#tie",
+          "uv": [0, 0, 2.3, 3.3]
+        },
+        "down": {
+          "texture": "#tie",
+          "uv": [0, 0, 2.3, 3.3]
+        }
+      }
+    }
+  ]
+}

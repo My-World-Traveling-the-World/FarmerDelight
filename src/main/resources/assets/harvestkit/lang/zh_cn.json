@@ -48,6 +48,8 @@
   "block.harvestkit.cucumber": "黄瓜",
   "block.harvestkit.cucumber_crate": "黄瓜箱",
   "block.harvestkit.drying_rack": "风干架",
+  "block.harvestkit.trellis": "藤架",
+  "block.harvestkit.trellis.hint": "放在耕地上再播种，或右键藤苗补架。需两格净高。",
   "block.harvestkit.drying_rack.hint": "需要露天无雨，可风干盐卤、腌牛肉、果蔬。",
   "block.harvestkit.egg_crate": "鸡蛋箱",
   "block.harvestkit.eggplant": "茄子",
@@ -655,5 +657,8 @@
   "tag.item.harvestkit.skewer_vegetables": "适合串烤的蔬菜",
   "tooltip.harvestkit.dish": "对地右键摆放，打掉取回；对空气长按右键食用。",
   "tooltip.harvestkit.frying": "油炸：在加热的厨锅中放入一份油和食材。",
+  "tooltip.harvestkit.pick": "成熟后空手右键采摘，留株可再生。",
+  "tooltip.harvestkit.tall": "高秆作物，植株上方需留一格空气。",
+  "tooltip.harvestkit.trellis": "需要藤架才能攀爬。对空架播种，或手持藤架右键幼苗。",
   "tooltip.harvestkit.process": "%1$s → %2$s ×%3$s"
 }

@@ -5,7 +5,7 @@ import net.minecraft.block.CropBlock;
 import net.minecraft.item.ItemConvertible;
 
 /** 作物对应的方块物品就是播种物：豆类为豆粒，其他作物为种子。 */
-final class HarvestKitCropBlock extends CropBlock {
+class HarvestKitCropBlock extends CropBlock {
     /**
      * 沿用原版作物生长规则，播种物待方块物品注册后再查找。
      *
