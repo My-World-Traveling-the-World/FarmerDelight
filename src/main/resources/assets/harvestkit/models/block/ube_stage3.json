@@ -1,6 +1,17 @@
 {
-  "parent": "harvestkit:block/template_stalk_single",
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
   "textures": {
-    "crop": "harvestkit:block/ube_stage3"
-  }
+    "particle": "harvestkit:block/ube_stage3",
+    "plant": "harvestkit:block/cultivars"
+  },
+  "elements": [
+    {"from":[7.585,-1.0,7.585],"to":[8.415,0.476,8.415],"faces":{"north":{"texture":"#plant","uv":[3,2,4,3]},"south":{"texture":"#plant","uv":[3,2,4,3]},"east":{"texture":"#plant","uv":[3,2,4,3]},"west":{"texture":"#plant","uv":[3,2,4,3]},"up":{"texture":"#plant","uv":[4,2,5,3]}}},
+    {"from":[7.725,-0.096,7.725],"to":[8.275,7.072,8.275],"faces":{"north":{"texture":"#plant","uv":[3,2,4,3]},"south":{"texture":"#plant","uv":[3,2,4,3]},"east":{"texture":"#plant","uv":[3,2,4,3]},"west":{"texture":"#plant","uv":[3,2,4,3]},"up":{"texture":"#plant","uv":[4,2,5,3]}}},
+    {"from":[7.959,6.908,5.739],"to":[12.719,6.908,10.261],"rotation":{"origin":[7.959,6.908,8.0],"axis":"z","angle":22.5},"shade":false,"faces":{"up":{"texture":"#plant","uv":[10,8,11,9],"rotation":90},"down":{"texture":"#plant","uv":[11,8,10,9],"rotation":90}}},
+    {"from":[3.49,6.942,5.875],"to":[8.041,6.942,10.125],"rotation":{"origin":[8.041,6.942,8.0],"axis":"z","angle":-22.5},"shade":false,"faces":{"up":{"texture":"#plant","uv":[10,8,11,9],"rotation":270},"down":{"texture":"#plant","uv":[11,8,10,9],"rotation":270}}},
+    {"from":[5.739,6.976,7.959],"to":[10.261,6.976,12.3],"rotation":{"origin":[8.0,6.976,7.959],"axis":"x","angle":-22.5},"shade":false,"faces":{"up":{"texture":"#plant","uv":[10,9,11,8]},"down":{"texture":"#plant","uv":[10,8,11,9]}}},
+    {"from":[5.739,4.358,7.959],"to":[10.261,4.358,12.434],"rotation":{"origin":[8.0,4.358,7.959],"axis":"x","angle":-45},"shade":false,"faces":{"up":{"texture":"#plant","uv":[10,9,11,8]},"down":{"texture":"#plant","uv":[10,8,11,9]}}},
+    {"from":[5.875,4.392,3.763],"to":[10.125,4.392,8.041],"rotation":{"origin":[8.0,4.392,8.041],"axis":"x","angle":45},"shade":false,"faces":{"up":{"texture":"#plant","uv":[10,8,11,9]},"down":{"texture":"#plant","uv":[10,9,11,8]}}}
+  ]
 }

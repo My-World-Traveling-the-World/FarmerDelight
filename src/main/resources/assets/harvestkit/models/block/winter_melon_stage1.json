@@ -1,6 +1,15 @@
 {
-  "parent": "harvestkit:block/template_stalk_single",
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
   "textures": {
-    "crop": "harvestkit:block/winter_melon_stage1"
-  }
+    "particle": "harvestkit:block/winter_melon_stage1",
+    "plant": "harvestkit:block/cultivars"
+  },
+  "elements": [
+    {"from":[7.691,-1.0,7.691],"to":[8.309,1.311,8.309],"faces":{"north":{"texture":"#plant","uv":[0,0,1,1]},"south":{"texture":"#plant","uv":[0,0,1,1]},"east":{"texture":"#plant","uv":[0,0,1,1]},"west":{"texture":"#plant","uv":[0,0,1,1]},"up":{"texture":"#plant","uv":[1,0,2,1]}}},
+    {"from":[7.945,1.093,6.544],"to":[11.749,1.093,9.456],"rotation":{"origin":[7.945,1.093,8.0],"axis":"z","angle":45},"shade":false,"faces":{"up":{"texture":"#plant","uv":[14,3,15,4],"rotation":90},"down":{"texture":"#plant","uv":[15,3,14,4],"rotation":90}}},
+    {"from":[4.418,1.139,6.631],"to":[8.055,1.139,9.369],"rotation":{"origin":[8.055,1.139,8.0],"axis":"z","angle":-45},"shade":false,"faces":{"up":{"texture":"#plant","uv":[14,3,15,4],"rotation":270},"down":{"texture":"#plant","uv":[15,3,14,4],"rotation":270}}},
+    {"from":[6.864,1.148,7.945],"to":[9.136,4.609,7.945],"rotation":{"origin":[8.0,1.148,7.945],"axis":"x","angle":22.5},"shade":false,"faces":{"north":{"texture":"#plant","uv":[14,3,15,4]},"south":{"texture":"#plant","uv":[15,3,14,4]}}},
+    {"from":[6.932,1.193,8.055],"to":[9.068,4.502,8.055],"rotation":{"origin":[8.0,1.193,8.055],"axis":"x","angle":-22.5},"shade":false,"faces":{"north":{"texture":"#plant","uv":[14,3,15,4]},"south":{"texture":"#plant","uv":[15,3,14,4]}}}
+  ]
 }

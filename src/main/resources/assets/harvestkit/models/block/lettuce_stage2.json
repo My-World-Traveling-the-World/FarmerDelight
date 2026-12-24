@@ -1,6 +1,15 @@
 {
-  "parent": "minecraft:block/crop",
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
   "textures": {
-    "crop": "harvestkit:block/lettuce_stage2"
-  }
+    "particle": "harvestkit:block/lettuce_stage2",
+    "plant": "harvestkit:block/cultivars"
+  },
+  "elements": [
+    {"from":[7.521,-1.0,7.521],"to":[8.479,2.132,8.479],"faces":{"north":{"texture":"#plant","uv":[0,0,1,1]},"south":{"texture":"#plant","uv":[0,0,1,1]},"east":{"texture":"#plant","uv":[0,0,1,1]},"west":{"texture":"#plant","uv":[0,0,1,1]},"up":{"texture":"#plant","uv":[1,0,2,1]}}},
+    {"from":[8.36,-0.594,5.767],"to":[8.36,6.076,10.233],"rotation":{"origin":[8.36,-0.594,8.0],"axis":"z","angle":-22.5},"shade":false,"faces":{"east":{"texture":"#plant","uv":[4,0,5,1]},"west":{"texture":"#plant","uv":[5,0,4,1]}}},
+    {"from":[7.64,-0.53,5.767],"to":[7.64,6.14,10.233],"rotation":{"origin":[7.64,-0.53,8.0],"axis":"z","angle":22.5},"shade":false,"faces":{"east":{"texture":"#plant","uv":[4,0,5,1]},"west":{"texture":"#plant","uv":[5,0,4,1]}}},
+    {"from":[7.965,1.993,6.057],"to":[7.965,8.129,9.943],"rotation":{"origin":[7.965,1.993,8.0],"axis":"z","angle":-22.5},"shade":false,"faces":{"east":{"texture":"#plant","uv":[5,0,6,1]},"west":{"texture":"#plant","uv":[6,0,5,1]}}},
+    {"from":[8.035,2.022,6.174],"to":[8.035,7.888,9.826],"rotation":{"origin":[8.035,2.022,8.0],"axis":"z","angle":22.5},"shade":false,"faces":{"east":{"texture":"#plant","uv":[5,0,6,1]},"west":{"texture":"#plant","uv":[6,0,5,1]}}}
+  ]
 }

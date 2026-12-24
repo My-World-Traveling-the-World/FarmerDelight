@@ -1,6 +1,14 @@
 {
-  "parent": "harvestkit:block/template_stalk_single",
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
   "textures": {
-    "crop": "harvestkit:block/cassava_stage0"
-  }
+    "particle": "harvestkit:block/cassava_stage0",
+    "plant": "harvestkit:block/cultivars"
+  },
+  "elements": [
+    {"from":[7.724,-1.0,7.724],"to":[8.275,0.605,8.275],"faces":{"north":{"texture":"#plant","uv":[0,0,1,1]},"south":{"texture":"#plant","uv":[0,0,1,1]},"east":{"texture":"#plant","uv":[0,0,1,1]},"west":{"texture":"#plant","uv":[0,0,1,1]},"up":{"texture":"#plant","uv":[1,0,2,1]}}},
+    {"from":[6.789,0.377,7.943],"to":[9.211,0.377,10.356],"rotation":{"origin":[8.0,0.377,7.943],"axis":"x","angle":-45},"shade":false,"faces":{"up":{"texture":"#plant","uv":[10,6,11,5]},"down":{"texture":"#plant","uv":[10,5,11,6]}}},
+    {"from":[6.861,0.425,5.75],"to":[9.139,0.425,8.057],"rotation":{"origin":[8.0,0.425,8.057],"axis":"x","angle":45},"shade":false,"faces":{"up":{"texture":"#plant","uv":[10,5,11,6]},"down":{"texture":"#plant","uv":[10,6,11,5]}}},
+    {"from":[7.943,0.434,7.055],"to":[7.943,2.63,8.945],"rotation":{"origin":[7.943,0.434,8.0],"axis":"z","angle":-22.5},"shade":false,"faces":{"east":{"texture":"#plant","uv":[10,5,11,6]},"west":{"texture":"#plant","uv":[11,5,10,6]}}}
+  ]
 }

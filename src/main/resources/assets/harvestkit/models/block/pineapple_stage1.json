@@ -1,6 +1,15 @@
 {
-  "parent": "harvestkit:block/template_stalk_single",
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
   "textures": {
-    "crop": "harvestkit:block/pineapple_stage1"
-  }
+    "particle": "harvestkit:block/pineapple_stage1",
+    "plant": "harvestkit:block/cultivars"
+  },
+  "elements": [
+    {"from":[7.691,-1.0,7.691],"to":[8.309,1.038,8.309],"faces":{"north":{"texture":"#plant","uv":[0,0,1,1]},"south":{"texture":"#plant","uv":[0,0,1,1]},"east":{"texture":"#plant","uv":[0,0,1,1]},"west":{"texture":"#plant","uv":[0,0,1,1]},"up":{"texture":"#plant","uv":[1,0,2,1]}}},
+    {"from":[7.945,0.82,7.045],"to":[12.23,0.82,8.956],"rotation":{"origin":[7.945,0.82,8.0],"axis":"z","angle":45},"shade":false,"faces":{"up":{"texture":"#plant","uv":[6,5,7,6],"rotation":90},"down":{"texture":"#plant","uv":[7,5,6,6],"rotation":90}}},
+    {"from":[3.959,0.866,7.102],"to":[8.055,0.866,8.898],"rotation":{"origin":[8.055,0.866,8.0],"axis":"z","angle":-45},"shade":false,"faces":{"up":{"texture":"#plant","uv":[6,5,7,6],"rotation":270},"down":{"texture":"#plant","uv":[7,5,6,6],"rotation":270}}},
+    {"from":[7.255,0.875,7.945],"to":[8.745,4.773,7.945],"rotation":{"origin":[8.0,0.875,7.945],"axis":"x","angle":22.5},"shade":false,"faces":{"north":{"texture":"#plant","uv":[6,5,7,6]},"south":{"texture":"#plant","uv":[7,5,6,6]}}},
+    {"from":[7.299,0.92,8.055],"to":[8.701,4.647,8.055],"rotation":{"origin":[8.0,0.92,8.055],"axis":"x","angle":-22.5},"shade":false,"faces":{"north":{"texture":"#plant","uv":[6,5,7,6]},"south":{"texture":"#plant","uv":[7,5,6,6]}}}
+  ]
 }

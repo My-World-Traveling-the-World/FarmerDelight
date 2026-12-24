@@ -37,7 +37,9 @@ Minecraft 1.21.1 Fabric 版 [Farmer’s Delight Refabricated](https://modrinth.c
 
 旧存档中已成熟的单格作物可直接收获。单格藤本需要补架才能继续长高，已有的双格架上作物可继续生长。若旧空架上下错位，空手右键任意一格即可按下半架方向对齐，直接播种也能校正。
 
-查看客户端模型预览：[24 种成熟作物](docs/crop-models.png) · [葡萄、玉米和牛油果的 8 个生长阶段](docs/crop-growth.png)。
+62 种耕地作物均有 8 个生长阶段的立体模型。藤本在架面两侧挂果，采摘后会留下茎叶。野外植株沿用原有外观。
+
+查看客户端模型预览：[46 种单格作物](docs/crop-field.png) · [叶菜、香草与根菜近景](docs/crop-height.png) · [8 种藤本和 8 种直立高作物](docs/crop-models.png) · [葡萄、玉米和牛油果的 8 个生长阶段](docs/crop-growth.png)。
 
 ## 六种加工设备
 
@@ -87,5 +89,7 @@ Minecraft 1.21.1 Fabric 版 [Farmer’s Delight Refabricated](https://modrinth.c
 - `farmersdelight:sweets`：甜点
 
 增加作物时更新 `ModCrops`、种子和食材标签、方块状态、8 阶段模型及贴图、掉落和翻译。野生变体 `wild_<作物 ID>` 还需补齐方块状态、交叉模型、物品模型、掉落、翻译、农夫乐事 `wild_crops` 方块和物品标签，并在 `ModCrops` 中指定[自然生境](docs/wild-crops.md#按环境寻找作物)。作物按分类进入 `harvestkit:leafy_greens`、`roots`、`legumes`、`berries`、`fruit`、`skewer_vegetables`，再由这些标签汇总进 `c:foods` 与 `c:crops`，供其他模组识别。
+
+耕地模型由 [建模/crops.py](建模/crops.py) 生成。修改株型、配色或叶形后，在项目根目录用 Python 3.10+ 和 Pillow 运行 `python 建模/crops.py`，一并提交生成的方块模型和 `textures/block/cultivars.png`。单格模型保留旧存档所需的全部阶段，双格作物从第 4 阶段起另生成上下半株。原阶段贴图仍用于破坏粒子和野生植株。日常构建和游玩无需 Python。
 
 `src/gametest` 校验内置作物数量、每条自有配方的唯一性与容器类型、作物掉落、野生植株剪取与群系生成、砧板切片、厨锅盛装、榨油与油炸、风干暂停与发酵取放，增减内容时一并更新期望值。

@@ -1,6 +1,13 @@
 {
-  "parent": "harvestkit:block/template_stalk_single",
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
   "textures": {
-    "crop": "harvestkit:block/millet_stage2"
-  }
+    "particle": "harvestkit:block/millet_stage2",
+    "plant": "harvestkit:block/cultivars"
+  },
+  "elements": [
+    {"from":[7.617,-1.0,7.617],"to":[8.383,5.908,8.383],"faces":{"north":{"texture":"#plant","uv":[1,1,2,2]},"south":{"texture":"#plant","uv":[1,1,2,2]},"east":{"texture":"#plant","uv":[1,1,2,2]},"west":{"texture":"#plant","uv":[1,1,2,2]},"up":{"texture":"#plant","uv":[2,1,3,2]}}},
+    {"from":[8.0,0.844,6.302],"to":[8.0,7.559,9.698],"rotation":{"origin":[8.0,0.844,8.0],"axis":"z","angle":-22.5},"shade":false,"faces":{"east":{"texture":"#plant","uv":[3,8,4,9]},"west":{"texture":"#plant","uv":[4,8,3,9]}}},
+    {"from":[8.0,1.99,6.302],"to":[8.0,8.704,9.698],"rotation":{"origin":[8.0,1.99,8.0],"axis":"z","angle":22.5},"shade":false,"faces":{"east":{"texture":"#plant","uv":[3,8,4,9]},"west":{"texture":"#plant","uv":[4,8,3,9]}}}
+  ]
 }

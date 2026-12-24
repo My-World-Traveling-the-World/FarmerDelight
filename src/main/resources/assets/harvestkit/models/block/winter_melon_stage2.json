@@ -1,6 +1,17 @@
 {
-  "parent": "harvestkit:block/template_stalk_single",
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
   "textures": {
-    "crop": "harvestkit:block/winter_melon_stage2"
-  }
+    "particle": "harvestkit:block/winter_melon_stage2",
+    "plant": "harvestkit:block/cultivars"
+  },
+  "elements": [
+    {"from":[7.62,-1.0,6.46],"to":[8.38,4.29,7.22],"faces":{"north":{"texture":"#plant","uv":[0,0,1,1]},"south":{"texture":"#plant","uv":[0,0,1,1]},"east":{"texture":"#plant","uv":[0,0,1,1]},"west":{"texture":"#plant","uv":[0,0,1,1]},"up":{"texture":"#plant","uv":[1,0,2,1]}}},
+    {"from":[7.965,4.15,4.781],"to":[12.721,4.15,8.899],"rotation":{"origin":[7.965,4.15,6.84],"axis":"z","angle":45},"shade":false,"faces":{"up":{"texture":"#plant","uv":[14,3,15,4],"rotation":90},"down":{"texture":"#plant","uv":[15,3,14,4],"rotation":90}}},
+    {"from":[3.488,4.179,4.905],"to":[8.035,4.179,8.775],"rotation":{"origin":[8.035,4.179,6.84],"axis":"z","angle":-45},"shade":false,"faces":{"up":{"texture":"#plant","uv":[14,3,15,4],"rotation":270},"down":{"texture":"#plant","uv":[15,3,14,4],"rotation":270}}},
+    {"from":[7.965,1.506,4.883],"to":[12.414,1.506,8.797],"rotation":{"origin":[7.965,1.506,6.84],"axis":"z","angle":45},"shade":false,"faces":{"up":{"texture":"#plant","uv":[14,3,15,4],"rotation":90},"down":{"texture":"#plant","uv":[15,3,14,4],"rotation":90}}},
+    {"from":[3.782,1.535,5.0],"to":[8.035,1.535,8.68],"rotation":{"origin":[8.035,1.535,6.84],"axis":"z","angle":-45},"shade":false,"faces":{"up":{"texture":"#plant","uv":[14,3,15,4],"rotation":270},"down":{"texture":"#plant","uv":[15,3,14,4],"rotation":270}}},
+    {"from":[7.965,0.021,5.332],"to":[11.793,0.021,8.348],"rotation":{"origin":[7.965,0.021,6.84],"axis":"z","angle":22.5},"shade":false,"faces":{"up":{"texture":"#plant","uv":[14,3,15,4],"rotation":90},"down":{"texture":"#plant","uv":[15,3,14,4],"rotation":90}}},
+    {"from":[4.375,0.05,5.422],"to":[8.035,0.05,8.258],"rotation":{"origin":[8.035,0.05,6.84],"axis":"z","angle":-22.5},"shade":false,"faces":{"up":{"texture":"#plant","uv":[14,3,15,4],"rotation":270},"down":{"texture":"#plant","uv":[15,3,14,4],"rotation":270}}}
+  ]
 }

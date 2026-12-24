@@ -1,6 +1,13 @@
 {
-  "parent": "minecraft:block/crop",
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
   "textures": {
-    "crop": "harvestkit:block/red_radish_stage0"
-  }
+    "particle": "harvestkit:block/red_radish_stage0",
+    "plant": "harvestkit:block/cultivars"
+  },
+  "elements": [
+    {"from":[7.727,-1.0,7.727],"to":[8.273,0.307,8.273],"faces":{"north":{"texture":"#plant","uv":[3,2,4,3]},"south":{"texture":"#plant","uv":[3,2,4,3]},"east":{"texture":"#plant","uv":[3,2,4,3]},"west":{"texture":"#plant","uv":[3,2,4,3]},"up":{"texture":"#plant","uv":[4,2,5,3]}}},
+    {"from":[6.801,0.081,7.944],"to":[9.198,0.081,10.331],"rotation":{"origin":[8.0,0.081,7.944],"axis":"x","angle":-45},"shade":false,"faces":{"up":{"texture":"#plant","uv":[2,1,3,0]},"down":{"texture":"#plant","uv":[2,0,3,1]}}},
+    {"from":[6.873,0.128,5.774],"to":[9.127,0.128,8.056],"rotation":{"origin":[8.0,0.128,8.056],"axis":"x","angle":45},"shade":false,"faces":{"up":{"texture":"#plant","uv":[2,0,3,1]},"down":{"texture":"#plant","uv":[2,1,3,0]}}}
+  ]
 }

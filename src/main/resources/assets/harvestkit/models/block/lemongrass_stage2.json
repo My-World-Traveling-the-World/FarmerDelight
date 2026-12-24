@@ -1,6 +1,16 @@
 {
-  "parent": "minecraft:block/crop",
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
   "textures": {
-    "crop": "harvestkit:block/lemongrass_stage2"
-  }
+    "particle": "harvestkit:block/lemongrass_stage2",
+    "plant": "harvestkit:block/cultivars"
+  },
+  "elements": [
+    {"from":[7.521,-1.0,7.521],"to":[8.479,0.885,8.479],"faces":{"north":{"texture":"#plant","uv":[13,0,14,1]},"south":{"texture":"#plant","uv":[13,0,14,1]},"east":{"texture":"#plant","uv":[13,0,14,1]},"west":{"texture":"#plant","uv":[13,0,14,1]},"up":{"texture":"#plant","uv":[9,0,10,1]}}},
+    {"from":[8.36,-0.594,7.0],"to":[8.36,7.468,9.001],"rotation":{"origin":[8.36,-0.594,8.0],"axis":"z","angle":-22.5},"shade":false,"faces":{"east":{"texture":"#plant","uv":[3,8,4,9]},"west":{"texture":"#plant","uv":[4,8,3,9]}}},
+    {"from":[7.64,-0.53,7.0],"to":[7.64,7.532,9.001],"rotation":{"origin":[7.64,-0.53,8.0],"axis":"z","angle":22.5},"shade":false,"faces":{"east":{"texture":"#plant","uv":[3,8,4,9]},"west":{"texture":"#plant","uv":[4,8,3,9]}}},
+    {"from":[7.965,0.746,7.13],"to":[7.965,8.163,8.87],"rotation":{"origin":[7.965,0.746,8.0],"axis":"z","angle":-22.5},"shade":false,"faces":{"east":{"texture":"#plant","uv":[4,8,5,9]},"west":{"texture":"#plant","uv":[5,8,4,9]}}},
+    {"from":[8.035,0.775,7.182],"to":[8.035,7.865,8.818],"rotation":{"origin":[8.035,0.775,8.0],"axis":"z","angle":22.5},"shade":false,"faces":{"east":{"texture":"#plant","uv":[4,8,5,9]},"west":{"texture":"#plant","uv":[5,8,4,9]}}},
+    {"from":[7.25,0.746,8.0],"to":[8.75,8.808,8.0],"shade":false,"faces":{"north":{"texture":"#plant","uv":[4,8,5,9]},"south":{"texture":"#plant","uv":[5,8,4,9]}}}
+  ]
 }

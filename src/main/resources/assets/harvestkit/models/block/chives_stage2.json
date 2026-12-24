@@ -1,6 +1,16 @@
 {
-  "parent": "minecraft:block/crop",
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
   "textures": {
-    "crop": "harvestkit:block/chives_stage2"
-  }
+    "particle": "harvestkit:block/chives_stage2",
+    "plant": "harvestkit:block/cultivars"
+  },
+  "elements": [
+    {"from":[7.521,-1.0,7.521],"to":[8.479,0.363,8.479],"faces":{"north":{"texture":"#plant","uv":[0,0,1,1]},"south":{"texture":"#plant","uv":[0,0,1,1]},"east":{"texture":"#plant","uv":[0,0,1,1]},"west":{"texture":"#plant","uv":[0,0,1,1]},"up":{"texture":"#plant","uv":[1,0,2,1]}}},
+    {"from":[8.36,-0.594,7.188],"to":[8.36,7.874,8.812],"rotation":{"origin":[8.36,-0.594,8.0],"axis":"z","angle":-22.5},"shade":false,"faces":{"east":{"texture":"#plant","uv":[6,1,7,2]},"west":{"texture":"#plant","uv":[7,1,6,2]}}},
+    {"from":[7.64,-0.53,7.188],"to":[7.64,7.938,8.812],"rotation":{"origin":[7.64,-0.53,8.0],"axis":"z","angle":22.5},"shade":false,"faces":{"east":{"texture":"#plant","uv":[6,1,7,2]},"west":{"texture":"#plant","uv":[7,1,6,2]}}},
+    {"from":[7.965,0.224,7.294],"to":[7.965,8.014,8.706],"rotation":{"origin":[7.965,0.224,8.0],"axis":"z","angle":-22.5},"shade":false,"faces":{"east":{"texture":"#plant","uv":[7,1,8,2]},"west":{"texture":"#plant","uv":[8,1,7,2]}}},
+    {"from":[8.035,0.253,7.336],"to":[8.035,7.701,8.664],"rotation":{"origin":[8.035,0.253,8.0],"axis":"z","angle":22.5},"shade":false,"faces":{"east":{"texture":"#plant","uv":[7,1,8,2]},"west":{"texture":"#plant","uv":[8,1,7,2]}}},
+    {"from":[7.391,0.224,8.0],"to":[8.609,8.692,8.0],"shade":false,"faces":{"north":{"texture":"#plant","uv":[7,1,8,2]},"south":{"texture":"#plant","uv":[8,1,7,2]}}}
+  ]
 }

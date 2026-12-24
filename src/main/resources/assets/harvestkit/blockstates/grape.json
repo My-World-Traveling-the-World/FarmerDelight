@@ -17,20 +17,36 @@
       "apply": { "model": "harvestkit:block/trellis_upper", "y": 90 }
     },
     {
-      "when": { "part": "single|lower", "age": "0" },
+      "when": { "part": "single|lower", "axis": "x", "age": "0" },
       "apply": { "model": "harvestkit:block/grape_stage0" }
     },
     {
-      "when": { "part": "single|lower", "age": "1" },
+      "when": { "part": "single|lower", "axis": "z", "age": "0" },
+      "apply": { "model": "harvestkit:block/grape_stage0", "y": 90 }
+    },
+    {
+      "when": { "part": "single|lower", "axis": "x", "age": "1" },
       "apply": { "model": "harvestkit:block/grape_stage1" }
     },
     {
-      "when": { "part": "single|lower", "age": "2" },
+      "when": { "part": "single|lower", "axis": "z", "age": "1" },
+      "apply": { "model": "harvestkit:block/grape_stage1", "y": 90 }
+    },
+    {
+      "when": { "part": "single|lower", "axis": "x", "age": "2" },
       "apply": { "model": "harvestkit:block/grape_stage2" }
     },
     {
-      "when": { "part": "single|lower", "age": "3" },
+      "when": { "part": "single|lower", "axis": "z", "age": "2" },
+      "apply": { "model": "harvestkit:block/grape_stage2", "y": 90 }
+    },
+    {
+      "when": { "part": "single|lower", "axis": "x", "age": "3" },
       "apply": { "model": "harvestkit:block/grape_stage3" }
+    },
+    {
+      "when": { "part": "single|lower", "axis": "z", "age": "3" },
+      "apply": { "model": "harvestkit:block/grape_stage3", "y": 90 }
     },
     {
       "when": { "part": "single", "age": "4" },

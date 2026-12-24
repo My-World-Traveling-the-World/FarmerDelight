@@ -1,6 +1,24 @@
 {
-  "parent": "harvestkit:block/template_stalk_single",
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
   "textures": {
-    "crop": "harvestkit:block/yam_stage5"
-  }
+    "particle": "harvestkit:block/yam_stage5",
+    "plant": "harvestkit:block/cultivars"
+  },
+  "elements": [
+    {"from":[6.194,-1.0,6.302],"to":[9.806,-0.932,9.698],"faces":{"north":{"texture":"#plant","uv":[14,4,15,5]},"south":{"texture":"#plant","uv":[14,4,15,5]},"east":{"texture":"#plant","uv":[14,4,15,5]},"west":{"texture":"#plant","uv":[14,4,15,5]},"up":{"texture":"#plant","uv":[15,4,16,5]}}},
+    {"from":[6.555,-0.932,6.609],"to":[9.445,-0.834,9.391],"faces":{"north":{"texture":"#plant","uv":[14,4,15,5]},"south":{"texture":"#plant","uv":[14,4,15,5]},"east":{"texture":"#plant","uv":[14,4,15,5]},"west":{"texture":"#plant","uv":[14,4,15,5]},"up":{"texture":"#plant","uv":[15,4,16,5]}}},
+    {"from":[8.596,-1.0,7.115],"to":[10.221,-0.855,8.885],"faces":{"north":{"texture":"#plant","uv":[14,4,15,5]},"south":{"texture":"#plant","uv":[14,4,15,5]},"east":{"texture":"#plant","uv":[14,4,15,5]},"west":{"texture":"#plant","uv":[14,4,15,5]},"up":{"texture":"#plant","uv":[15,4,16,5]}}},
+    {"from":[5.779,-1.0,7.115],"to":[7.404,-0.879,8.885],"faces":{"north":{"texture":"#plant","uv":[14,4,15,5]},"south":{"texture":"#plant","uv":[14,4,15,5]},"east":{"texture":"#plant","uv":[14,4,15,5]},"west":{"texture":"#plant","uv":[14,4,15,5]},"up":{"texture":"#plant","uv":[15,4,16,5]}}},
+    {"from":[7.475,-0.834,7.475],"to":[8.525,1.032,8.525],"faces":{"north":{"texture":"#plant","uv":[0,0,1,1]},"south":{"texture":"#plant","uv":[0,0,1,1]},"east":{"texture":"#plant","uv":[0,0,1,1]},"west":{"texture":"#plant","uv":[0,0,1,1]},"up":{"texture":"#plant","uv":[1,0,2,1]},"down":{"texture":"#plant","uv":[1,0,2,1]}}},
+    {"from":[7.652,0.31,7.652],"to":[8.348,9.374,8.348],"faces":{"north":{"texture":"#plant","uv":[0,0,1,1]},"south":{"texture":"#plant","uv":[0,0,1,1]},"east":{"texture":"#plant","uv":[0,0,1,1]},"west":{"texture":"#plant","uv":[0,0,1,1]},"up":{"texture":"#plant","uv":[1,0,2,1]}}},
+    {"from":[7.948,9.168,5.312],"to":[14.269,9.168,10.688],"rotation":{"origin":[7.948,9.168,8.0],"axis":"z","angle":22.5},"shade":false,"faces":{"up":{"texture":"#plant","uv":[13,4,14,5],"rotation":90},"down":{"texture":"#plant","uv":[14,4,13,5],"rotation":90}}},
+    {"from":[2.009,9.211,5.474],"to":[8.052,9.211,10.526],"rotation":{"origin":[8.052,9.211,8.0],"axis":"z","angle":-22.5},"shade":false,"faces":{"up":{"texture":"#plant","uv":[13,4,14,5],"rotation":270},"down":{"texture":"#plant","uv":[14,4,13,5],"rotation":270}}},
+    {"from":[5.312,9.254,7.948],"to":[10.688,9.254,13.713],"rotation":{"origin":[8.0,9.254,7.948],"axis":"x","angle":-22.5},"shade":false,"faces":{"up":{"texture":"#plant","uv":[13,5,14,4]},"down":{"texture":"#plant","uv":[13,4,14,5]}}},
+    {"from":[5.474,9.297,2.565],"to":[10.526,9.297,8.052],"rotation":{"origin":[8.0,9.297,8.052],"axis":"x","angle":22.5},"shade":false,"faces":{"up":{"texture":"#plant","uv":[13,4,14,5]},"down":{"texture":"#plant","uv":[13,5,14,4]}}},
+    {"from":[5.312,5.943,7.948],"to":[10.688,5.943,13.89],"rotation":{"origin":[8.0,5.943,7.948],"axis":"x","angle":-45},"shade":false,"faces":{"up":{"texture":"#plant","uv":[13,5,14,4]},"down":{"texture":"#plant","uv":[13,4,14,5]}}},
+    {"from":[5.474,5.986,2.371],"to":[10.526,5.986,8.052],"rotation":{"origin":[8.0,5.986,8.052],"axis":"x","angle":45},"shade":false,"faces":{"up":{"texture":"#plant","uv":[13,4,14,5]},"down":{"texture":"#plant","uv":[13,5,14,4]}}},
+    {"from":[7.948,3.449,5.312],"to":[13.637,3.449,10.688],"rotation":{"origin":[7.948,3.449,8.0],"axis":"z","angle":22.5},"shade":false,"faces":{"up":{"texture":"#plant","uv":[13,4,14,5],"rotation":90},"down":{"texture":"#plant","uv":[14,4,13,5],"rotation":90}}},
+    {"from":[2.613,3.492,5.474],"to":[8.052,3.492,10.526],"rotation":{"origin":[8.052,3.492,8.0],"axis":"z","angle":-22.5},"shade":false,"faces":{"up":{"texture":"#plant","uv":[13,4,14,5],"rotation":270},"down":{"texture":"#plant","uv":[14,4,13,5],"rotation":270}}}
+  ]
 }

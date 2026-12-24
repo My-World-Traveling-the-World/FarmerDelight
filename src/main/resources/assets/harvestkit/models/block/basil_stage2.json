@@ -1,6 +1,15 @@
 {
-  "parent": "minecraft:block/crop",
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
   "textures": {
-    "crop": "harvestkit:block/basil_stage2"
-  }
+    "particle": "harvestkit:block/basil_stage2",
+    "plant": "harvestkit:block/cultivars"
+  },
+  "elements": [
+    {"from":[7.675,-1.0,7.675],"to":[8.325,6.018,8.325],"faces":{"north":{"texture":"#plant","uv":[0,0,1,1]},"south":{"texture":"#plant","uv":[0,0,1,1]},"east":{"texture":"#plant","uv":[0,0,1,1]},"west":{"texture":"#plant","uv":[0,0,1,1]},"up":{"texture":"#plant","uv":[1,0,2,1]}}},
+    {"from":[7.965,0.922,6.492],"to":[12.46,0.922,9.508],"rotation":{"origin":[7.965,0.922,8.0],"axis":"z","angle":45},"shade":false,"faces":{"up":{"texture":"#plant","uv":[7,2,8,3],"rotation":90},"down":{"texture":"#plant","uv":[8,2,7,3],"rotation":90}}},
+    {"from":[3.738,0.951,6.582],"to":[8.035,0.951,9.418],"rotation":{"origin":[8.035,0.951,8.0],"axis":"z","angle":-45},"shade":false,"faces":{"up":{"texture":"#plant","uv":[7,2,8,3],"rotation":270},"down":{"texture":"#plant","uv":[8,2,7,3],"rotation":270}}},
+    {"from":[7.965,5.879,6.688],"to":[10.89,5.879,9.312],"rotation":{"origin":[7.965,5.879,8.0],"axis":"z","angle":22.5},"shade":false,"faces":{"up":{"texture":"#plant","uv":[8,2,9,3],"rotation":90},"down":{"texture":"#plant","uv":[9,2,8,3],"rotation":90}}},
+    {"from":[5.239,5.908,6.767],"to":[8.035,5.908,9.233],"rotation":{"origin":[8.035,5.908,8.0],"axis":"z","angle":-22.5},"shade":false,"faces":{"up":{"texture":"#plant","uv":[8,2,9,3],"rotation":270},"down":{"texture":"#plant","uv":[9,2,8,3],"rotation":270}}}
+  ]
 }

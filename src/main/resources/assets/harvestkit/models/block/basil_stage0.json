@@ -1,6 +1,13 @@
 {
-  "parent": "minecraft:block/crop",
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
   "textures": {
-    "crop": "harvestkit:block/basil_stage0"
-  }
+    "particle": "harvestkit:block/basil_stage0",
+    "plant": "harvestkit:block/cultivars"
+  },
+  "elements": [
+    {"from":[7.727,-1.0,7.727],"to":[8.273,0.166,8.273],"faces":{"north":{"texture":"#plant","uv":[0,0,1,1]},"south":{"texture":"#plant","uv":[0,0,1,1]},"east":{"texture":"#plant","uv":[0,0,1,1]},"west":{"texture":"#plant","uv":[0,0,1,1]},"up":{"texture":"#plant","uv":[1,0,2,1]}}},
+    {"from":[7.944,-0.06,6.846],"to":[10.153,-0.06,9.154],"rotation":{"origin":[7.944,-0.06,8.0],"axis":"z","angle":45},"shade":false,"faces":{"up":{"texture":"#plant","uv":[7,2,8,3],"rotation":90},"down":{"texture":"#plant","uv":[8,2,7,3],"rotation":90}}},
+    {"from":[5.945,-0.013,6.915],"to":[8.056,-0.013,9.085],"rotation":{"origin":[8.056,-0.013,8.0],"axis":"z","angle":-45},"shade":false,"faces":{"up":{"texture":"#plant","uv":[7,2,8,3],"rotation":270},"down":{"texture":"#plant","uv":[8,2,7,3],"rotation":270}}}
+  ]
 }

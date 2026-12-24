@@ -1,6 +1,18 @@
 {
-  "parent": "minecraft:block/crop",
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
   "textures": {
-    "crop": "harvestkit:block/amaranth_stage3"
-  }
+    "particle": "harvestkit:block/amaranth_stage3",
+    "plant": "harvestkit:block/cultivars"
+  },
+  "elements": [
+    {"from":[7.619,-1.0,7.619],"to":[8.381,5.596,8.381],"faces":{"north":{"texture":"#plant","uv":[3,2,4,3]},"south":{"texture":"#plant","uv":[3,2,4,3]},"east":{"texture":"#plant","uv":[3,2,4,3]},"west":{"texture":"#plant","uv":[3,2,4,3]},"up":{"texture":"#plant","uv":[4,2,5,3]}}},
+    {"from":[7.959,0.877,6.266],"to":[13.229,0.877,9.734],"rotation":{"origin":[7.959,0.877,8.0],"axis":"z","angle":45},"shade":false,"faces":{"up":{"texture":"#plant","uv":[2,2,3,3],"rotation":90},"down":{"texture":"#plant","uv":[3,2,2,3],"rotation":90}}},
+    {"from":[3.003,0.911,6.37],"to":[8.041,0.911,9.63],"rotation":{"origin":[8.041,0.911,8.0],"axis":"z","angle":-45},"shade":false,"faces":{"up":{"texture":"#plant","uv":[2,2,3,3],"rotation":270},"down":{"texture":"#plant","uv":[3,2,2,3],"rotation":270}}},
+    {"from":[6.266,2.416,7.959],"to":[9.734,2.416,12.971],"rotation":{"origin":[8.0,2.416,7.959],"axis":"x","angle":-22.5},"shade":false,"faces":{"up":{"texture":"#plant","uv":[2,3,3,2]},"down":{"texture":"#plant","uv":[2,2,3,3]}}},
+    {"from":[6.37,2.45,3.25],"to":[9.63,2.45,8.041],"rotation":{"origin":[8.0,2.45,8.041],"axis":"x","angle":22.5},"shade":false,"faces":{"up":{"texture":"#plant","uv":[2,2,3,3]},"down":{"texture":"#plant","uv":[2,3,3,2]}}},
+    {"from":[7.959,5.433,6.491],"to":[11.918,5.433,9.509],"rotation":{"origin":[7.959,5.433,8.0],"axis":"z","angle":45},"shade":false,"faces":{"up":{"texture":"#plant","uv":[5,2,6,3],"rotation":90},"down":{"texture":"#plant","uv":[6,2,5,3],"rotation":90}}},
+    {"from":[4.256,5.467,6.582],"to":[8.041,5.467,9.418],"rotation":{"origin":[8.041,5.467,8.0],"axis":"z","angle":-45},"shade":false,"faces":{"up":{"texture":"#plant","uv":[5,2,6,3],"rotation":270},"down":{"texture":"#plant","uv":[6,2,5,3],"rotation":270}}},
+    {"from":[6.491,5.501,7.959],"to":[9.509,5.501,11.57],"rotation":{"origin":[8.0,5.501,7.959],"axis":"x","angle":-45},"shade":false,"faces":{"up":{"texture":"#plant","uv":[5,3,6,2]},"down":{"texture":"#plant","uv":[5,2,6,3]}}}
+  ]
 }

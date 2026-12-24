@@ -31,7 +31,7 @@ public final class HarvestKitClient implements ClientModInitializer {
     /** 在公共注册完成后为植株和风干架指定镂空渲染层，并为设备和可加工食材添加悬停提示。 */
     @Override
     public void onInitializeClient() {
-        // 作物是十字交叉模型，透明区域必须走 cutout，否则渲染成黑块
+        // 耕地作物的镂空叶片和野生植株的交叉贴图都需要裁去透明像素。
         for (CropDefinition crop : ModCrops.all()) {
             BlockRenderLayerMap.INSTANCE.putBlock(crop.block(), RenderLayer.getCutout());
             BlockRenderLayerMap.INSTANCE.putBlock(crop.wild(), RenderLayer.getCutout());

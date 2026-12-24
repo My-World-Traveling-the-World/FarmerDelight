@@ -1,6 +1,18 @@
 {
-  "parent": "minecraft:block/crop",
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
   "textures": {
-    "crop": "harvestkit:block/chives_stage3"
-  }
+    "particle": "harvestkit:block/chives_stage3",
+    "plant": "harvestkit:block/cultivars"
+  },
+  "elements": [
+    {"from":[7.439,-1.0,7.439],"to":[8.561,0.598,8.561],"faces":{"north":{"texture":"#plant","uv":[0,0,1,1]},"south":{"texture":"#plant","uv":[0,0,1,1]},"east":{"texture":"#plant","uv":[0,0,1,1]},"west":{"texture":"#plant","uv":[0,0,1,1]},"up":{"texture":"#plant","uv":[1,0,2,1]}}},
+    {"from":[8.422,-0.524,7.048],"to":[8.422,9.404,8.952],"rotation":{"origin":[8.422,-0.524,8.0],"axis":"z","angle":-22.5},"shade":false,"faces":{"east":{"texture":"#plant","uv":[6,1,7,2]},"west":{"texture":"#plant","uv":[7,1,6,2]}}},
+    {"from":[7.578,-0.449,7.048],"to":[7.578,9.479,8.952],"rotation":{"origin":[7.578,-0.449,8.0],"axis":"z","angle":22.5},"shade":false,"faces":{"east":{"texture":"#plant","uv":[6,1,7,2]},"west":{"texture":"#plant","uv":[7,1,6,2]}}},
+    {"from":[7.048,-0.374,8.422],"to":[8.952,9.554,8.422],"rotation":{"origin":[8.0,-0.374,8.422],"axis":"x","angle":22.5},"shade":false,"faces":{"north":{"texture":"#plant","uv":[6,1,7,2]},"south":{"texture":"#plant","uv":[7,1,6,2]}}},
+    {"from":[7.959,0.435,7.172],"to":[7.959,9.569,8.828],"rotation":{"origin":[7.959,0.435,8.0],"axis":"z","angle":-22.5},"shade":false,"faces":{"east":{"texture":"#plant","uv":[7,1,8,2]},"west":{"texture":"#plant","uv":[8,1,7,2]}}},
+    {"from":[8.041,0.469,7.221],"to":[8.041,9.201,8.779],"rotation":{"origin":[8.041,0.469,8.0],"axis":"z","angle":22.5},"shade":false,"faces":{"east":{"texture":"#plant","uv":[7,1,8,2]},"west":{"texture":"#plant","uv":[8,1,7,2]}}},
+    {"from":[7.172,0.503,7.959],"to":[8.828,8.833,7.959],"rotation":{"origin":[8.0,0.503,7.959],"axis":"x","angle":22.5},"shade":false,"faces":{"north":{"texture":"#plant","uv":[7,1,8,2]},"south":{"texture":"#plant","uv":[8,1,7,2]}}},
+    {"from":[7.286,0.435,8.0],"to":[8.714,10.363,8.0],"shade":false,"faces":{"north":{"texture":"#plant","uv":[7,1,8,2]},"south":{"texture":"#plant","uv":[8,1,7,2]}}}
+  ]
 }

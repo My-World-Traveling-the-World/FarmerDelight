@@ -1,6 +1,15 @@
 {
-  "parent": "minecraft:block/crop",
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
   "textures": {
-    "crop": "harvestkit:block/spinach_stage2"
-  }
+    "particle": "harvestkit:block/spinach_stage2",
+    "plant": "harvestkit:block/cultivars"
+  },
+  "elements": [
+    {"from":[7.521,-1.0,7.521],"to":[8.479,1.958,8.479],"faces":{"north":{"texture":"#plant","uv":[0,0,1,1]},"south":{"texture":"#plant","uv":[0,0,1,1]},"east":{"texture":"#plant","uv":[0,0,1,1]},"west":{"texture":"#plant","uv":[0,0,1,1]},"up":{"texture":"#plant","uv":[1,0,2,1]}}},
+    {"from":[8.36,-0.594,6.086],"to":[8.36,6.54,9.914],"rotation":{"origin":[8.36,-0.594,8.0],"axis":"z","angle":-22.5},"shade":false,"faces":{"east":{"texture":"#plant","uv":[2,0,3,1]},"west":{"texture":"#plant","uv":[3,0,2,1]}}},
+    {"from":[7.64,-0.53,6.086],"to":[7.64,6.604,9.914],"rotation":{"origin":[7.64,-0.53,8.0],"axis":"z","angle":22.5},"shade":false,"faces":{"east":{"texture":"#plant","uv":[2,0,3,1]},"west":{"texture":"#plant","uv":[3,0,2,1]}}},
+    {"from":[7.965,1.819,6.335],"to":[7.965,8.382,9.665],"rotation":{"origin":[7.965,1.819,8.0],"axis":"z","angle":-22.5},"shade":false,"faces":{"east":{"texture":"#plant","uv":[3,0,4,1]},"west":{"texture":"#plant","uv":[4,0,3,1]}}},
+    {"from":[8.035,1.848,6.435],"to":[8.035,8.122,9.565],"rotation":{"origin":[8.035,1.848,8.0],"axis":"z","angle":22.5},"shade":false,"faces":{"east":{"texture":"#plant","uv":[3,0,4,1]},"west":{"texture":"#plant","uv":[4,0,3,1]}}}
+  ]
 }

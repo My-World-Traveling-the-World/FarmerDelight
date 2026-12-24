@@ -1,6 +1,13 @@
 {
-  "parent": "minecraft:block/crop",
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
   "textures": {
-    "crop": "harvestkit:block/kale_stage0"
-  }
+    "particle": "harvestkit:block/kale_stage0",
+    "plant": "harvestkit:block/cultivars"
+  },
+  "elements": [
+    {"from":[7.727,-1.0,7.727],"to":[8.273,0.589,8.273],"faces":{"north":{"texture":"#plant","uv":[0,0,1,1]},"south":{"texture":"#plant","uv":[0,0,1,1]},"east":{"texture":"#plant","uv":[0,0,1,1]},"west":{"texture":"#plant","uv":[0,0,1,1]},"up":{"texture":"#plant","uv":[1,0,2,1]}}},
+    {"from":[6.535,0.363,7.944],"to":[9.465,0.363,10.153],"rotation":{"origin":[8.0,0.363,7.944],"axis":"x","angle":-45},"shade":false,"faces":{"up":{"texture":"#plant","uv":[15,1,16,0]},"down":{"texture":"#plant","uv":[15,0,16,1]}}},
+    {"from":[6.623,0.41,5.945],"to":[9.377,0.41,8.056],"rotation":{"origin":[8.0,0.41,8.056],"axis":"x","angle":45},"shade":false,"faces":{"up":{"texture":"#plant","uv":[15,0,16,1]},"down":{"texture":"#plant","uv":[15,1,16,0]}}}
+  ]
 }

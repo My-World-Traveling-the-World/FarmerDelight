@@ -1,6 +1,12 @@
 {
-  "parent": "harvestkit:block/template_stalk_lower",
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
   "textures": {
-    "crop": "harvestkit:block/cinnamon_tall7"
-  }
+    "particle": "harvestkit:block/cinnamon_stage7",
+    "plant": "harvestkit:block/cultivars"
+  },
+  "elements": [
+    {"from":[7.105,-1,7.105],"to":[8.895,16,8.895],"faces":{"north":{"texture":"#plant","uv":[6,8,7,9]},"south":{"texture":"#plant","uv":[6,8,7,9]},"east":{"texture":"#plant","uv":[6,8,7,9]},"west":{"texture":"#plant","uv":[6,8,7,9]}}},
+    {"from":[8,15.29,4.885],"to":[14.7,15.29,11.115],"rotation":{"origin":[8,15.29,8],"axis":"z","angle":22.5},"shade":false,"faces":{"up":{"texture":"#plant","uv":[5,8,6,9],"rotation":90},"down":{"texture":"#plant","uv":[6,8,5,9],"rotation":90}}}
+  ]
 }

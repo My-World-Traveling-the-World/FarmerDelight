@@ -1,6 +1,13 @@
 {
-  "parent": "minecraft:block/crop",
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
   "textures": {
-    "crop": "harvestkit:block/lentil_stage0"
-  }
+    "particle": "harvestkit:block/lentil_stage0",
+    "plant": "harvestkit:block/cultivars"
+  },
+  "elements": [
+    {"from":[7.727,-1.0,7.727],"to":[8.273,0.589,8.273],"faces":{"north":{"texture":"#plant","uv":[14,5,15,6]},"south":{"texture":"#plant","uv":[14,5,15,6]},"east":{"texture":"#plant","uv":[14,5,15,6]},"west":{"texture":"#plant","uv":[14,5,15,6]},"up":{"texture":"#plant","uv":[4,3,5,4]}}},
+    {"from":[6.538,0.363,7.944],"to":[9.462,0.363,10.51],"rotation":{"origin":[8.0,0.363,7.944],"axis":"x","angle":-45},"shade":false,"faces":{"up":{"texture":"#plant","uv":[4,7,5,6]},"down":{"texture":"#plant","uv":[4,6,5,7]}}},
+    {"from":[6.626,0.41,5.603],"to":[9.374,0.41,8.056],"rotation":{"origin":[8.0,0.41,8.056],"axis":"x","angle":45},"shade":false,"faces":{"up":{"texture":"#plant","uv":[4,6,5,7]},"down":{"texture":"#plant","uv":[4,7,5,6]}}}
+  ]
 }

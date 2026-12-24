@@ -1,6 +1,14 @@
 {
-  "parent": "minecraft:block/crop",
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
   "textures": {
-    "crop": "harvestkit:block/garlic_stage3"
-  }
+    "particle": "harvestkit:block/garlic_stage3",
+    "plant": "harvestkit:block/cultivars"
+  },
+  "elements": [
+    {"from":[7.585,-1.0,7.585],"to":[8.415,0.476,8.415],"faces":{"north":{"texture":"#plant","uv":[0,0,1,1]},"south":{"texture":"#plant","uv":[0,0,1,1]},"east":{"texture":"#plant","uv":[0,0,1,1]},"west":{"texture":"#plant","uv":[0,0,1,1]},"up":{"texture":"#plant","uv":[1,0,2,1]}}},
+    {"from":[7.959,0.312,6.803],"to":[7.959,8.71,9.197],"rotation":{"origin":[7.959,0.312,8.0],"axis":"z","angle":-22.5},"shade":false,"faces":{"east":{"texture":"#plant","uv":[6,5,7,6]},"west":{"texture":"#plant","uv":[7,5,6,6]}}},
+    {"from":[8.041,0.346,6.875],"to":[8.041,8.375,9.125],"rotation":{"origin":[8.041,0.346,8.0],"axis":"z","angle":22.5},"shade":false,"faces":{"east":{"texture":"#plant","uv":[6,5,7,6]},"west":{"texture":"#plant","uv":[7,5,6,6]}}},
+    {"from":[6.803,0.38,7.959],"to":[9.197,8.039,7.959],"rotation":{"origin":[8.0,0.38,7.959],"axis":"x","angle":22.5},"shade":false,"faces":{"north":{"texture":"#plant","uv":[6,5,7,6]},"south":{"texture":"#plant","uv":[7,5,6,6]}}}
+  ]
 }

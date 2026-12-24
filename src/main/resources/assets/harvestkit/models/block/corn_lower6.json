@@ -1,6 +1,32 @@
 {
-  "parent": "harvestkit:block/template_stalk_lower",
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
   "textures": {
-    "crop": "harvestkit:block/corn_tall6"
-  }
+    "particle": "harvestkit:block/corn_stage6",
+    "plant": "harvestkit:block/cultivars"
+  },
+  "elements": [
+    {"from":[7.16,-1,7.16],"to":[8.84,16,8.84],"faces":{"north":{"texture":"#plant","uv":[0,0,1,1]},"south":{"texture":"#plant","uv":[0,0,1,1]},"east":{"texture":"#plant","uv":[0,0,1,1]},"west":{"texture":"#plant","uv":[0,0,1,1]}}},
+    {"from":[5.21,1.889,8],"to":[10.79,11.269,8],"rotation":{"origin":[8,1.889,8],"axis":"x","angle":22.5},"shade":false,"faces":{"north":{"texture":"#plant","uv":[3,5,4,6]},"south":{"texture":"#plant","uv":[4,5,3,6]}}},
+    {"from":[5.61,2.299,8],"to":[10.39,2.299,13.701],"rotation":{"origin":[8,2.299,8],"axis":"x","angle":-22.5},"shade":false,"faces":{"up":{"texture":"#plant","uv":[11,5,12,4]},"down":{"texture":"#plant","uv":[11,4,12,5]}}},
+    {"from":[5.897,4.182,12.55],"to":[10.103,4.182,16.98],"rotation":{"origin":[8.0,4.182,12.55],"axis":"x","angle":45},"shade":false,"faces":{"up":{"texture":"#plant","uv":[11,5,12,4]},"down":{"texture":"#plant","uv":[11,4,12,5]}}},
+    {"from":[8,3.872,5.21],"to":[17.38,3.872,10.79],"rotation":{"origin":[8,3.872,8],"axis":"z","angle":45},"shade":false,"faces":{"up":{"texture":"#plant","uv":[3,5,4,6],"rotation":90},"down":{"texture":"#plant","uv":[4,5,3,6],"rotation":90}}},
+    {"from":[8,4.282,5.61],"to":[13.701,4.282,10.39],"rotation":{"origin":[8,4.282,8],"axis":"z","angle":22.5},"shade":false,"faces":{"up":{"texture":"#plant","uv":[11,4,12,5],"rotation":90},"down":{"texture":"#plant","uv":[12,4,11,5],"rotation":90}}},
+    {"from":[12.55,6.165,5.897],"to":[16.98,6.165,10.103],"rotation":{"origin":[12.55,6.165,8.0],"axis":"z","angle":-45},"shade":false,"faces":{"up":{"texture":"#plant","uv":[11,4,12,5],"rotation":90},"down":{"texture":"#plant","uv":[12,4,11,5],"rotation":90}}},
+    {"from":[5.21,5.855,-1.38],"to":[10.79,5.855,8],"rotation":{"origin":[8,5.855,8],"axis":"x","angle":45},"shade":false,"faces":{"up":{"texture":"#plant","uv":[3,5,4,6]},"down":{"texture":"#plant","uv":[3,6,4,5]}}},
+    {"from":[5.61,6.265,2.299],"to":[10.39,6.265,8],"rotation":{"origin":[8,6.265,8],"axis":"x","angle":22.5},"shade":false,"faces":{"up":{"texture":"#plant","uv":[11,4,12,5]},"down":{"texture":"#plant","uv":[11,5,12,4]}}},
+    {"from":[5.897,8.148,-0.98],"to":[10.103,8.148,3.45],"rotation":{"origin":[8.0,8.148,3.45],"axis":"x","angle":-45},"shade":false,"faces":{"up":{"texture":"#plant","uv":[11,4,12,5]},"down":{"texture":"#plant","uv":[11,5,12,4]}}},
+    {"from":[8,7.839,5.21],"to":[8,17.219,10.79],"rotation":{"origin":[8,7.839,8],"axis":"z","angle":22.5},"shade":false,"faces":{"east":{"texture":"#plant","uv":[3,5,4,6]},"west":{"texture":"#plant","uv":[4,5,3,6]}}},
+    {"from":[2.299,8.249,5.61],"to":[8,8.249,10.39],"rotation":{"origin":[8,8.249,8],"axis":"z","angle":-22.5},"shade":false,"faces":{"up":{"texture":"#plant","uv":[11,4,12,5],"rotation":270},"down":{"texture":"#plant","uv":[12,4,11,5],"rotation":270}}},
+    {"from":[-0.98,10.131,5.897],"to":[3.45,10.131,10.103],"rotation":{"origin":[3.45,10.131,8.0],"axis":"z","angle":45},"shade":false,"faces":{"up":{"texture":"#plant","uv":[11,4,12,5],"rotation":270},"down":{"texture":"#plant","uv":[12,4,11,5],"rotation":270}}},
+    {"from":[5.21,9.822,8],"to":[10.79,9.822,17.38],"rotation":{"origin":[8,9.822,8],"axis":"x","angle":-45},"shade":false,"faces":{"up":{"texture":"#plant","uv":[3,6,4,5]},"down":{"texture":"#plant","uv":[3,5,4,6]}}},
+    {"from":[5.61,10.232,8],"to":[10.39,10.232,13.701],"rotation":{"origin":[8,10.232,8],"axis":"x","angle":-22.5},"shade":false,"faces":{"up":{"texture":"#plant","uv":[11,5,12,4]},"down":{"texture":"#plant","uv":[11,4,12,5]}}},
+    {"from":[5.897,12.115,12.55],"to":[10.103,12.115,16.98],"rotation":{"origin":[8.0,12.115,12.55],"axis":"x","angle":45},"shade":false,"faces":{"up":{"texture":"#plant","uv":[11,5,12,4]},"down":{"texture":"#plant","uv":[11,4,12,5]}}},
+    {"from":[8,11.805,5.21],"to":[17.38,11.805,10.79],"rotation":{"origin":[8,11.805,8],"axis":"z","angle":45},"shade":false,"faces":{"up":{"texture":"#plant","uv":[3,5,4,6],"rotation":90},"down":{"texture":"#plant","uv":[4,5,3,6],"rotation":90}}},
+    {"from":[8,12.215,5.61],"to":[13.701,12.215,10.39],"rotation":{"origin":[8,12.215,8],"axis":"z","angle":22.5},"shade":false,"faces":{"up":{"texture":"#plant","uv":[3,5,4,6],"rotation":90},"down":{"texture":"#plant","uv":[4,5,3,6],"rotation":90}}},
+    {"from":[12.55,14.098,5.897],"to":[16.98,14.098,10.103],"rotation":{"origin":[12.55,14.098,8.0],"axis":"z","angle":-45},"shade":false,"faces":{"up":{"texture":"#plant","uv":[3,5,4,6],"rotation":90},"down":{"texture":"#plant","uv":[4,5,3,6],"rotation":90}}},
+    {"from":[5.61,14.198,2.299],"to":[10.39,14.198,8],"rotation":{"origin":[8,14.198,8],"axis":"x","angle":22.5},"shade":false,"faces":{"up":{"texture":"#plant","uv":[3,5,4,6]},"down":{"texture":"#plant","uv":[3,6,4,5]}}},
+    {"from":[0.76,15.771,5.21],"to":[8,15.771,10.79],"rotation":{"origin":[8,15.771,8],"axis":"z","angle":-45},"shade":false,"faces":{"up":{"texture":"#plant","uv":[3,5,4,6],"rotation":270},"down":{"texture":"#plant","uv":[4,5,3,6],"rotation":270}}},
+    {"from":[7.37,12.31,7.37],"to":[8.63,16.1,8.63],"rotation":{"origin":[8,12.31,8],"axis":"z","angle":-45},"faces":{"north":{"texture":"#plant","uv":[0,0,1,1]},"south":{"texture":"#plant","uv":[0,0,1,1]},"east":{"texture":"#plant","uv":[0,0,1,1]},"west":{"texture":"#plant","uv":[0,0,1,1]},"up":{"texture":"#plant","uv":[1,0,2,1]},"down":{"texture":"#plant","uv":[1,0,2,1]}}}
+  ]
 }
