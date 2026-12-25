@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "harvestkit:item/millet_porridge"
-  }
+  "parent": "harvestkit:block/millet_porridge"
 }

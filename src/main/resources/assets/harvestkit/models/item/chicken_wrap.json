@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "harvestkit:item/chicken_wrap"
-  }
+  "parent": "harvestkit:block/chicken_wrap"
 }

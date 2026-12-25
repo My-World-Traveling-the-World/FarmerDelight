@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "harvestkit:item/egg_roll"
-  }
+  "parent": "harvestkit:block/egg_roll"
 }

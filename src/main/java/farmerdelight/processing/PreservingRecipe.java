@@ -26,19 +26,19 @@ public final class PreservingRecipe extends AbstractCookingRecipe {
         FERMENTING("fermenting", 1200),
         /** 隔水蒸，默认 400 游戏刻（20 秒）。 */
         STEAMING("steaming", 400),
-        /** 营火熏制，默认 600 游戏刻（普通营火 30 秒，灵魂营火 15 秒）。 */
+        /** 自动熏制，默认 600 游戏刻（30 秒）。 */
         SMOKE_CURING("smoke_curing", 600),
-        /** 手摇制冷，默认 100 游戏刻的工作量，每次搅拌推进 20 刻，共需 5 次。 */
+        /** 制冷，默认 100 游戏刻。投入后自动完成，不再要求重复搅拌。 */
         CHURNING("churning", 100),
-        /** 手动榨油，每次下压推进 20 刻，默认三次。 */
+        /** 榨油，默认 60 游戏刻。投入后自动完成，不再要求重复下压。 */
         PRESSING("pressing", 60);
 
-        /** 手动加工只接受空手操作，不预约方块刻。 */
-        public boolean isManual() {
-            return this == CHURNING || this == PRESSING;
+        private final Identifier id;
+
+        public Identifier id() {
+            return id;
         }
 
-        private final Identifier id;
         private final RecipeType<PreservingRecipe> type = new RecipeType<>() {
             /**
              * 用注册 ID 标识配方类型，便于区分不同设备的匹配结果。
@@ -79,7 +79,7 @@ public final class PreservingRecipe extends AbstractCookingRecipe {
          * 为加工方式指定数据包省略 {@code cookingtime} 时的默认工作量。
          *
          * @param path 配方类型与序列化器共用的资源路径，不能为 null
-         * @param ticks 默认工作量，单位为游戏刻，必须为正；越大则等待越久或所需搅拌次数越多
+         * @param ticks 默认工作量，单位为游戏刻，必须为正；越大则等待越久
          */
         Method(String path, int ticks) {
             id = ModIdentifier.of(path);
@@ -138,6 +138,21 @@ public final class PreservingRecipe extends AbstractCookingRecipe {
         // 至少保留一刻工作量，避免零时长配方在投料时就请求立即调度。
         super(method.type, group, category, input, result, experience, Math.max(1, ticks));
         this.method = method;
+    }
+
+    /** JEI 和提示界面使用的单个输入配方。 */
+    public Ingredient ingredient() {
+        return ingredient;
+    }
+
+    /** JEI 和提示界面使用的整批输出。 */
+    public ItemStack resultStack() {
+        return result.copy();
+    }
+
+    /** JEI 展示的对应工作方块。 */
+    public PreservingBlock station() {
+        return method.station();
     }
 
     /** 在数据包加载前调用一次，为每种加工方式用相同的 ID 成对注册配方类型和序列化器。 */

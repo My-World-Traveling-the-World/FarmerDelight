@@ -1,6 +1,1 @@
-{
-  "parent": "harvestkit:block/drying_rack_loaded",
-  "textures": {
-    "bundle": "harvestkit:block/bundle_2"
-  }
-}
+{"parent":"harvestkit:block/drying_rack_frame"}

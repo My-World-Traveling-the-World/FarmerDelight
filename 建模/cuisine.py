@@ -332,6 +332,7 @@ class Dish:
             )
             groups.setdefault(group, []).append(uid(index))
         model = {
+            "parent": "harvestkit:block/dish_display",
             "textures": {"particle": "#0", "0": "harvestkit:item/cuisine"},
             "elements": elems,
         }
@@ -357,7 +358,6 @@ class Dish:
                 }
             ],
         }
-        # Only the placed block is 3D. Never write over the existing item sprites.
         file = self.key + ".json"
         path = ASSETS / "models/block" / file
         text = (
@@ -366,6 +366,9 @@ class Dish:
             .replace('},{"from"', '},\n{"from"')
         )
         path.write_text(text + "\n", encoding="utf8")
+        # Reuse the plated geometry and palette in inventory and in hand.
+        item = {"parent": "harvestkit:block/" + self.key}
+        (ASSETS / "models/item" / file).write_text(json.dumps(item, indent=2) + "\n", encoding="utf8")
         variants = {}
         for turn, facing in enumerate(("north", "east", "south", "west")):
             variants["facing=" + facing] = {"model": "harvestkit:block/" + self.key, "y": turn * 90}

@@ -16,6 +16,9 @@
     ],
     "client": [
       "farmerdelight.HarvestKitClient"
+    ],
+    "jei_mod_plugin": [
+      "farmerdelight.compat.HarvestKitJeiPlugin"
     ]
   },
   "depends": {

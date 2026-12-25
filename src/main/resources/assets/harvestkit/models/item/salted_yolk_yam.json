@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "harvestkit:item/salted_yolk_yam"
-  }
+  "parent": "harvestkit:block/salted_yolk_yam"
 }

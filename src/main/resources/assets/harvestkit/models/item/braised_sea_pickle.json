@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "harvestkit:item/braised_sea_pickle"
-  }
+  "parent": "harvestkit:block/braised_sea_pickle"
 }

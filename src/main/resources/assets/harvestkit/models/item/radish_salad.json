@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "harvestkit:item/radish_salad"
-  }
+  "parent": "harvestkit:block/radish_salad"
 }

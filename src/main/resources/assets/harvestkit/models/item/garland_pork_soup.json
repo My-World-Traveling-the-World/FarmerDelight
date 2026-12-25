@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "harvestkit:item/garland_pork_soup"
-  }
+  "parent": "harvestkit:block/garland_pork_soup"
 }

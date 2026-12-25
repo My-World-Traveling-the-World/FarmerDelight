@@ -17,6 +17,7 @@ repositories {
         content { includeGroup 'maven.modrinth' }
     }
     mavenCentral()
+    maven { url = 'https://maven.blamejared.com/' }
 }
 
 dependencies {
@@ -27,6 +28,9 @@ dependencies {
 
     // 前置：农夫乐事。本模组只做增强，不重复实现灶台、锅、砧板等设备。
     modImplementation "maven.modrinth:farmers-delight-refabricated:${project.farmersdelight_version}"
+
+    // Optional JEI Fabric integration API.
+    modCompileOnly("mezz.jei:jei-1.21.1-fabric:19.21.0.247") { transitive = false }
 
     // 开发环境：群系模组兼容性测试，使用 Modrinth 版本 ID 锁定 Fabric 构建。
     modLocalRuntime "maven.modrinth:biomes-o-plenty:fhyqphwv" // 21.1.0.14

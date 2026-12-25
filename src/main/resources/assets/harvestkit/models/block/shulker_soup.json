@@ -1,4 +1,4 @@
-{"textures":{"particle":"#0","0":"harvestkit:item/cuisine"},
+{"parent":"harvestkit:block/dish_display","textures":{"particle":"#0","0":"harvestkit:item/cuisine"},
 "elements":[
 {"from":[5.0,0,5.0],"to":[11.0,1,11.0],"faces":{"north":{"uv":[5.21875,0.875,5.78125,1],"texture":"#0"},"east":{"uv":[5.21875,0.875,5.78125,1],"texture":"#0"},"south":{"uv":[5.21875,0.875,5.78125,1],"texture":"#0"},"west":{"uv":[5.21875,0.875,5.78125,1],"texture":"#0"},"up":{"uv":[4.21875,0.21875,4.78125,0.78125],"texture":"#0"},"down":{"uv":[4.21875,0.21875,4.78125,0.78125],"texture":"#0"}}},
 {"from":[3.5,1,4.5],"to":[12.5,2.5,11.5],"faces":{"north":{"uv":[5.0625,0.875,5.9375,1],"texture":"#0"},"east":{"uv":[5.1875,0.875,5.8125,1],"texture":"#0"},"south":{"uv":[5.0625,0.875,5.9375,1],"texture":"#0"},"west":{"uv":[5.1875,0.875,5.8125,1],"texture":"#0"},"up":{"uv":[4.0625,0.1875,4.9375,0.8125],"texture":"#0"},"down":{"uv":[4.0625,0.1875,4.9375,0.8125],"texture":"#0"}}},

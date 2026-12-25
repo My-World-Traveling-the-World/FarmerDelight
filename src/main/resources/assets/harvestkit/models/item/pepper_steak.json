@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "harvestkit:item/pepper_steak"
-  }
+  "parent": "harvestkit:block/pepper_steak"
 }

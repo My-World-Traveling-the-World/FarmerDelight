@@ -8,6 +8,8 @@ import farmerdelight.crop.TallCropBlock;
 import farmerdelight.crop.TrellisCropBlock;
 import farmerdelight.food.DishItem;
 import farmerdelight.processing.PreservingBlock;
+import farmerdelight.processing.PreservingBlockEntityRenderer;
+import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
 import farmerdelight.processing.PreservingRecipe.Method;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
@@ -38,6 +40,7 @@ public final class HarvestKitClient implements ClientModInitializer {
         }
         // 风干架是镂空木质框架，同理
         BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.DRYING_RACK, RenderLayer.getCutout());
+        BlockEntityRendererRegistry.register(ModBlocks.PRESERVING, PreservingBlockEntityRenderer::new);
         BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.TRELLIS, RenderLayer.getCutout());
         // 派不是满格方块，透明边必须走 cutout，否则侧面会裁成黑洞。
         ModBlocks.pies().forEach(pie -> BlockRenderLayerMap.INSTANCE.putBlock(pie, RenderLayer.getCutout()));

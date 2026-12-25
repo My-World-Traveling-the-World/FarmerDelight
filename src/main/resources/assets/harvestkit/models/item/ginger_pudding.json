@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "harvestkit:item/ginger_pudding"
-  }
+  "parent": "harvestkit:block/ginger_pudding"
 }

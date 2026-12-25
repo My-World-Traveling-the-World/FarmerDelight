@@ -1,6 +1,7 @@
 package farmerdelight.core.registry;
 
 import farmerdelight.crop.TrellisBlock;
+import farmerdelight.processing.FermentationBarrelPartBlock;
 import farmerdelight.processing.PreservingBlock;
 import farmerdelight.processing.PreservingBlockEntity;
 import farmerdelight.processing.PreservingRecipe.Method;
@@ -27,17 +28,22 @@ public final class ModBlocks {
     public static final TrellisBlock TRELLIS = Registry.register(Registries.BLOCK, ModIdentifier.of("trellis"),
             new TrellisBlock(AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).strength(0.8F)
                     .noCollision().notSolid().nonOpaque().pistonBehavior(PistonBehavior.DESTROY)));
-    /** 风干架，露天且未淋雨时推进风干。 */
+    /** 风干架，按配方时长自动风干。 */
     public static final PreservingBlock DRYING_RACK = register("drying_rack", Method.DRYING);
-    /** 发酵桶，无需热源或其他环境条件。 */
+    /** 发酵桶，无需热源或其他环境条件；放置后占用 3×3×3 空间。 */
     public static final PreservingBlock FERMENTATION_BARREL = register("fermentation_barrel", Method.FERMENTING);
-    /** 竹蒸笼，隔着装水的炼药锅从下方取热。 */
+    /** 发酵桶的26 个外围部件，共用底层中心的批次。 */
+    public static final FermentationBarrelPartBlock FERMENTATION_BARREL_PART = Registry.register(
+            Registries.BLOCK, ModIdentifier.of("fermentation_barrel_part"),
+            new FermentationBarrelPartBlock(AbstractBlock.Settings.copy(Blocks.OAK_PLANKS)
+                    .strength(2.0F).nonOpaque().dropsNothing().pistonBehavior(PistonBehavior.BLOCK)));
+    /** 竹蒸笼，按配方时长自动蒸制。 */
     public static final PreservingBlock BAMBOO_STEAMER = register("bamboo_steamer", Method.STEAMING);
-    /** 木熏柜，使用下方点燃的营火熏制。 */
+    /** 木熏柜，按配方时长自动熏制。 */
     public static final PreservingBlock SMOKEHOUSE = register("smokehouse", Method.SMOKE_CURING);
-    /** 手摇冰桶，仅在冰或雪块上接受手动搅拌。 */
+    /** 手摇冰桶，按配方时长自动制冷。 */
     public static final PreservingBlock ICE_CHURN = register("ice_churn", Method.CHURNING);
-    /** 手动榨油机，无需热源或冷源。 */
+    /** 榨油机，无需额外环境条件。 */
     public static final PreservingBlock OIL_PRESS = register("oil_press", Method.PRESSING);
     /** 所有加工设备共用的批次存储类型；新设备也必须加入它的有效方块列表。 */
     public static final BlockEntityType<PreservingBlockEntity> PRESERVING = Registry.register(
@@ -166,8 +172,8 @@ public final class ModBlocks {
     private static PreservingBlock register(String path, Method method) {
         Identifier id = ModIdentifier.of(path);
         var settings = AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).pistonBehavior(PistonBehavior.BLOCK);
-        // 只有发酵桶和木熏柜占满整格；其余设备要保留相邻方块露出的面。
-        if (method != Method.FERMENTING && method != Method.SMOKE_CURING) settings.nonOpaque();
+        // 只有木熏柜占满整格；其余设备要保留相邻方块露出的面。
+        if (method != Method.SMOKE_CURING) settings.nonOpaque();
         PreservingBlock block = Registry.register(Registries.BLOCK, id, new PreservingBlock(method, settings));
         Registry.register(Registries.ITEM, id, new BlockItem(block, new Item.Settings()));
         return block;

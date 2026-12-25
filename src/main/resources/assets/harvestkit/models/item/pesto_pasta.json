@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "harvestkit:item/pesto_pasta"
-  }
+  "parent": "harvestkit:block/pesto_pasta"
 }

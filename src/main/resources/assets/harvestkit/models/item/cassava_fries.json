@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "harvestkit:item/cassava_fries"
-  }
+  "parent": "harvestkit:block/cassava_fries"
 }
