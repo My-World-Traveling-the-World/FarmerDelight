@@ -84,6 +84,7 @@ COLORS = {
     key: [ImageColor.getrgb("#" + v) for v in row]
     for key, *row in (line.split() for line in PALETTE.strip().splitlines())
 }
+# 每个数字索引材质的明暗色阶，每行对应色块的一行像素。
 GRAIN = {
     "wood": [
         "0033332111222233",
@@ -169,6 +170,15 @@ GRAIN = {
 
 
 def swatch(key, side):
+    """按材质纹理和明暗色阶绘制一个色块。
+
+    Args:
+        key: 调色板内的材质名，不能为 None。
+        side: 0 选顶面，1 选侧面，不能为 None。
+
+    Returns:
+        16×16 像素的 RGB 图像。
+    """
     style = "crumb"
     if key in ("cedar", "walnut", "clay"):
         style = "wood"
@@ -219,6 +229,11 @@ def swatch(key, side):
 
 
 def atlas():
+    """按调色板顺序成对排布顶面和侧面，写入共享图集。
+
+    Returns:
+        供 Blockbench 工程内嵌的 PNG 数据 URI。
+    """
     img = Image.new("RGB", (256, 256))
     for i, key in enumerate(COLORS):
         for side in (0, 1):
@@ -228,6 +243,17 @@ def atlas():
 
 
 def uv(key, side, w, h):
+    """按模型面尺寸从对应色块居中或贴底裁取纹理。
+
+    Args:
+        key: 调色板内的材质名，不能为 None。
+        side: 0 选顶面，1 选侧面，不能为 None。
+        w: 宽度，须为正，不能为 None。
+        h: 高度，须为正，不能为 None。
+
+    Returns:
+        依次为左、上、右、下边界的 UV 坐标。
+    """
     i = list(COLORS).index(key)
     x, y = (i % 8) * 2 + int(side), i // 8
     # Crop instead of squeezing the whole grain onto a small garnish.
@@ -242,12 +268,33 @@ def uv(key, side, w, h):
 
 
 class Dish:
+    """收集单道菜的分组几何体。除角度和 UV 外，模型坐标与长度均以 1/16 格为单位。"""
+
     def __init__(self, key):
+        """为一份可摆放食物建立独立的部件列表。
+
+        Args:
+            key: 与物品注册路径相同的菜品 ID，不能为 None。
+        """
         self.key = key
         self.elements = []
         self.group = "Food"
 
     def box(self, material, x, y, z, width, height, depth, angle=0, top=None, pivot=None):
+        """添加长方体，按各面的实际尺寸选取纹理。
+
+        Args:
+            material: 主体材质名，须在调色板中，不能为 None。
+            x: 相对桌面中心的横向偏移，不能为 None。
+            y: 相对桌面的基准高度，不能为 None。
+            z: 相对桌面中心的纵向偏移，不能为 None。
+            width: 宽度，须为正，不能为 None。
+            height: 高度，须为正，不能为 None。
+            depth: 深度，须为正，不能为 None。
+            angle: 绕竖轴旋转的角度，单位为度，不能为 None。
+            top: 顶面材质，None 表示沿用主体材质。
+            pivot: 水平旋转中心坐标对，None 表示使用部件中心。
+        """
         # Coordinates relative to table center, y is height above the foot.
         l, b, r = x - width / 2, y, z - depth / 2
         e = {"from": [l, b, r], "to": [l + width, b + height, r + depth]}
@@ -264,6 +311,20 @@ class Dish:
         self.elements.append((self.group, material, e))
 
     def slab(self, mat, x, y, z, w, h, d, cut=1, angle=0, top=None):
+        """用共用旋转中心的三块几何体拼出削角薄片。
+
+        Args:
+            mat: 主体材质名，须在调色板中，不能为 None。
+            x: 相对桌面中心的横向偏移，不能为 None。
+            y: 相对桌面的基准高度，不能为 None。
+            z: 相对桌面中心的纵向偏移，不能为 None。
+            w: 宽度，须为正，不能为 None。
+            h: 高度，须为正，不能为 None。
+            d: 深度，须为正，不能为 None。
+            cut: 非负的削角长度，须保留正宽度的主体，不能为 None。
+            angle: 绕竖轴旋转的角度，单位为度，不能为 None。
+            top: 顶面材质，None 表示沿用主体材质。
+        """
         # Stepped corners; all three parts share a pivot.
         for shift, width, depth in (
             (0, w, d - 2 * cut),
@@ -273,11 +334,35 @@ class Dish:
             self.box(mat, x, y, z + shift, width, h, depth, angle, top, (x, z))
 
     def ring(self, mat, x, y, z, w, h, d, t, cut=0):
+        """用四条边围出中空的器皿边框。
+
+        Args:
+            mat: 主体材质名，须在调色板中，不能为 None。
+            x: 相对桌面中心的横向偏移，不能为 None。
+            y: 相对桌面的基准高度，不能为 None。
+            z: 相对桌面中心的纵向偏移，不能为 None。
+            w: 宽度，须为正，不能为 None。
+            h: 高度，须为正，不能为 None。
+            d: 深度，须为正，不能为 None。
+            t: 边框厚度，须为正且小于半个深度，不能为 None。
+            cut: 非负的削角长度，须保留正宽度的主体，不能为 None。
+        """
         for sign in (-1, 1):
             self.box(mat, x, y, z + sign * (d - t) / 2, w - 2 * cut, h, t)
             self.box(mat, x + sign * (w - t) / 2, y, z, t, h, d - 2 * t)
 
     def bowl(self, liquid, mat="walnut", rim="cedar", tall=False):
+        """绘制碗身与液面，并将后续部件归入配料组。
+
+        Args:
+            liquid: 液面材质名，须在调色板中，不能为 None。
+            mat: 主体材质名，须在调色板中，不能为 None。
+            rim: 边沿材质名，须在调色板中，不能为 None。
+            tall: 是否加高碗身，不能为 None。
+
+        Returns:
+            摆放配料的液面高度，单位为 1/16 格。
+        """
         self.group = "Bowl"
         self.box(mat, 0, 0, 0, 6, 1, 6)
         self.slab(mat, 0, 1, 0, 9, 1.5, 9)
@@ -291,6 +376,15 @@ class Dish:
         return y + 1
 
     def plate(self, mat="china", rim="jade"):
+        """铺设盘底和盘沿。
+
+        Args:
+            mat: 主体材质名，须在调色板中，不能为 None。
+            rim: 边沿材质名，须在调色板中，不能为 None。
+
+        Returns:
+            食物摆放高度，单位为 1/16 格。
+        """
         self.group = "Plate"
         self.slab(mat, 0, 0, 0, 10, 0.5, 10)
         self.slab(mat, 0, 0.5, 0, 14, 0.75, 14, 1.5)
@@ -299,18 +393,30 @@ class Dish:
         return 1.25
 
     def scatter(self, y, rows):
+        """按配料表逐件摆放，让底部略微沉入汤汁。
+
+        Args:
+            y: 相对桌面的基准高度，不能为 None。
+            rows: 配料序列，每项依次为材质、横纵偏移、宽、深、高和旋转角度，不能为 None。
+        """
         for i, (mat, x, z, w, d, h, angle) in enumerate(rows):
             # Sink each overlapping garnish into the sauce at a different level.
             inset = 0.012 * (i + 1)
             self.box(mat, x, y - inset, z, w, h + inset, d, angle)
 
     def export(self, bitmap):
+        """将坐标原地平移到方块中心并导出模型，同一实例只导出一次。
+
+        Args:
+            bitmap: 内嵌到工程中的 PNG 图集数据 URI，不能为 None。
+        """
         name = LANG["item.harvestkit." + self.key]
         elems, bb, groups = [], [], {}
 
         def uid(part):
             return str(uuid.uuid5(uuid.NAMESPACE_URL, "harvestkit:" + self.key + ":" + str(part)))
 
+        # 方块原点在角落，横纵各移 8 个模型单位，旋转中心也要同步平移。
         for index, (group, mat, e) in enumerate(self.elements):
             for point in [e["from"], e["to"]] + ([e["rotation"]["origin"]] if "rotation" in e else []):
                 point[:] = [round(v + offset, 5) for v, offset in zip(point, (8, 0, 8))]
@@ -396,6 +502,11 @@ class Dish:
 
 
 def lotus(m):
+    """为当前模型添加莲藕排骨汤的造型。
+
+    Args:
+        m: 待追加部件的 Dish 实例，按其物品 ID 选择造型，不能为 None。
+    """
     y = m.bowl("broth")
     for x, z in [(-2.5, -1.7), (1.5, 2.4)]:
         m.slab("cod", x, y, z, 4, 0.7, 4, 0.8, top="bun")
@@ -415,6 +526,11 @@ def lotus(m):
 
 
 def sandwich(m):
+    """为当前模型添加三明治的造型。
+
+    Args:
+        m: 待追加部件的 Dish 实例，按其物品 ID 选择造型，不能为 None。
+    """
     m.group = "Lower toast"
     m.slab("bread", 0, 0, 0, 11, 1.75, 10, 1, top="crumb")
     m.group = "Filling"
@@ -644,6 +760,11 @@ SOUPS = {
 
 
 def soup(m):
+    """为当前模型添加汤品的造型。
+
+    Args:
+        m: 待追加部件的 Dish 实例，按其物品 ID 选择造型，不能为 None。
+    """
     key = m.key
     liquid, pieces = SOUPS[key]
     mat = ("walnut", "cedar")
@@ -675,16 +796,37 @@ def soup(m):
 
 
 def egg(m, x, y, z):
+    """为当前模型添加煎蛋的造型。
+
+    Args:
+        m: 待追加部件的 Dish 实例，按其物品 ID 选择造型，不能为 None。
+        x: 相对桌面中心的横向偏移，不能为 None。
+        y: 相对桌面的基准高度，不能为 None。
+        z: 相对桌面中心的纵向偏移，不能为 None。
+    """
     m.slab("milk", x, y - 0.04, z, 4.7, 0.69, 4.5, 1)
     m.box("yolk", x + 0.2, y + 0.65, z, 2.4, 0.85, 2.4)
 
 
 def greens(m, x, y, z):
+    """为当前模型添加叠放的绿叶的造型。
+
+    Args:
+        m: 待追加部件的 Dish 实例，按其物品 ID 选择造型，不能为 None。
+        x: 相对桌面中心的横向偏移，不能为 None。
+        y: 相对桌面的基准高度，不能为 None。
+        z: 相对桌面中心的纵向偏移，不能为 None。
+    """
     m.box("basil", x - 0.65, y - 0.075, z, 1.5, 0.675, 3, 45)
     m.box("lettuce", x + 0.7, y + 0.14, z, 1.6, 0.71, 2.5, -45)
 
 
 def main_course(m):
+    """为当前模型添加米饭和面食的造型。
+
+    Args:
+        m: 待追加部件的 Dish 实例，按其物品 ID 选择造型，不能为 None。
+    """
     key = m.key
     if key in ("claypot_rice", "egg_noodles", "ghasta_noodles"):
         y = m.bowl(
@@ -776,6 +918,11 @@ STIR_FRY = {
 
 
 def stir_fry(m):
+    """为当前模型添加炒菜的造型。
+
+    Args:
+        m: 待追加部件的 Dish 实例，按其物品 ID 选择造型，不能为 None。
+    """
     sauce, a, b, c, d, e, (w, t, h) = STIR_FRY[m.key]
     if m.key == "braised_beef":
         y = m.bowl(sauce, "clay", "cedar")
@@ -810,6 +957,11 @@ def stir_fry(m):
 
 
 def salads(m):
+    """为当前模型添加沙拉的造型。
+
+    Args:
+        m: 待追加部件的 Dish 实例，按其物品 ID 选择造型，不能为 None。
+    """
     key = m.key
     if key == "cucumber_salad":
         y = m.bowl("pickle", "china", "blue")
@@ -851,6 +1003,11 @@ def salads(m):
 
 
 def ice(m):
+    """为当前模型添加冰品和甜点的造型。
+
+    Args:
+        m: 待追加部件的 Dish 实例，按其物品 ID 选择造型，不能为 None。
+    """
     key = m.key
     if key in ("sundae", "halo_halo", "glow_sorbet"):
         m.group = "Glass"
@@ -905,6 +1062,11 @@ def ice(m):
 
 
 def fish(m):
+    """为当前模型添加鱼类及炸物的造型。
+
+    Args:
+        m: 待追加部件的 Dish 实例，按其物品 ID 选择造型，不能为 None。
+    """
     key = m.key
     y = m.plate("china", "blue" if key in ("sushi", "fugu_roll", "elder_roll", "cod_meuniere") else "jade")
     if key in ("elder_roll", "fugu_roll"):
@@ -964,6 +1126,11 @@ def fish(m):
 
 
 def pastries(m):
+    """为当前模型添加糕点的造型。
+
+    Args:
+        m: 待追加部件的 Dish 实例，按其物品 ID 选择造型，不能为 None。
+    """
     y = m.plate("china", "cedar")
     if m.key == "yorkshire_pudding":
         m.slab("bread", 0, y, 0, 8, 1.8, 8, 1.6, top="toast")
@@ -987,6 +1154,11 @@ def pastries(m):
 
 
 def toast(m):
+    """为当前模型添加吐司的造型。
+
+    Args:
+        m: 待追加部件的 Dish 实例，按其物品 ID 选择造型，不能为 None。
+    """
     y = m.plate() if m.key == "avocado_toast" else 0
     m.slab("bread", 0, y, 0, 10, 2.1, 11, 1, top="crumb")
     y += 2.1
@@ -1019,6 +1191,11 @@ def toast(m):
 
 
 def bagel(m):
+    """为当前模型添加贝果的造型。
+
+    Args:
+        m: 待追加部件的 Dish 实例，按其物品 ID 选择造型，不能为 None。
+    """
     for mat, y, w, h, t in [
         ("bread", 0, 10, 1.1, 3),
         ("toast", 1.1, 12, 1.9, 4),
@@ -1034,6 +1211,11 @@ def bagel(m):
 
 
 def long_bun(m):
+    """为当前模型添加长面包的造型。
+
+    Args:
+        m: 待追加部件的 Dish 实例，按其物品 ID 选择造型，不能为 None。
+    """
     hot = m.key == "mustard_hotdog"
     shell = "bread" if hot else "corn"
     m.slab(shell, 0, 0, 0, 13, 1.6, 7, 1)
@@ -1058,6 +1240,11 @@ def long_bun(m):
 
 
 def wraps(m):
+    """为当前模型添加卷饼的造型。
+
+    Args:
+        m: 待追加部件的 Dish 实例，按其物品 ID 选择造型，不能为 None。
+    """
     key = m.key
     if key == "chicken_wrap":
         m.slab("bun", 0, 0, 0, 8, 1, 8)
@@ -1122,6 +1309,11 @@ def wraps(m):
 
 
 def skewers(m):
+    """为当前模型添加烤串的造型。
+
+    Args:
+        m: 待追加部件的 Dish 实例，按其物品 ID 选择造型，不能为 None。
+    """
     if m.key == "satay":
         y = m.plate("walnut", "cedar")
         for x in (-3.5, 0, 3.5):
@@ -1142,6 +1334,11 @@ def skewers(m):
 
 
 def fried_food(m):
+    """为当前模型添加油炸小食的造型。
+
+    Args:
+        m: 待追加部件的 Dish 实例，按其物品 ID 选择造型，不能为 None。
+    """
     key = m.key
     if key == "spring_roll":
         for z in (-2.3, 2.3):
@@ -1192,6 +1389,11 @@ def fried_food(m):
 
 
 def bake(m):
+    """为当前模型添加烘焙点心的造型。
+
+    Args:
+        m: 待追加部件的 Dish 实例，按其物品 ID 选择造型，不能为 None。
+    """
     key = m.key
     if key.endswith("pancake"):
         n = 2 if key == "pancake" else 3
@@ -1231,6 +1433,11 @@ def bake(m):
 
 
 def garlic_water_spinach(m):
+    """为当前模型添加蒜蓉空心菜的造型。
+
+    Args:
+        m: 待追加部件的 Dish 实例，按其物品 ID 选择造型，不能为 None。
+    """
     y = m.plate()
     m.group = "Hollow stems"
     for i, length in enumerate((7, 9, 8, 10, 9, 8, 9, 7)):
@@ -1253,6 +1460,11 @@ def garlic_water_spinach(m):
 
 
 def bitter_melon_eggs(m):
+    """为当前模型添加苦瓜炒蛋的造型。
+
+    Args:
+        m: 待追加部件的 Dish 实例，按其物品 ID 选择造型，不能为 None。
+    """
     y = m.plate("china", "blue")
     m.group = "Egg curds"
     for x, z in [(-2.4, -2.4), (2.4, -2.4), (-2.4, 2.4), (2.4, 2.4)]:
@@ -1270,6 +1482,11 @@ def bitter_melon_eggs(m):
 
 
 def luffa_egg_soup(m):
+    """为当前模型添加丝瓜蛋汤的造型。
+
+    Args:
+        m: 待追加部件的 Dish 实例，按其物品 ID 选择造型，不能为 None。
+    """
     y = m.bowl("broth", "china", "jade", tall=True)
     m.group = "Luffa wedges"
     for x, z, angle, h in [(-2.6, -2.5, 22.5, 1.1), (2.5, 0, -22.5, 1.35), (-2.5, 2, 45, 0.9)]:
@@ -1285,6 +1502,11 @@ def luffa_egg_soup(m):
 
 
 def celery_beef(m):
+    """为当前模型添加芹菜牛肉的造型。
+
+    Args:
+        m: 待追加部件的 Dish 实例，按其物品 ID 选择造型，不能为 None。
+    """
     y = m.plate()
     m.slab("stew", 0, y, 0, 10, 0.4, 9, 1.25)
     y += 0.4
@@ -1304,6 +1526,11 @@ def celery_beef(m):
 
 
 def garlic_leaf_lettuce(m):
+    """为当前模型添加蒜蓉油麦菜的造型。
+
+    Args:
+        m: 待追加部件的 Dish 实例，按其物品 ID 选择造型，不能为 None。
+    """
     y = m.plate("china", "blue")
     m.slab("stock", 0, y, 0, 10.5, 0.25, 10, 1.5)
     y += 0.25
@@ -1322,6 +1549,11 @@ def garlic_leaf_lettuce(m):
 
 
 def amaranth_soup(m):
+    """为当前模型添加苋菜汤的造型。
+
+    Args:
+        m: 待追加部件的 Dish 实例，按其物品 ID 选择造型，不能为 None。
+    """
     y = m.bowl("broth", "clay", "cedar", tall=True)
     m.group = "Amaranth leaves"
     for x, z, angle in [(-2.6, -2.3, 22.5), (2.6, -2.3, -22.5), (-2.5, 2.3, -22.5)]:
@@ -1337,6 +1569,11 @@ def amaranth_soup(m):
 
 
 def cowpea_stir_fry(m):
+    """为当前模型添加炒豇豆的造型。
+
+    Args:
+        m: 待追加部件的 Dish 实例，按其物品 ID 选择造型，不能为 None。
+    """
     y = m.plate("china", "cedar")
     m.group = "Dry fried long beans"
     for i in range(8):
@@ -1357,6 +1594,11 @@ def cowpea_stir_fry(m):
 
 
 def broad_bean_stir_fry(m):
+    """为当前模型添加炒蚕豆的造型。
+
+    Args:
+        m: 待追加部件的 Dish 实例，按其物品 ID 选择造型，不能为 None。
+    """
     y = m.plate()
     m.group = "Broad beans"
     for z in (-3.2, 0, 3.2):
@@ -1374,6 +1616,11 @@ def broad_bean_stir_fry(m):
 
 
 def mung_bean_soup(m):
+    """为当前模型添加绿豆汤的造型。
+
+    Args:
+        m: 待追加部件的 Dish 实例，按其物品 ID 选择造型，不能为 None。
+    """
     y = m.bowl("olive", "china", "jade")
     m.group = "Split mung beans and rice"
     for i, (x, z) in enumerate([(-3.3, -3), (-0.9, -3.6), (2, -3), (3.5, -1), (-2, -1),
@@ -1388,6 +1635,11 @@ def mung_bean_soup(m):
 
 
 def creamed_peas(m):
+    """为当前模型添加奶油豌豆的造型。
+
+    Args:
+        m: 待追加部件的 Dish 实例，按其物品 ID 选择造型，不能为 None。
+    """
     y = m.bowl("cream", "china", "blue")
     m.group = "Peas in cream"
     for i, (x, z) in enumerate([(-3.6, -2), (-2, -3.5), (-1.4, -1.5), (0.3, -3.2),
@@ -1400,6 +1652,11 @@ def creamed_peas(m):
 
 
 def cassava_fries(m):
+    """为当前模型添加炸木薯条的造型。
+
+    Args:
+        m: 待追加部件的 Dish 实例，按其物品 ID 选择造型，不能为 None。
+    """
     y = m.plate("china", "blue")
     m.group = "Thick cassava batons"
     for i, x in enumerate((-3.75, -1.25, 1.25, 3.75)):
@@ -1414,6 +1671,11 @@ def cassava_fries(m):
 
 
 def radish_salad(m):
+    """为当前模型添加萝卜沙拉的造型。
+
+    Args:
+        m: 待追加部件的 Dish 实例，按其物品 ID 选择造型，不能为 None。
+    """
     y = m.bowl("melon", "china", "blue", tall=True)
     m.group = "Shingled red and green radish"
     # The exposed skin forms a narrow rim around each thin cut face.
@@ -1431,6 +1693,11 @@ def radish_salad(m):
 
 
 def garland_pork_soup(m):
+    """为当前模型添加茼蒿猪肉汤的造型。
+
+    Args:
+        m: 待追加部件的 Dish 实例，按其物品 ID 选择造型，不能为 None。
+    """
     y = m.bowl("broth", tall=True)
     m.group = "Pork slices"
     for x, z, angle in [(-2.5, -2.95, -22.5), (2.5, 0, 22.5), (-2.5, 2.95, -22.5)]:
@@ -1445,6 +1712,11 @@ def garland_pork_soup(m):
 
 
 def braised_turnip(m):
+    """为当前模型添加红烧芜菁的造型。
+
+    Args:
+        m: 待追加部件的 Dish 实例，按其物品 ID 选择造型，不能为 None。
+    """
     y = m.plate("china", "cedar")
     m.slab("broth", 0, y, 0, 10, 0.35, 10, 1.5)
     y += 0.35
@@ -1460,6 +1732,11 @@ def braised_turnip(m):
 
 
 def lentil_stew(m):
+    """为当前模型添加炖扁豆的造型。
+
+    Args:
+        m: 待追加部件的 Dish 实例，按其物品 ID 选择造型，不能为 None。
+    """
     y = m.bowl("stew", "clay", "clay")
     m.group = "Braised meat"
     for x, z, h in [(-2.8, -2.5, 2), (1, -1, 1.65), (2.7, 2.8, 1.45)]:
@@ -1473,6 +1750,11 @@ def lentil_stew(m):
 
 
 def garden_salad(m):
+    """为当前模型添加田园沙拉的造型。
+
+    Args:
+        m: 待追加部件的 Dish 实例，按其物品 ID 选择造型，不能为 None。
+    """
     y = m.bowl("basil", "walnut", "cedar", tall=True)
     m.group = "Curled kale and endive"
     for i, (x, z) in enumerate([(-3.2, -3.2), (0, -3.2), (3.2, -3.2), (-3.2, 0), (0, 0),
@@ -1492,6 +1774,11 @@ def garden_salad(m):
 
 
 def garlic_eggplant(m):
+    """为当前模型添加蒜蓉茄子的造型。
+
+    Args:
+        m: 待追加部件的 Dish 实例，按其物品 ID 选择造型，不能为 None。
+    """
     y = m.plate()
     m.group = "Grilled eggplant rounds"
     for x, z, layer in [(-2.6, -2.6, 0), (2.6, -2.6, 0), (-2.6, 2.6, 0), (2.6, 2.6, 0), (0, 0, 1)]:
@@ -1509,6 +1796,11 @@ def garlic_eggplant(m):
 
 
 def blueberry_pancakes(m):
+    """为当前模型添加蓝莓松饼的造型。
+
+    Args:
+        m: 待追加部件的 Dish 实例，按其物品 ID 选择造型，不能为 None。
+    """
     m.group = "Pancakes"
     for i, size in enumerate((12, 11.4, 11.8, 11.4)):
         y = 1.5 * i
@@ -1524,6 +1816,11 @@ def blueberry_pancakes(m):
 
 
 def raspberry_yogurt(m):
+    """为当前模型添加覆盆子酸奶的造型。
+
+    Args:
+        m: 待追加部件的 Dish 实例，按其物品 ID 选择造型，不能为 None。
+    """
     y = m.bowl("milk", "china", "jade", tall=True)
     m.group = "Honey swirl"
     m.slab("cream", 0, y, 0, 9, 0.6, 9, 1.5)
@@ -1538,6 +1835,11 @@ def raspberry_yogurt(m):
 
 
 def blackberry_parfait(m):
+    """为当前模型添加黑莓芭菲的造型。
+
+    Args:
+        m: 待追加部件的 Dish 实例，按其物品 ID 选择造型，不能为 None。
+    """
     m.group = "Stemmed glass"
     m.slab("glass", 0, 0, 0, 7, 0.75, 7, 1.25)
     m.box("glass", 0, 0.75, 0, 2, 3.25, 2)
@@ -1563,6 +1865,7 @@ def blackberry_parfait(m):
                 m.box("blueberry" if dx == dz else "dragon", x + dx, 13.4, z + dz, 1, 0.85, 1)
 
 
+# 同一造型函数可服务多道菜，每个注册路径只允许出现一次。
 MENUS = {
     garland_pork_soup: "garland_pork_soup",
     braised_turnip: "braised_turnip",
@@ -1604,6 +1907,11 @@ MENUS = {
 
 
 def generate():
+    """核对可摆放食物的注册清单，再生成图集和各道菜的模型。
+
+    Raises:
+        AssertionError: 菜品重复或模型清单与 Java 注册项不一致时抛出。
+    """
     table = {}
     for build, keys in MENUS.items():
         for key in keys.split():
@@ -1614,6 +1922,7 @@ def generate():
     snacks = set(re.findall(r'platedSnack\("(\w+)"', src))
     assert bowls <= table.keys(), bowls - table.keys()
     assert table.keys() == bowls | snacks, table.keys() ^ (bowls | snacks)
+    # 全部注册项通过校验后才写图集，避免清单不全时覆盖旧资源。
     bitmap = atlas()
     for key, build in table.items():
         m = Dish(key)

@@ -29,6 +29,7 @@ public class PreservingBlock extends BlockWithEntity {
     /** 蒸笼的笼身和盖钮轮廓，坐标单位为 1/16 方块。 */
     private static final VoxelShape STEAMER = VoxelShapes.union(
             createCuboidShape(1, 0, 1, 15, 10, 15), createCuboidShape(6, 10, 6, 10, 12, 10));
+    /** 单格食品发酵桶的组合轮廓。 */
     private static final VoxelShape FOOD_BARREL = VoxelShapes.union(
             createCuboidShape(2, 0, 2, 14, 11, 14), createCuboidShape(1, 1, 1, 15, 3, 15),
             createCuboidShape(1, 9, 1, 15, 14, 15), createCuboidShape(1, 14, 6, 15, 16, 10));

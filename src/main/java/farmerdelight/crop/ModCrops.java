@@ -158,6 +158,7 @@ public final class ModCrops {
         return new CropSpec(path, habitat);
     }
 
+    /** 批量注册前配对的作物路径与野生环境。 */
     private record CropSpec(String path, WildHabitat habitat) {
     }
 }

@@ -94,7 +94,11 @@ public class HarvestKitGameTest implements FabricGameTest {
         return Registries.ITEM.getOrEmpty(ModIdentifier.of(path)).orElseThrow();
     }
 
-    /** 逐个使用真正的食物堆放置，检查物品映射、支撑、朝向和生存掉落。 */
+    /**
+     * 逐个使用真正的食物堆放置，检查物品映射、支撑、朝向和生存掉落。
+     *
+     * @param test 本次测试独立的世界和断言上下文，不能为 null
+     */
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void placeAndRecoverDishes(TestContext test) {
         var world = test.getWorld();
@@ -137,7 +141,11 @@ public class HarvestKitGameTest implements FabricGameTest {
         test.complete();
     }
 
-    /** 摆放和进食是两条独立路径，吃掉一份只归还一个容器。 */
+    /**
+     * 摆放和进食是两条独立路径，吃掉一份只归还一个容器。
+     *
+     * @param test 本次测试独立的世界和断言上下文，不能为 null
+     */
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void eatPlaceableDishes(TestContext test) {
         var player = test.createMockPlayer(GameMode.SURVIVAL);
@@ -263,7 +271,11 @@ public class HarvestKitGameTest implements FabricGameTest {
         test.complete();
     }
 
-    /** 所有作物的播种物都能单粒压榨；油不再允许用两份种子直接合成。 */
+    /**
+     * 所有作物的播种物都能单粒压榨；油不再允许用两份种子直接合成。
+     *
+     * @param test 本次测试独立的世界和断言上下文，不能为 null
+     */
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void oilSources(TestContext test) {
         var world = test.getWorld();
@@ -293,7 +305,11 @@ public class HarvestKitGameTest implements FabricGameTest {
         test.complete();
     }
 
-    /** 榨油机拒收非油料，投入后自动加工，取消可退还豆粒，成品只可取一次。 */
+    /**
+     * 榨油机拒收非油料，投入后自动加工，取消可退还豆粒，成品只可取一次。
+     *
+     * @param test 本次测试独立的世界和断言上下文，不能为 null
+     */
     @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 180)
     public void pressOilAutomatically(TestContext test) {
         var player = test.createMockPlayer(GameMode.SURVIVAL);
@@ -313,7 +329,11 @@ public class HarvestKitGameTest implements FabricGameTest {
         });
     }
 
-    /** 先冷锅放油，再点火；一批消耗一份油，鸡块直接出锅两份。 */
+    /**
+     * 先冷锅放油，再点火；一批消耗一份油，鸡块直接出锅两份。
+     *
+     * @param test 本次测试独立的世界和断言上下文，不能为 null
+     */
     @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 500)
     public void deepFryChicken(TestContext test) {
         var stove = STOVE.get().getDefaultState();
@@ -339,7 +359,11 @@ public class HarvestKitGameTest implements FabricGameTest {
         });
     }
 
-    /** 从实际播种开始验证限高、骨粉跳级、上下同步、留株采摘和拆除。 */
+    /**
+     * 从实际播种开始验证限高、骨粉跳级、上下同步、留株采摘和拆除。
+     *
+     * @param test 本次测试独立的世界和断言上下文，不能为 null
+     */
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void tallCrops(TestContext test) {
         var world = test.getWorld();
@@ -405,7 +429,11 @@ public class HarvestKitGameTest implements FabricGameTest {
         test.complete();
     }
 
-    /** 沿两个轴各连续摆两架，检查上下朝向，并模拟旧版错位架的校正和播种。 */
+    /**
+     * 沿两个轴各连续摆两架，检查上下朝向，并模拟旧版错位架的校正和播种。
+     *
+     * @param test 本次测试独立的世界和断言上下文，不能为 null
+     */
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void trellisRows(TestContext test) {
         var world = test.getWorld();
@@ -443,7 +471,11 @@ public class HarvestKitGameTest implements FabricGameTest {
         test.complete();
     }
 
-    /** 检查合成、先搭架再播种、上下两端拆除和空架回收。 */
+    /**
+     * 检查合成、先搭架再播种、上下两端拆除和空架回收。
+     *
+     * @param test 本次测试独立的世界和断言上下文，不能为 null
+     */
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void placeTrellis(TestContext test) {
         var world = test.getWorld();
@@ -486,7 +518,11 @@ public class HarvestKitGameTest implements FabricGameTest {
         test.complete();
     }
 
-    /** 山药在低棚下也能成熟，挖出块茎时不会产出藤架。 */
+    /**
+     * 山药在低棚下也能成熟，挖出块茎时不会产出藤架。
+     *
+     * @param test 本次测试独立的世界和断言上下文，不能为 null
+     */
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void yamUnderCover(TestContext test) {
         var world = test.getWorld();
@@ -505,7 +541,11 @@ public class HarvestKitGameTest implements FabricGameTest {
         test.complete();
     }
 
-    /** 验证随机刻长高、耕地失效时的清理以及旧版单格植株的首次采摘。 */
+    /**
+     * 验证随机刻长高、耕地失效时的清理以及旧版单格植株的首次采摘。
+     *
+     * @param test 本次测试独立的世界和断言上下文，不能为 null
+     */
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void grapeGrowth(TestContext test) {
         var world = test.getWorld();
@@ -535,7 +575,11 @@ public class HarvestKitGameTest implements FabricGameTest {
         });
     }
 
-    /** 上方采摘、重复点击和从顶部破坏时，每轮只能掉一份葡萄。 */
+    /**
+     * 上方采摘、重复点击和从顶部破坏时，每轮只能掉一份葡萄。
+     *
+     * @param test 本次测试独立的世界和断言上下文，不能为 null
+     */
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void grapeHarvest(TestContext test) {
         var world = test.getWorld();
@@ -650,7 +694,11 @@ public class HarvestKitGameTest implements FabricGameTest {
         return RegistryKey.of(RegistryKeys.BIOME, Identifier.of("harvestkit_test", path));
     }
 
-    /** 未知群系无分类标签，实际相同的环境应产生相同的首株作物。 */
+    /**
+     * 未知群系无分类标签，实际相同的环境应产生相同的首株作物。
+     *
+     * @param test 本次测试独立的世界和断言上下文，不能为 null
+     */
     @GameTest(templateName = EMPTY_STRUCTURE, skyAccess = true)
     public void wildUnknownBiome(TestContext test) {
         var world = test.getWorld();
@@ -721,7 +769,11 @@ public class HarvestKitGameTest implements FabricGameTest {
         test.complete();
     }
 
-    /** 在固定的无标签群系维度中生成新区块，验证普通世界生成流程能找到野生植株。 */
+    /**
+     * 在固定的无标签群系维度中生成新区块，验证普通世界生成流程能找到野生植株。
+     *
+     * @param test 本次测试独立的世界和断言上下文，不能为 null
+     */
     @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 600)
     public void wildGeneratedChunks(TestContext test) {
         var dimension = RegistryKey.of(RegistryKeys.WORLD, Identifier.of("harvestkit_test", "wild_generation"));
@@ -751,7 +803,11 @@ public class HarvestKitGameTest implements FabricGameTest {
         test.complete();
     }
 
-    /** 在无群系标签的干热环境中用沙岸隔离邻水条件。 */
+    /**
+     * 在无群系标签的干热环境中用沙岸隔离邻水条件。
+     *
+     * @param test 本次测试独立的世界和断言上下文，不能为 null
+     */
     @GameTest(templateName = EMPTY_STRUCTURE, skyAccess = true)
     public void wildRiverbank(TestContext test) {
         var world = test.getWorld();
@@ -857,6 +913,11 @@ public class HarvestKitGameTest implements FabricGameTest {
         });
     }
 
+    /**
+     * 验证顶层被占用时整桶放置失败。
+     *
+     * @param test 本次测试独立的世界和断言上下文，不能为 null
+     */
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void barrelNeedsHeadroom(TestContext test) {
         var player = test.createMockPlayer(GameMode.SURVIVAL);
@@ -872,6 +933,11 @@ public class HarvestKitGameTest implements FabricGameTest {
         test.complete();
     }
 
+    /**
+     * 检查葡萄酒配方的原料和产物。
+     *
+     * @param test 本次测试独立的世界和断言上下文，不能为 null
+     */
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void grapeWineRecipes(TestContext test) {
         var world = test.getWorld();
@@ -900,6 +966,11 @@ public class HarvestKitGameTest implements FabricGameTest {
         test.complete();
     }
 
+    /**
+     * 验证旧版成酒迁入储酒区后可在续酿期间灌装。
+     *
+     * @param test 本次测试独立的世界和断言上下文，不能为 null
+     */
     @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 1300)
     public void barrelLegacyWineDuringFermentation(TestContext test) {
         var player = test.createMockPlayer(GameMode.SURVIVAL);
@@ -927,6 +998,11 @@ public class HarvestKitGameTest implements FabricGameTest {
         });
     }
 
+    /**
+     * 检查连续酿造时的储酒上限。
+     *
+     * @param test 本次测试独立的世界和断言上下文，不能为 null
+     */
     @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 5000)
     public void wineBarrelCapacity(TestContext test) {
         var player = test.createMockPlayer(GameMode.SURVIVAL);
@@ -971,6 +1047,11 @@ public class HarvestKitGameTest implements FabricGameTest {
         });
     }
 
+    /**
+     * 验证桶的朝向与龙头位置一致。
+     *
+     * @param test 本次测试独立的世界和断言上下文，不能为 null
+     */
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void barrelFacing(TestContext test) {
         var player = test.createMockPlayer(GameMode.SURVIVAL);
@@ -1007,6 +1088,11 @@ public class HarvestKitGameTest implements FabricGameTest {
         test.complete();
     }
 
+    /**
+     * 验证取走瓶装酒时可用手中空瓶接续灌装。
+     *
+     * @param test 本次测试独立的世界和断言上下文，不能为 null
+     */
     @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 1400)
     public void barrelTapSwap(TestContext test) {
         var player = test.createMockPlayer(GameMode.SURVIVAL);
@@ -1038,6 +1124,11 @@ public class HarvestKitGameTest implements FabricGameTest {
         }
     }
 
+    /**
+     * 验证没有空瓶时无法取走桶内散酒。
+     *
+     * @param test 本次测试独立的世界和断言上下文，不能为 null
+     */
     @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 1300)
     public void barrelRequiresBottle(TestContext test) {
         var player = test.createMockPlayer(GameMode.SURVIVAL);
@@ -1073,6 +1164,11 @@ public class HarvestKitGameTest implements FabricGameTest {
         });
     }
 
+    /**
+     * 验证菜单取酒与桶内库存同步。
+     *
+     * @param test 本次测试独立的世界和断言上下文，不能为 null
+     */
     @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 1300)
     public void barrelMenuCollection(TestContext test) {
         var player = test.createMockPlayer(GameMode.SURVIVAL);
@@ -1093,6 +1189,11 @@ public class HarvestKitGameTest implements FabricGameTest {
         });
     }
 
+    /**
+     * 验证提前放入的空瓶会在出酒后开始灌装。
+     *
+     * @param test 本次测试独立的世界和断言上下文，不能为 null
+     */
     @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 1300)
     public void preloadedBottle(TestContext test) {
         var player = test.createMockPlayer(GameMode.SURVIVAL);
@@ -1112,6 +1213,11 @@ public class HarvestKitGameTest implements FabricGameTest {
         });
     }
 
+    /**
+     * 检查酿酒桶对投料和容器的限制。
+     *
+     * @param test 本次测试独立的世界和断言上下文，不能为 null
+     */
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void barrelInputs(TestContext test) {
         var player = test.createMockPlayer(GameMode.SURVIVAL);
@@ -1137,6 +1243,11 @@ public class HarvestKitGameTest implements FabricGameTest {
         test.complete();
     }
 
+    /**
+     * 验证食物发酵完成后不会把产物再次当作原料。
+     *
+     * @param test 本次测试独立的世界和断言上下文，不能为 null
+     */
     @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 1300)
     public void fermentOnce(TestContext test) {
         var player = test.createMockPlayer(GameMode.SURVIVAL);
@@ -1159,6 +1270,11 @@ public class HarvestKitGameTest implements FabricGameTest {
         });
     }
 
+    /**
+     * 核对整批发酵产量与原料数量的关系。
+     *
+     * @param test 本次测试独立的世界和断言上下文，不能为 null
+     */
     @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 1300)
     public void fermentationBatchYield(TestContext test) {
         var player = test.createMockPlayer(GameMode.SURVIVAL);
@@ -1177,6 +1293,11 @@ public class HarvestKitGameTest implements FabricGameTest {
         });
     }
 
+    /**
+     * 验证投料上限能保证产物装入一个槽位。
+     *
+     * @param test 本次测试独立的世界和断言上下文，不能为 null
+     */
     @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 1300)
     public void fermentationOutputCapacity(TestContext test) {
         var player = test.createMockPlayer(GameMode.SURVIVAL);
@@ -1225,6 +1346,11 @@ public class HarvestKitGameTest implements FabricGameTest {
         });
     }
 
+    /**
+     * 验证单层风干架叠放为双层时的状态。
+     *
+     * @param test 本次测试独立的世界和断言上下文，不能为 null
+     */
     @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 750)
     public void stackDryingTrays(TestContext test) {
         var player = test.createMockPlayer(GameMode.SURVIVAL);
@@ -1278,6 +1404,11 @@ public class HarvestKitGameTest implements FabricGameTest {
         });
     }
 
+    /**
+     * 验证风干架各槽位独立处理食材。
+     *
+     * @param test 本次测试独立的世界和断言上下文，不能为 null
+     */
     @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 720)
     public void separateTraySlots(TestContext test) {
         var player = test.createMockPlayer(GameMode.SURVIVAL);
@@ -1427,6 +1558,7 @@ public class HarvestKitGameTest implements FabricGameTest {
     public void iceCreamFlavors(TestContext test) {
         var world = test.getWorld();
         var player = test.createMockPlayer(GameMode.SURVIVAL);
+        /** 测试口味对应的成品 ID 和两种原料。 */
         record Flavor(String id, Item first, Item second) {}
         for (var sample : List.of(
                 new Flavor("berry", item("blueberry"), Items.SUGAR),

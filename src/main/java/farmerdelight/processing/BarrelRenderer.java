@@ -11,28 +11,44 @@ import net.minecraft.util.math.MathHelper;
 
 /** 以龙头中心为原点，沿用桶模型的 1/16 格单位。 */
 final class BarrelRenderer {
+    /** 酒瓶和托盘共用的纹理图集。 */
     private static final Identifier TEXTURE = ModIdentifier.of("textures/entity/cask_bottle.png");
 
-    // 32×32 图集，坐标按原始像素计。纯色面取右下角的白像素。
+    /** 图集中的像素矩形和顶点着色值，纯色面复用右下角白像素。 */
     private record Tile(int u, int v, int width, int height, int color) {
         Tile(int u, int v, int width, int height) { this(u, v, width, height, 0xffffffff); }
         Tile(int color) { this(31, 31, 1, 1, color); }
     }
 
+    /** 托盘木板表面。 */
     private static final Tile BOARD = new Tile(0, 0, 16, 10);
+    /** 托盘边缘木纹。 */
     private static final Tile EDGE = new Tile(0, 10, 16, 2);
+    /** 托盘立柱。 */
     private static final Tile POST = new Tile(16, 0, 2, 8);
+    /** 托盘护栏。 */
     private static final Tile RAIL = new Tile(18, 0, 1, 10);
+    /** 瓶身正背面。 */
     private static final Tile FRONT = new Tile(0, 12, 10, 6);
+    /** 瓶身侧面。 */
     private static final Tile SIDE = new Tile(10, 12, 6, 6);
+    /** 瓶脚收边。 */
     private static final Tile FOOT = new Tile(0, 18, 8, 1);
+    /** 瓶底外沿。 */
     private static final Tile BASE = new Tile(0, 19, 10, 1);
+    /** 瓶肩过渡面。 */
     private static final Tile SHOULDER = new Tile(0, 20, 8, 1);
+    /** 瓶颈下方的收口。 */
     private static final Tile COLLAR = new Tile(0, 21, 6, 1);
+    /** 瓶颈侧面。 */
     private static final Tile NECK = new Tile(0, 22, 4, 3);
+    /** 瓶口凸缘。 */
     private static final Tile LIP = new Tile(0, 25, 6, 2);
+    /** 软木塞纹理。 */
     private static final Tile CORK = new Tile(0, 27, 4, 2);
+    /** 瓶身标签。 */
     private static final Tile LABEL = new Tile(0, 29, 4, 3);
+    /** 瓶内酒液纹理。 */
     private static final Tile WINE = new Tile(16, 12, 8, 7);
 
     private final MatrixStack matrices;
@@ -41,6 +57,14 @@ final class BarrelRenderer {
     private final int light;
     private final int overlay;
 
+    /**
+     * 绑定本帧桶模型的变换、光照和绘制缓冲。
+     *
+     * @param matrices 当前模型变换栈，不能为 null
+     * @param buffers 各渲染层的顶点缓冲提供者，不能为 null
+     * @param light 打包后的光照坐标
+     * @param overlay 打包后的叠加纹理坐标
+     */
     BarrelRenderer(MatrixStack matrices, VertexConsumerProvider buffers, int light, int overlay) {
         this.matrices = matrices;
         this.light = light;
@@ -58,9 +82,16 @@ final class BarrelRenderer {
         panel(left, right, back, front, y, tile);
     }
 
+    /**
+     * 在朝向已校正的局部坐标中绘制液位、托盘和灌装动画。
+     *
+     * @param barrel 当前操作的桶实体，不能为 null
+     * @param delta 当前游戏刻内的插值比例，范围为 0 到 1
+     */
     void draw(PreservingBlockEntity barrel, float delta) {
         matrices.push();
         matrices.scale(1 / 16f, 1 / 16f, 1 / 16f);
+        // 以 1/16 格为单位移到前一格，再按龙头中心向内偏移 1.75 个单位。
         matrices.translate(8, 0, -16 + 1.75f);
         gauge(barrel.wine().getCount());
         fittings();
@@ -75,6 +106,7 @@ final class BarrelRenderer {
     }
 
     private void bottle(boolean full, float elapsed) {
+        // 前 4 刻酒流从龙头落到瓶口，最后 1 刻预留给收尾，期间液面匀速上升。
         float fill = full ? 1 : MathHelper.clamp((elapsed - 4) / (PreservingBlockEntity.POUR_TICKS - 5), 0, 1);
         if (fill > 0) liquid(fill);
         if (elapsed > 0 && elapsed < PreservingBlockEntity.POUR_TICKS) pour(elapsed, fill);
@@ -84,8 +116,11 @@ final class BarrelRenderer {
         glass();
     }
 
+    /** 龙头黄铜底色。 */
     private static final Tile BRASS = new Tile(0xffdc9940);
+    /** 金属受光面的高光色。 */
     private static final Tile GOLD = new Tile(0xffffd77c);
+    /** 木质部件的暗面色。 */
     private static final Tile OAK = new Tile(0xff693a24);
 
     private void fittings() {
@@ -150,17 +185,28 @@ final class BarrelRenderer {
         }
     }
 
+    /** 灌装酒流和界面储酒刻度共用的琥珀色，按 ARGB 编码。 */
     static final int AMBER = 0xffe77b20;
+    /** 液位亮部颜色。 */
     private static final Tile HONEY = new Tile(0xffffb339);
+    /** 酒流反光与飞溅亮点的颜色。 */
     private static final Tile GLEAM = new Tile(0xffffe08a);
+    /** 瓶口高度，单位为 1/16 格，增大时酒流更早进入瓶内。 */
     private static final float MOUTH = 9.15f;
+    /** 出酒口高度，单位为 1/16 格，增大时外露酒流更长。 */
     private static final float SPOUT = 11.5f;
 
+    /** 空余容量的暗色刻度。 */
     private static final Tile UNLIT = new Tile(0xff77604b);
+    /** 半透明玻璃底色。 */
     private static final Tile GLASS = new Tile(0xab88bdd4);
+    /** 玻璃阴影色。 */
     private static final Tile DARK_GLASS = new Tile(0xcd547c9c);
+    /** 玻璃受光面颜色。 */
     private static final Tile LIGHT_GLASS = new Tile(0xe1c0e7f3);
+    /** 瓶塞侧面颜色。 */
     private static final Tile STOPPER = new Tile(0xffa45d32);
+    /** 使用储酒刻度同色的酒流材质。 */
     private static final Tile STREAM = new Tile(AMBER);
 
     private void gauge(int amount) {
@@ -215,8 +261,15 @@ final class BarrelRenderer {
         panel(-2.24f, 2.24f, 1.4f, -1.4f, 1.62f, STREAM);
     }
 
+    /**
+     * 按灌装时间绘制龙头外部和瓶内的两段酒流。
+     *
+     * @param t 灌装已用游戏刻数，含帧内插值，非负
+     * @param fill 瓶内填充比例，范围为 0 到 1
+     */
     private void pour(float t, float fill) {
         float drop = SPOUT - MOUTH;
+        // 开阀与关阀各用 4 刻，时间平方除以 16 后恰好覆盖出酒口与瓶口的高差。
         float low = SPOUT - drop * Math.min(1, t * t / 16);
         float tail = Math.max(0, t - (PreservingBlockEntity.POUR_TICKS - 4));
         float high = SPOUT - drop * tail * tail / 16;
@@ -230,6 +283,7 @@ final class BarrelRenderer {
             box(0, bottom, 0, innerWidth, MOUTH - bottom, innerWidth, STREAM);
         }
         for (int i = 0; i < 3; i++) {
+            // 三处反光错开三分之一周期，按平方曲线表现下落加速。
             float phase = (t / 8 + i / 3f) % 1;
             float y = SPOUT - phase * phase * drop;
             if (y > low && y < high) {

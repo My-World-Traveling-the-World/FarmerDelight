@@ -37,6 +37,11 @@ public final class PreservingRecipe extends AbstractCookingRecipe {
 
         private final Identifier id;
 
+        /**
+         * 为配方分类提供稳定的注册标识。
+         *
+         * @return 加工方式与序列化器共用的资源 ID
+         */
         public Identifier id() {
             return id;
         }
@@ -143,17 +148,29 @@ public final class PreservingRecipe extends AbstractCookingRecipe {
         this.method = method;
     }
 
-    /** JEI 和提示界面使用的单个输入配方。 */
+    /**
+     * 供 JEI 和提示界面查询原料。
+     *
+     * @return 匹配单份输入的配料条件
+     */
     public Ingredient ingredient() {
         return ingredient;
     }
 
-    /** JEI 和提示界面使用的整批输出。 */
+    /**
+     * 为配方展示复制产物，避免修改配方模板。
+     *
+     * @return 配方定义的整批产物副本
+     */
     public ItemStack resultStack() {
         return result.copy();
     }
 
-    /** JEI 展示的对应工作方块。 */
+    /**
+     * 查找 JEI 展示用的工作方块。
+     *
+     * @return 当前加工方式对应的设备
+     */
     public PreservingBlock station() {
         return method.station();
     }
