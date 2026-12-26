@@ -32,9 +32,11 @@ public final class ModBlocks {
                     .noCollision().notSolid().nonOpaque().pistonBehavior(PistonBehavior.DESTROY)));
     /** 风干架，按配方时长自动风干。 */
     public static final PreservingBlock DRYING_RACK = register("drying_rack", Method.DRYING);
-    /** 发酵桶，无需热源或其他环境条件；放置后占用 3×3×3 空间。 */
-    public static final PreservingBlock FERMENTATION_BARREL = register("fermentation_barrel", Method.FERMENTING);
-    /** 发酵桶的26 个外围部件，共用底层中心的批次。 */
+    /** 酿酒桶，沿用旧发酵桶 ID 以兼容存档；放置后占用 3×3×3 空间。 */
+    public static final PreservingBlock FERMENTATION_BARREL = register("fermentation_barrel", Method.BREWING);
+    /** 单格食品发酵桶，不使用龙头或酒液库存。 */
+    public static final PreservingBlock FOOD_FERMENTATION_BARREL = register("food_fermentation_barrel", Method.FERMENTING);
+    /** 酿酒桶的26 个外围部件，共用底层中心的批次。 */
     public static final FermentationBarrelPartBlock FERMENTATION_BARREL_PART = Registry.register(
             Registries.BLOCK, ModIdentifier.of("fermentation_barrel_part"),
             new FermentationBarrelPartBlock(AbstractBlock.Settings.copy(Blocks.OAK_PLANKS)
@@ -50,7 +52,7 @@ public final class ModBlocks {
     /** 所有加工设备共用的批次存储类型；新设备也必须加入它的有效方块列表。 */
     public static final BlockEntityType<PreservingBlockEntity> PRESERVING = Registry.register(
             Registries.BLOCK_ENTITY_TYPE, ModIdentifier.of("preserving"),
-            BlockEntityType.Builder.create(PreservingBlockEntity::new, DRYING_RACK, FERMENTATION_BARREL,
+            BlockEntityType.Builder.create(PreservingBlockEntity::new, DRYING_RACK, FERMENTATION_BARREL, FOOD_FERMENTATION_BARREL,
                     BAMBOO_STEAMER, SMOKEHOUSE, ICE_CHURN, OIL_PRESS).build(null));
 
     /** 按登记顺序收集储物箱，供创造栏展示。 */
@@ -178,7 +180,7 @@ public final class ModBlocks {
         if (method != Method.SMOKE_CURING) settings.nonOpaque();
         PreservingBlock block = Registry.register(Registries.BLOCK, id, switch (method) {
             case DRYING -> new DryingRackBlock(settings);
-            case FERMENTING -> new FermentationBarrelBlock(settings);
+            case BREWING -> new FermentationBarrelBlock(settings);
             default -> new PreservingBlock(method, settings);
         });
         Registry.register(Registries.ITEM, id, new BlockItem(block, new Item.Settings()));

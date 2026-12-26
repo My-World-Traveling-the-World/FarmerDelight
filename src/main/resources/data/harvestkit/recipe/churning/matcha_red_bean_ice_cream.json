@@ -1,0 +1,12 @@
+{
+  "type": "harvestkit:churning",
+  "category": "food",
+  "ingredient": {
+    "item": "harvestkit:matcha_red_bean_mix"
+  },
+  "cookingtime": 100,
+  "result": {
+    "id": "harvestkit:matcha_red_bean_ice_cream",
+    "count": 1
+  }
+}

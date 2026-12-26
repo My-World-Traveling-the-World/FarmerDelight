@@ -1,0 +1,12 @@
+{
+  "type": "harvestkit:churning",
+  "category": "food",
+  "ingredient": {
+    "item": "harvestkit:grape_mix"
+  },
+  "cookingtime": 100,
+  "result": {
+    "id": "harvestkit:grape_ice_cream",
+    "count": 1
+  }
+}

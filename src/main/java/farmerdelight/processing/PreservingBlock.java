@@ -29,6 +29,9 @@ public class PreservingBlock extends BlockWithEntity {
     /** 蒸笼的笼身和盖钮轮廓，坐标单位为 1/16 方块。 */
     private static final VoxelShape STEAMER = VoxelShapes.union(
             createCuboidShape(1, 0, 1, 15, 10, 15), createCuboidShape(6, 10, 6, 10, 12, 10));
+    private static final VoxelShape FOOD_BARREL = VoxelShapes.union(
+            createCuboidShape(2, 0, 2, 14, 11, 14), createCuboidShape(1, 1, 1, 15, 3, 15),
+            createCuboidShape(1, 9, 1, 15, 14, 15), createCuboidShape(1, 14, 6, 15, 16, 10));
     /** 冰桶的桶身、转轴和摇柄轮廓，坐标单位为 1/16 方块。 */
     private static final VoxelShape CHURN = VoxelShapes.union(
             createCuboidShape(1, 0, 1, 15, 12, 15), createCuboidShape(7, 12, 7, 9, 15, 9),
@@ -100,8 +103,9 @@ public class PreservingBlock extends BlockWithEntity {
      */
     @Override
     protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        // 蒸笼、冰桶和榨油机的模型未占满整格，分别使用各自的轮廓。
+        // 发酵桶、蒸笼、冰桶和榨油机的模型未占满整格，分别使用各自的轮廓。
         return switch (method) {
+            case FERMENTING -> FOOD_BARREL;
             case STEAMING -> STEAMER;
             case CHURNING -> CHURN;
             case PRESSING -> PRESS;
@@ -134,7 +138,13 @@ public class PreservingBlock extends BlockWithEntity {
     @Override
     protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
         if (world instanceof ServerWorld server && world.getBlockEntity(pos) instanceof PreservingBlockEntity batch) {
-            batch.interact(server, method, player, 0);
+            if (method == Method.FERMENTING) {
+                player.openHandledScreen(new net.minecraft.screen.SimpleNamedScreenHandlerFactory(
+                        (id, inventory, user) -> new FermentationScreenHandler(id, inventory, batch),
+                        getName()));
+            } else {
+                batch.interact(server, method, player, 0);
+            }
         }
         return ActionResult.success(world.isClient);
     }

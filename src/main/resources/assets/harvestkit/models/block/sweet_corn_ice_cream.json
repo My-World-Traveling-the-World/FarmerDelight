@@ -1,0 +1,6 @@
+{
+  "parent": "harvestkit:block/template_ice_cream",
+  "textures": {
+    "flavor": "harvestkit:block/sweet_corn_ice_cream"
+  }
+}

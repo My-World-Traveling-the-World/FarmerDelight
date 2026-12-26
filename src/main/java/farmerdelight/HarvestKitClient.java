@@ -42,6 +42,8 @@ public final class HarvestKitClient implements ClientModInitializer {
         BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.DRYING_RACK, RenderLayer.getCutout());
         net.minecraft.client.gui.screen.ingame.HandledScreens.register(
                 farmerdelight.processing.BarrelScreenHandler.TYPE, farmerdelight.processing.BarrelScreen::new);
+        net.minecraft.client.gui.screen.ingame.HandledScreens.register(
+                farmerdelight.processing.FermentationScreenHandler.TYPE, farmerdelight.processing.FermentationScreen::new);
         PreservingBlockEntityRenderer.registerModels();
         BlockEntityRendererRegistry.register(ModBlocks.PRESERVING, PreservingBlockEntityRenderer::new);
         BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.TRELLIS, RenderLayer.getCutout());

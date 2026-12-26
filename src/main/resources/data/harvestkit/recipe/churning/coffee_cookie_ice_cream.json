@@ -1,0 +1,12 @@
+{
+  "type": "harvestkit:churning",
+  "category": "food",
+  "ingredient": {
+    "item": "harvestkit:coffee_cookie_mix"
+  },
+  "cookingtime": 100,
+  "result": {
+    "id": "harvestkit:coffee_cookie_ice_cream",
+    "count": 1
+  }
+}

@@ -87,7 +87,7 @@ public final class PreservingBlockEntity extends BlockEntity {
     public ItemStack wine() { return wine; }
 
     static boolean fits(ItemStack stored, ItemStack result) {
-        if (!(result.getItem() instanceof DrinkableItem)) return stored.isEmpty();
+        if (!(result.getItem() instanceof DrinkableItem)) return false;
         return (stored.isEmpty() || ItemStack.areItemsAndComponentsEqual(stored, result))
                 && stored.getCount() + result.getCount() <= CAPACITY;
     }
@@ -121,13 +121,17 @@ public final class PreservingBlockEntity extends BlockEntity {
         sync(server, false);
     }
 
-    void setIngredient(ServerWorld server, ItemStack stack) {
+    void setIngredient(ServerWorld server, Method method, ItemStack stack) {
+        Batch batch = batches[0];
         if (stack.isEmpty()) {
-            batches[0].take();
+            batch.take();
+        } else if (batch.working() && ItemStack.areItemsAndComponentsEqual(batch.stack, stack)) {
+            // 同一批增减原料时保留已用时间。
+            batch.stack = stack;
         } else {
             var input = new SingleStackRecipeInput(stack);
-            var recipe = server.getRecipeManager().getFirstMatch(Method.FERMENTING.type(), input, server).orElseThrow().value();
-            begin(server, batches[0], stack, recipe, input);
+            var recipe = server.getRecipeManager().getFirstMatch(method.type(), input, server).orElseThrow().value();
+            begin(server, batch, stack, recipe, input);
             schedule(server);
         }
         sync(server, false);
@@ -163,10 +167,10 @@ public final class PreservingBlockEntity extends BlockEntity {
         }
         boolean cancel = player.isSneaking() && held.isEmpty() && batches[0].working();
         boolean load = atLid && !held.isEmpty() && batches[0].stack.isEmpty()
-                && server.getRecipeManager().getFirstMatch(Method.FERMENTING.type(),
+                && server.getRecipeManager().getFirstMatch(Method.BREWING.type(),
                 new SingleStackRecipeInput(held), server).isPresent();
         if (cancel || load || (atLid && status() == 4)) {
-            interact(server, Method.FERMENTING, player, 0);
+            interact(server, Method.BREWING, player, 0);
             return;
         }
         // 桶身不依赖手持物品，避免拿着原料或工具时误触快捷操作。
@@ -209,7 +213,7 @@ public final class PreservingBlockEntity extends BlockEntity {
             var match = world.getRecipeManager().getFirstMatch(method.type(), input, world);
             if (match.isPresent()) {
                 PreservingRecipe recipe = match.get().value();
-                if (method == Method.FERMENTING && !fits(wine, recipe.getResult(world.getRegistryManager()))) {
+                if (method == Method.BREWING && !fits(wine, recipe.getResult(world.getRegistryManager()))) {
                     player.sendMessage(Text.translatable("screen.harvestkit.barrel.drain"), true);
                     return;
                 }
@@ -257,7 +261,7 @@ public final class PreservingBlockEntity extends BlockEntity {
         else if (world.getTime() % 20 == 0) markDirty();
     }
 
-    /** 其他五种设备沿用每秒一次的方块刻。 */
+    /** 其他设备沿用每秒一次的方块刻。 */
     void advance(ServerWorld world, Method method) {
         Batch batch = batches[0];
         if (!batch.working()) return;
@@ -266,9 +270,17 @@ public final class PreservingBlockEntity extends BlockEntity {
                     pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, 4, 0.2, 0.1, 0.2, 0.01);
         }
         // 发酵完成才返还原料瓶，取消批次时仍能取回完整的蜂蜜瓶。
-        boolean returnBottle = method == Method.FERMENTING && batch.stack.isOf(Items.HONEY_BOTTLE);
+        boolean returnBottle = method == Method.BREWING && batch.stack.isOf(Items.HONEY_BOTTLE);
+        int inputCount = batch.stack.getCount();
         boolean finished = batch.progress(20);
-        if (finished && method == Method.FERMENTING) storeDrink();
+        if (method == Method.FERMENTING) {
+            // 批次保存单份配方产物。按剩余原料结算一次，避免成品再次匹配下一道配方。
+            if (finished) batch.stack.setCount(batch.stack.getCount() * inputCount);
+            world.spawnParticles(finished ? ParticleTypes.END_ROD : ParticleTypes.BUBBLE_POP,
+                    pos.getX() + 0.5, pos.getY() + 1.04, pos.getZ() + 0.5,
+                    finished ? 4 : 2, 0.16, 0.025, 0.16, 0.01);
+        }
+        if (finished && method == Method.BREWING) storeDrink();
         if (finished && returnBottle) {
             Block.dropStack(world, tapPos(), getCachedState().get(FermentationBarrelBlock.FACING), Items.GLASS_BOTTLE.getDefaultStack());
         }
@@ -337,6 +349,9 @@ public final class PreservingBlockEntity extends BlockEntity {
                 SoundCategory.BLOCKS, 0.5F, 1.2F);
     }
 
+    ItemStack fermentationInput() { return batches[0].working() ? batches[0].stack : ItemStack.EMPTY; }
+    ItemStack fermentationOutput() { return batches[0].working() ? ItemStack.EMPTY : batches[0].stack; }
+
     /** 只读视图，渲染时直接使用，避免每帧复制所有物品。 */
     public ItemStack displayStack(int slot) {
         return batches[slot].stack;
@@ -374,7 +389,10 @@ public final class PreservingBlockEntity extends BlockEntity {
             if (!wine.isEmpty()) nbt.put("Wine", wine.encodeAllowEmpty(lookup));
             if (!bottle.isEmpty()) nbt.put("Bottle", bottle.encodeAllowEmpty(lookup));
             if (pourEnd != 0) nbt.putLong("PourEnd", pourEnd);
-            if (batches[0].working()) nbt.putInt("Duration", duration);
+        }
+        if (batches[0].working() && (getCachedState().isOf(ModBlocks.FERMENTATION_BARREL)
+                || getCachedState().isOf(ModBlocks.FOOD_FERMENTATION_BARREL))) {
+            nbt.putInt("Duration", duration);
         }
         for (int i = 1; i < batches.length; i++) {
             if (batches[i].stack.isEmpty()) continue;

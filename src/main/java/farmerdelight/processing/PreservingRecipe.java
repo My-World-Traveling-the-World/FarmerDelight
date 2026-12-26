@@ -22,7 +22,9 @@ public final class PreservingRecipe extends AbstractCookingRecipe {
     public enum Method {
         /** 风干，默认 600 游戏刻（30 秒）。 */
         DRYING("drying", 600),
-        /** 发酵，默认 1200 游戏刻（60 秒）。 */
+        /** 酿酒，完成后存入桶内等待装瓶。 */
+        BREWING("brewing", 1200),
+        /** 食品发酵，默认 1200 游戏刻（60 秒）。 */
         FERMENTING("fermenting", 1200),
         /** 隔水蒸，默认 400 游戏刻（20 秒）。 */
         STEAMING("steaming", 400),
@@ -67,7 +69,8 @@ public final class PreservingRecipe extends AbstractCookingRecipe {
             // 创造栏和食材提示共用这组对应关系，保证展示的设备与配方类型一致。
             return switch (this) {
                 case DRYING -> ModBlocks.DRYING_RACK;
-                case FERMENTING -> ModBlocks.FERMENTATION_BARREL;
+                case BREWING -> ModBlocks.FERMENTATION_BARREL;
+                case FERMENTING -> ModBlocks.FOOD_FERMENTATION_BARREL;
                 case STEAMING -> ModBlocks.BAMBOO_STEAMER;
                 case SMOKE_CURING -> ModBlocks.SMOKEHOUSE;
                 case CHURNING -> ModBlocks.ICE_CHURN;

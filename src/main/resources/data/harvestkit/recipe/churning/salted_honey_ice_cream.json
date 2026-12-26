@@ -1,0 +1,12 @@
+{
+  "type": "harvestkit:churning",
+  "category": "food",
+  "ingredient": {
+    "item": "harvestkit:salted_honey_mix"
+  },
+  "cookingtime": 100,
+  "result": {
+    "id": "harvestkit:salted_honey_ice_cream",
+    "count": 1
+  }
+}

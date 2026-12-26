@@ -131,10 +131,11 @@ public final class ModItems {
         bowl("egg_custard", 7, ModEffects.COMFORT, 13, 6, 13);
         ingredient("milk_mix");
         bowl("ginger_pudding", 7, ModEffects.COMFORT, 13, 6, 13);
-        ingredient("berry_mix");
-        bowl("berry_ice_cream", 6, StatusEffects.FIRE_RESISTANCE, 13, 14, 13);
-        ingredient("mint_mix");
-        bowl("mint_ice_cream", 6, StatusEffects.FIRE_RESISTANCE, 13, 14, 13);
+        for (String flavor : List.of("berry", "mint", "grape", "watermelon", "matcha_red_bean",
+                "coffee_cookie", "salted_honey", "ube", "chorus", "sweet_corn")) {
+            ingredient(flavor + "_mix");
+            bowl(flavor + "_ice_cream", 6, StatusEffects.FIRE_RESISTANCE, 13, 14, 13);
+        }
         ingredient("glow_mix");
         bowl("glow_sorbet", 5, StatusEffects.NIGHT_VISION, 10, 15, 10);
         ingredient("red_bean_mix");

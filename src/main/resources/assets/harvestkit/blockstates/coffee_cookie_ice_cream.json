@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "harvestkit:block/coffee_cookie_ice_cream",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "harvestkit:block/coffee_cookie_ice_cream",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "harvestkit:block/coffee_cookie_ice_cream",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "harvestkit:block/coffee_cookie_ice_cream",
+      "y": 270
+    }
+  }
+}

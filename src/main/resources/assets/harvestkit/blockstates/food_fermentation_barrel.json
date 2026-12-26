@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "stage=0": {
+      "model": "harvestkit:block/food_fermentation_barrel_0"
+    },
+    "stage=1": {
+      "model": "harvestkit:block/food_fermentation_barrel_1"
+    },
+    "stage=2": {
+      "model": "harvestkit:block/food_fermentation_barrel_2"
+    }
+  }
+}

@@ -37,7 +37,7 @@ public final class FermentationBarrelBlock extends PreservingBlock {
     public static final DirectionProperty FACING = Properties.HORIZONTAL_FACING;
 
     public FermentationBarrelBlock(Settings settings) {
-        super(PreservingRecipe.Method.FERMENTING, settings);
+        super(PreservingRecipe.Method.BREWING, settings);
         setDefaultState(getDefaultState().with(FACING, Direction.NORTH));
     }
 

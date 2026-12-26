@@ -1,0 +1,12 @@
+{
+  "type": "harvestkit:churning",
+  "category": "food",
+  "ingredient": {
+    "item": "harvestkit:sweet_corn_mix"
+  },
+  "cookingtime": 100,
+  "result": {
+    "id": "harvestkit:sweet_corn_ice_cream",
+    "count": 1
+  }
+}

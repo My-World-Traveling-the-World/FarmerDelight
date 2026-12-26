@@ -1,5 +1,5 @@
 {
-  "type": "harvestkit:fermenting",
+  "type": "harvestkit:brewing",
   "category": "food",
   "ingredient": {
     "item": "harvestkit:ice_grape_must"

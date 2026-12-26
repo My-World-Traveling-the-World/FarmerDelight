@@ -11,6 +11,7 @@ import farmerdelight.food.DishItem;
 import farmerdelight.processing.DryingRackBlock;
 import farmerdelight.processing.PreservingBlockEntity;
 import farmerdelight.processing.BarrelScreenHandler;
+import farmerdelight.processing.FermentationScreenHandler;
 import farmerdelight.processing.FermentationBarrelBlock;
 import farmerdelight.processing.FermentationBarrelPartBlock;
 import farmerdelight.processing.PreservingRecipe;
@@ -123,7 +124,7 @@ public class HarvestKitGameTest implements FabricGameTest {
             test.setBlockState(POS, Blocks.AIR);
             placed++;
         }
-        test.assertEquals(placed, 117, "Placeable dishes");
+        test.assertEquals(placed, 125, "Placeable dishes");
         test.assertEquals(player.getInventory().count(Items.BOWL), 0, "Placement returned an empty bowl");
         for (String slice : List.of("pineapple_pie_slice", "chorus_pie_slice")) {
             test.assertTrue(!(item(slice) instanceof DishItem) && !Registries.BLOCK.containsId(ModIdentifier.of(slice)),
@@ -165,7 +166,7 @@ public class HarvestKitGameTest implements FabricGameTest {
         var recipes = world.getRecipeManager();
         var ours = recipes.values().stream().filter(r -> r.id().getNamespace().equals("harvestkit")).toList();
         // 用当前内置配方总数检查是否有资源漏装；下方的匹配检查还会考虑其他命名空间。
-        test.assertEquals(ours.size(), 382, "Recipe count");
+        test.assertEquals(ours.size(), 399, "Recipe count");
         var pork = new SingleStackRecipeInput(Items.PORKCHOP.getDefaultStack());
         var lunch = recipes.getFirstMatch(PreservingRecipe.Method.SMOKE_CURING.type(), pork, world).orElseThrow();
         test.assertTrue(lunch.value().craft(pork, world.getRegistryManager()).isOf(item("luncheon_meat")),
@@ -821,7 +822,7 @@ public class HarvestKitGameTest implements FabricGameTest {
     }
 
     /**
-     * 验证发酵桶真实占据 3×3×3 空间，26 个部件与中心共用加工阶段和批次。
+     * 验证酿酒桶真实占据 3×3×3 空间，26 个部件与中心共用加工阶段和批次。
      *
      * @param test 框架提供的服务端测试上下文，不能为 null
      */
@@ -836,19 +837,17 @@ public class HarvestKitGameTest implements FabricGameTest {
                     ? ModBlocks.FERMENTATION_BARREL : ModBlocks.FERMENTATION_BARREL_PART),
                     "Missing barrel cell: " + cell);
         }
-        player.setStackInHand(Hand.MAIN_HAND, ModItems.CABBAGE.get().getDefaultStack());
+        player.setStackInHand(Hand.MAIN_HAND, Items.WHEAT.getDefaultStack());
         test.useBlock(POS.east(), player);
         test.assertTrue(!player.getMainHandStack().isEmpty(), "Body click must not load an ingredient");
         BlockPos lid = test.getAbsolutePos(POS.up(2));
         test.useBlock(POS.up(2), player, new BlockHitResult(Vec3d.ofCenter(lid), Direction.UP, lid, false));
         test.runAtTick(1220, () -> {
-            BlockPos edge = test.getAbsolutePos(POS.add(1, 2, 0));
-            test.useBlock(POS.add(1, 2, 0), player, new BlockHitResult(Vec3d.ofCenter(edge), Direction.UP, edge, false));
-            test.assertEquals(player.getInventory().count(item("sauerkraut")), 1,
-                    "Lid must forward collection");
+            PreservingBlockEntity barrel = test.getBlockEntity(POS);
+            test.assertTrue(barrel.wine().isOf(item("beer")), "Lid must forward brewing input");
             test.assertEquals(test.getBlockState(POS.add(1, 0, 0)).get(
-                    farmerdelight.processing.FermentationBarrelPartBlock.STAGE), 0,
-                    "Part stage should reset with master");
+                    farmerdelight.processing.FermentationBarrelPartBlock.STAGE), 2,
+                    "Part must show stored beer");
             test.setBlockState(POS.up(2), Blocks.STONE);
             for (var cell : BlockPos.iterate(POS.add(-1, 0, -1), POS.add(1, 2, 1))) {
                 test.assertTrue(cell.equals(POS.up(2)) ? test.getBlockState(cell).isOf(Blocks.STONE)
@@ -890,7 +889,7 @@ public class HarvestKitGameTest implements FabricGameTest {
                     .value().craft(grid, world.getRegistryManager());
             test.assertTrue(must.isOf(item(name + "_must")) && must.getCount() == 1, "Must recipe: " + name);
             var input = new SingleStackRecipeInput(must);
-            var wine = recipes.getFirstMatch(PreservingRecipe.Method.FERMENTING.type(), input, world)
+            var wine = recipes.getFirstMatch(PreservingRecipe.Method.BREWING.type(), input, world)
                     .orElseThrow().value().craft(input, world.getRegistryManager());
             test.assertTrue(wine.isOf(item(name + "_wine")) && wine.getCount() == 3, "Wine yield: " + name);
             var food = wine.get(DataComponentTypes.FOOD);
@@ -1113,24 +1112,87 @@ public class HarvestKitGameTest implements FabricGameTest {
         });
     }
 
-    /**
-     * 连续操作发酵桶，验证查询进度不会重复消耗卷心菜，完成后只领到一份酸菜。
-     *
-     * @param test 框架提供的服务端测试上下文，不能为 null
-     */
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void barrelInputs(TestContext test) {
+        var player = test.createMockPlayer(GameMode.SURVIVAL);
+        test.setBlockState(POS, ModBlocks.FERMENTATION_BARREL);
+        PreservingBlockEntity barrel = test.getBlockEntity(POS);
+        var menu = new BarrelScreenHandler(1, player.getInventory(), barrel);
+        var cabbage = ModItems.CABBAGE.get().getDefaultStack();
+        player.getInventory().setStack(9, cabbage);
+        test.assertTrue(!menu.getSlot(0).canInsert(cabbage) && menu.quickMove(player, 2).isEmpty(),
+                "Brewing slot accepted food");
+        player.setStackInHand(Hand.MAIN_HAND, cabbage.copy());
+        test.useBlock(POS, player);
+        test.assertEquals(player.getInventory().count(ModItems.CABBAGE.get()), 2, "Brewing lid took cabbage");
+        test.setBlockState(POS, ModBlocks.FOOD_FERMENTATION_BARREL);
+        PreservingBlockEntity food = test.getBlockEntity(POS);
+        var fermentation = new FermentationScreenHandler(2, player.getInventory(), food);
+        test.assertTrue(!fermentation.getSlot(0).canInsert(Items.WHEAT.getDefaultStack()), "Food barrel accepted wheat");
+        fermentation.quickMove(player, 2);
+        test.assertEquals(fermentation.amount(), 1, "Food barrel did not start");
+        fermentation.quickMove(player, 0);
+        test.assertEquals(player.getInventory().count(ModItems.CABBAGE.get()), 2, "Cancellation lost cabbage");
+        test.assertTrue(!fermentation.getSlot(1).hasStack(), "Cancellation exposed a duplicate");
+        test.complete();
+    }
+
     @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 1300)
     public void fermentOnce(TestContext test) {
         var player = test.createMockPlayer(GameMode.SURVIVAL);
-        test.setBlockState(POS, ModBlocks.FERMENTATION_BARREL);
-        player.setStackInHand(Hand.MAIN_HAND, new ItemStack(ModItems.CABBAGE.get(), 2));
-        test.useBlock(POS, player);
-        test.useBlock(POS, player);
-        test.assertEquals(player.getMainHandStack().getCount(), 1, "A batch must take one item");
-        // 发酵需 1200 游戏刻，延后一轮方块刻再领取，避免与完成回调同刻。
+        test.setBlockState(POS, ModBlocks.FOOD_FERMENTATION_BARREL);
+        PreservingBlockEntity barrel = test.getBlockEntity(POS);
+        var menu = new FermentationScreenHandler(1, player.getInventory(), barrel);
+        player.getInventory().setStack(9, new ItemStack(ModItems.CABBAGE.get(), 2));
+        menu.quickMove(player, 2);
+        test.assertEquals(player.getInventory().count(ModItems.CABBAGE.get()), 0, "Input duplicated");
+        test.assertEquals(menu.amount(), 2, "Batch size");
+        player.getInventory().offerOrDrop(menu.getSlot(0).takeStack(1));
+        test.assertEquals(menu.amount(), 1, "Partial withdrawal cancelled the batch");
         test.runAtTick(1220, () -> {
-            test.useBlock(POS, player);
+            test.assertTrue(!menu.getSlot(0).canInsert(ModItems.CABBAGE.get().getDefaultStack()), "Output overwritten");
+            menu.quickMove(player, 1);
+            test.assertTrue(menu.quickMove(player, 1).isEmpty(), "Collected twice");
             test.assertEquals(player.getInventory().count(item("sauerkraut")), 1, "One finished serving");
             test.assertEquals(player.getInventory().count(ModItems.CABBAGE.get()), 1, "Incorrect input consumption");
+            test.complete();
+        });
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 1300)
+    public void fermentationBatchYield(TestContext test) {
+        var player = test.createMockPlayer(GameMode.SURVIVAL);
+        test.setBlockState(POS, ModBlocks.FOOD_FERMENTATION_BARREL);
+        PreservingBlockEntity barrel = test.getBlockEntity(POS);
+        var menu = new FermentationScreenHandler(1, player.getInventory(), barrel);
+        player.getInventory().setStack(9, new ItemStack(item("soybean"), 3));
+        menu.quickMove(player, 2);
+        player.getInventory().setStack(9, new ItemStack(item("soybean"), 2));
+        menu.quickMove(player, 2);
+        test.assertEquals(menu.amount(), 5, "Batch did not merge");
+        test.runAtTick(1220, () -> {
+            menu.quickMove(player, 1);
+            test.assertEquals(player.getInventory().count(item("fermented_beans")), 5, "Expected beans, not soy sauce");
+            test.complete();
+        });
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 1300)
+    public void fermentationOutputCapacity(TestContext test) {
+        var player = test.createMockPlayer(GameMode.SURVIVAL);
+        test.setBlockState(POS, ModBlocks.FOOD_FERMENTATION_BARREL);
+        PreservingBlockEntity barrel = test.getBlockEntity(POS);
+        var menu = new FermentationScreenHandler(1, player.getInventory(), barrel);
+        var beans = item("fermented_beans");
+        int capacity = item("soy_sauce").getDefaultStack().getMaxCount() / 2;
+        player.getInventory().setStack(9, new ItemStack(beans, capacity + 1));
+        menu.quickMove(player, 2);
+        test.assertEquals(menu.amount(), capacity, "Output would overflow");
+        test.assertEquals(player.getInventory().count(beans), 1, "Excess input lost");
+        test.assertTrue(menu.quickMove(player, 2).isEmpty(), "Full batch accepted more input");
+        test.runAtTick(1220, () -> {
+            menu.quickMove(player, 1);
+            test.assertEquals(player.getInventory().count(item("soy_sauce")), capacity * 2, "Incorrect recipe yield");
             test.complete();
         });
     }
@@ -1278,16 +1340,18 @@ public class HarvestKitGameTest implements FabricGameTest {
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void breakDuringPreservation(TestContext test) {
         var player = test.createMockPlayer(GameMode.SURVIVAL);
-        test.setBlockState(POS, ModBlocks.FERMENTATION_BARREL);
-        player.setStackInHand(Hand.MAIN_HAND, item("cucumber").getDefaultStack());
-        test.useBlock(POS, player);
-        test.assertTrue(player.getMainHandStack().isEmpty(), "Input was not taken");
+        test.setBlockState(POS, ModBlocks.FOOD_FERMENTATION_BARREL);
+        PreservingBlockEntity barrel = test.getBlockEntity(POS);
+        var menu = new FermentationScreenHandler(1, player.getInventory(), barrel);
+        player.getInventory().setStack(9, item("cucumber").getDefaultStack());
+        menu.quickMove(player, 2);
+        test.assertTrue(player.getInventory().getStack(9).isEmpty(), "Input was not taken");
         // 等首次 20 刻进度更新后再保存，避免只验证刚投料时的初始值。
         test.runAtTick(25, () -> {
             var lookup = test.getWorld().getRegistryManager();
             var batch = test.getBlockEntity(POS);
             var saved = batch.createNbt(lookup);
-            var restored = ModBlocks.FERMENTATION_BARREL.createBlockEntity(batch.getPos(), batch.getCachedState());
+            var restored = ModBlocks.FOOD_FERMENTATION_BARREL.createBlockEntity(batch.getPos(), batch.getCachedState());
             restored.read(saved, lookup);
             test.assertEquals(restored.createNbt(lookup), saved, "Round-trip must preserve remaining time and items");
             test.setBlockState(POS, Blocks.AIR);
@@ -1352,6 +1416,48 @@ public class HarvestKitGameTest implements FabricGameTest {
                     "Automatic churn did not produce sorbet");
             test.complete();
         });
+    }
+
+    /**
+     * 检查每种冰淇淋浆都能在冰桶中制成同口味的甜点，食用后返还碗。
+     *
+     * @param test 框架提供的服务端测试上下文，不能为 null
+     */
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void iceCreamFlavors(TestContext test) {
+        var world = test.getWorld();
+        var player = test.createMockPlayer(GameMode.SURVIVAL);
+        record Flavor(String id, Item first, Item second) {}
+        for (var sample : List.of(
+                new Flavor("berry", item("blueberry"), Items.SUGAR),
+                new Flavor("mint", item("mint"), Items.COCOA_BEANS),
+                new Flavor("grape", item("grape"), Items.SUGAR),
+                new Flavor("watermelon", Items.MELON_SLICE, Items.SUGAR),
+                new Flavor("matcha_red_bean", item("tea"), item("red_bean")),
+                new Flavor("coffee_cookie", item("roasted_coffee"), Items.COOKIE),
+                new Flavor("salted_honey", item("sea_salt"), Items.HONEY_BOTTLE),
+                new Flavor("ube", item("ube"), Items.SUGAR),
+                new Flavor("chorus", Items.CHORUS_FRUIT, Items.SUGAR),
+                new Flavor("sweet_corn", item("corn"), Items.SUGAR))) {
+            String flavor = sample.id();
+            var grid = CraftingRecipeInput.create(2, 2, List.of(item("cream").getDefaultStack(),
+                    sample.first().getDefaultStack(), sample.second().getDefaultStack(), Items.BOWL.getDefaultStack()));
+            var crafting = world.getRecipeManager().getFirstMatch(RecipeType.CRAFTING, grid, world)
+                    .orElseThrow().value();
+            var mix = crafting.craft(grid, world.getRegistryManager());
+            test.assertTrue(mix.isOf(item(flavor + "_mix")) && mix.getCount() == 1, "Mix: " + flavor);
+            if (sample.second() == Items.HONEY_BOTTLE) {
+                test.assertTrue(crafting.getRemainder(grid).get(2).isOf(Items.GLASS_BOTTLE), "Missing honey bottle");
+            }
+            var input = new SingleStackRecipeInput(mix);
+            var recipe = world.getRecipeManager().getFirstMatch(PreservingRecipe.Method.CHURNING.type(), input, world)
+                    .orElseThrow().value();
+            var serving = recipe.craft(input, world.getRegistryManager());
+            test.assertEquals(recipe.getCookingTime(), 100, "Churn time: " + flavor);
+            test.assertTrue(serving.isOf(item(flavor + "_ice_cream")) && serving.getCount() == 1, flavor);
+            test.assertTrue(serving.finishUsing(world, player).isOf(Items.BOWL), "Missing bowl: " + flavor);
+        }
+        test.complete();
     }
 
     /**

@@ -1,0 +1,6 @@
+{
+  "parent": "harvestkit:block/template_food_fermentation_barrel",
+  "textures": {
+    "seal": "harvestkit:block/fermentation_sash_1"
+  }
+}
