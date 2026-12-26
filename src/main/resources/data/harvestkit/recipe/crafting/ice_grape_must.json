@@ -1,0 +1,34 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "harvestkit:grape"
+    },
+    {
+      "item": "harvestkit:grape"
+    },
+    {
+      "item": "harvestkit:grape"
+    },
+    {
+      "item": "harvestkit:grape"
+    },
+    {
+      "item": "harvestkit:grape"
+    },
+    {
+      "item": "harvestkit:grape"
+    },
+    {
+      "item": "minecraft:sugar"
+    },
+    {
+      "item": "minecraft:ice"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:ice_grape_must",
+    "count": 1
+  }
+}

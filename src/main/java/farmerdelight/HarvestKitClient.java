@@ -40,6 +40,9 @@ public final class HarvestKitClient implements ClientModInitializer {
         }
         // 风干架是镂空木质框架，同理
         BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.DRYING_RACK, RenderLayer.getCutout());
+        net.minecraft.client.gui.screen.ingame.HandledScreens.register(
+                farmerdelight.processing.BarrelScreenHandler.TYPE, farmerdelight.processing.BarrelScreen::new);
+        PreservingBlockEntityRenderer.registerModels();
         BlockEntityRendererRegistry.register(ModBlocks.PRESERVING, PreservingBlockEntityRenderer::new);
         BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.TRELLIS, RenderLayer.getCutout());
         // 派不是满格方块，透明边必须走 cutout，否则侧面会裁成黑洞。

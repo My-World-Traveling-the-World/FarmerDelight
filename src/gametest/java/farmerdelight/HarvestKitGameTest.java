@@ -8,6 +8,11 @@ import farmerdelight.crop.TallCropBlock;
 import farmerdelight.crop.TrellisCropBlock;
 import farmerdelight.food.DishBlock;
 import farmerdelight.food.DishItem;
+import farmerdelight.processing.DryingRackBlock;
+import farmerdelight.processing.PreservingBlockEntity;
+import farmerdelight.processing.BarrelScreenHandler;
+import farmerdelight.processing.FermentationBarrelBlock;
+import farmerdelight.processing.FermentationBarrelPartBlock;
 import farmerdelight.processing.PreservingRecipe;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Block;
@@ -16,6 +21,7 @@ import net.minecraft.block.CropBlock;
 import net.minecraft.block.LeveledCauldronBlock;
 import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.component.DataComponentTypes;
+import net.minecraft.entity.effect.StatusEffectCategory;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.item.BoneMealItem;
@@ -159,7 +165,7 @@ public class HarvestKitGameTest implements FabricGameTest {
         var recipes = world.getRecipeManager();
         var ours = recipes.values().stream().filter(r -> r.id().getNamespace().equals("harvestkit")).toList();
         // 用当前内置配方总数检查是否有资源漏装；下方的匹配检查还会考虑其他命名空间。
-        test.assertEquals(ours.size(), 376, "Recipe count");
+        test.assertEquals(ours.size(), 382, "Recipe count");
         var pork = new SingleStackRecipeInput(Items.PORKCHOP.getDefaultStack());
         var lunch = recipes.getFirstMatch(PreservingRecipe.Method.SMOKE_CURING.type(), pork, world).orElseThrow();
         test.assertTrue(lunch.value().craft(pork, world.getRegistryManager()).isOf(item("luncheon_meat")),
@@ -831,11 +837,15 @@ public class HarvestKitGameTest implements FabricGameTest {
                     "Missing barrel cell: " + cell);
         }
         player.setStackInHand(Hand.MAIN_HAND, ModItems.CABBAGE.get().getDefaultStack());
-        test.useBlock(POS, player);
+        test.useBlock(POS.east(), player);
+        test.assertTrue(!player.getMainHandStack().isEmpty(), "Body click must not load an ingredient");
+        BlockPos lid = test.getAbsolutePos(POS.up(2));
+        test.useBlock(POS.up(2), player, new BlockHitResult(Vec3d.ofCenter(lid), Direction.UP, lid, false));
         test.runAtTick(1220, () -> {
-            test.useBlock(POS.add(1, 2, 0), player);
+            BlockPos edge = test.getAbsolutePos(POS.add(1, 2, 0));
+            test.useBlock(POS.add(1, 2, 0), player, new BlockHitResult(Vec3d.ofCenter(edge), Direction.UP, edge, false));
             test.assertEquals(player.getInventory().count(item("sauerkraut")), 1,
-                    "Side of barrel must forward collection");
+                    "Lid must forward collection");
             test.assertEquals(test.getBlockState(POS.add(1, 0, 0)).get(
                     farmerdelight.processing.FermentationBarrelPartBlock.STAGE), 0,
                     "Part stage should reset with master");
@@ -861,6 +871,246 @@ public class HarvestKitGameTest implements FabricGameTest {
         test.setBlockState(POS, Blocks.AIR);
         test.assertTrue(test.getBlockState(POS.east()).isOf(Blocks.STONE), "Old barrel removed neighbor");
         test.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void grapeWineRecipes(TestContext test) {
+        var world = test.getWorld();
+        var recipes = world.getRecipeManager();
+        var extras = java.util.Map.of("grape", Items.AIR, "rose_grape", Items.ROSE_BUSH,
+                "ice_grape", Items.ICE, "berry_grape", Items.SWEET_BERRIES);
+        extras.forEach((name, extra) -> {
+            List<ItemStack> ingredients = new ArrayList<>();
+            for (int i = 0; i < 6; i++) ingredients.add(item("grape").getDefaultStack());
+            ingredients.add(Items.SUGAR.getDefaultStack());
+            ingredients.add(extra.getDefaultStack());
+            ingredients.add(ItemStack.EMPTY);
+            var grid = CraftingRecipeInput.create(3, 3, ingredients);
+            var must = recipes.getFirstMatch(RecipeType.CRAFTING, grid, world).orElseThrow()
+                    .value().craft(grid, world.getRegistryManager());
+            test.assertTrue(must.isOf(item(name + "_must")) && must.getCount() == 1, "Must recipe: " + name);
+            var input = new SingleStackRecipeInput(must);
+            var wine = recipes.getFirstMatch(PreservingRecipe.Method.FERMENTING.type(), input, world)
+                    .orElseThrow().value().craft(input, world.getRegistryManager());
+            test.assertTrue(wine.isOf(item(name + "_wine")) && wine.getCount() == 3, "Wine yield: " + name);
+            var food = wine.get(DataComponentTypes.FOOD);
+            test.assertTrue(food != null && food.effects().stream().noneMatch(entry ->
+                    entry.effect().getEffectType().value().getCategory() == StatusEffectCategory.HARMFUL),
+                    "Wine has a harmful effect: " + name);
+        });
+        test.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 1300)
+    public void barrelLegacyWineDuringFermentation(TestContext test) {
+        var player = test.createMockPlayer(GameMode.SURVIVAL);
+        test.setBlockState(POS, ModBlocks.FERMENTATION_BARREL);
+        PreservingBlockEntity barrel = test.getBlockEntity(POS);
+        var lookup = test.getWorld().getRegistryManager();
+        var legacy = barrel.createNbt(lookup);
+        legacy.put("Stack", item("grape_wine").getDefaultStack().encodeAllowEmpty(lookup));
+        barrel.read(legacy, lookup);
+        var menu = new BarrelScreenHandler(1, player.getInventory(), barrel);
+        test.assertEquals(menu.amount(), 1, "Legacy wine disappeared");
+        test.assertTrue(!menu.getSlot(0).hasStack(), "Old wine must not be directly collectible");
+        player.setStackInHand(Hand.MAIN_HAND, item("grape_must").getDefaultStack());
+        test.useBlock(POS, player);
+        player.setStackInHand(Hand.MAIN_HAND, Items.GLASS_BOTTLE.getDefaultStack());
+        test.useBlock(POS, player);
+        test.runAtTick(50, () -> {
+            test.assertEquals(menu.amount(), 0, "Previous wine was not bottled while fermenting");
+            test.assertTrue(menu.getSlot(1).getStack().isOf(item("grape_wine")), "Legacy bottle lost");
+            test.assertTrue(menu.getSlot(0).getStack().isOf(item("grape_must")), "Pour interrupted fermentation");
+        });
+        test.runAtTick(1220, () -> {
+            test.assertEquals(menu.amount(), 3, "Expected one new batch");
+            test.complete();
+        });
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 5000)
+    public void wineBarrelCapacity(TestContext test) {
+        var player = test.createMockPlayer(GameMode.SURVIVAL);
+        test.setBlockState(POS, ModBlocks.FERMENTATION_BARREL);
+        PreservingBlockEntity barrel = test.getBlockEntity(POS);
+        var menu = new BarrelScreenHandler(1, player.getInventory(), barrel);
+        var must = item("grape_must");
+        var wine = item("grape_wine");
+        player.setStackInHand(Hand.MAIN_HAND, must.getDefaultStack());
+        test.useBlock(POS, player);
+        player.getInventory().setStack(9, new ItemStack(must, 4));
+        for (int batch = 1; batch <= 4; batch++) {
+            int expected = batch * 3;
+            test.runAtTick(batch * 1220L, () -> {
+                test.assertEquals(menu.amount(), expected, "Stored bottles after fermentation");
+                test.assertTrue(barrel.wine().isOf(wine), "Stored wine type");
+                test.assertTrue(!menu.getSlot(0).canInsert(item("ice_grape_must").getDefaultStack()),
+                        "Cannot mix wines in a partially filled barrel");
+                if (expected < 12) {
+                    menu.quickMove(player, 2);
+                    test.assertEquals(menu.amount(), expected, "New batch replaced existing wine");
+                } else {
+                    test.assertTrue(menu.quickMove(player, 2).isEmpty(), "Full barrel accepted more must");
+                    test.assertEquals(player.getInventory().count(must), 1, "Rejected batch consumed an ingredient");
+                    player.setStackInHand(Hand.MAIN_HAND, Items.GLASS_BOTTLE.getDefaultStack());
+                    test.useBlock(POS, player);
+                }
+            });
+        }
+        test.runAtTick(4930, () -> {
+            test.assertEquals(menu.amount(), 11, "One pour should consume one serving");
+            test.assertTrue(menu.getSlot(1).getStack().isOf(wine), "Wrong wine dispensed");
+            test.assertTrue(!menu.getSlot(0).canInsert(must.getDefaultStack()), "Too little room for a whole batch");
+            var lookup = test.getWorld().getRegistryManager();
+            var restored = ModBlocks.FERMENTATION_BARREL.createBlockEntity(barrel.getPos(), barrel.getCachedState());
+            restored.read(barrel.createNbt(lookup), lookup);
+            test.assertTrue(restored.wine().isOf(wine) && restored.wine().getCount() == 11, "Stored wine lost on load");
+            menu.quickMove(player, 1);
+            test.assertEquals(player.getInventory().count(wine), 1, "Filled bottle pickup failed");
+            test.assertEquals(menu.amount(), 11, "Bottle pickup charged twice");
+            test.complete();
+        });
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void barrelFacing(TestContext test) {
+        var player = test.createMockPlayer(GameMode.SURVIVAL);
+        for (Direction front : Direction.Type.HORIZONTAL) {
+            player.setYaw(front.getOpposite().asRotation());
+            player.setStackInHand(Hand.MAIN_HAND, ModBlocks.FERMENTATION_BARREL.asItem().getDefaultStack());
+            test.useStackOnBlock(player, player.getMainHandStack(), POS.down(), Direction.UP);
+            BlockPos tap = POS.offset(front);
+            var state = test.getBlockState(tap);
+            test.assertEquals(state.get(FermentationBarrelPartBlock.PART), 3, "Spout location " + front);
+            for (var cell : BlockPos.iterate(POS.add(-1, 0, -1), POS.add(1, 2, 1))) {
+                test.assertEquals(test.getBlockState(cell).get(FermentationBarrelBlock.FACING), front,
+                        "Inconsistent direction at " + cell);
+            }
+            var world = test.getWorld();
+            var actual = test.getAbsolutePos(tap);
+            var point = Vec3d.ofCenter(actual).add(Vec3d.of(front.getVector()).multiply(.39)).add(0, -.25, 0);
+            var start = point.add(Vec3d.of(front.getVector()).multiply(.3));
+            test.assertTrue(state.getOutlineShape(world, actual).raycast(start, point, actual) == null,
+                    "Empty tray obstructed " + front);
+            player.setStackInHand(Hand.MAIN_HAND, Items.GLASS_BOTTLE.getDefaultStack());
+            test.useBlock(tap, player);
+            test.assertTrue(player.getMainHandStack().isEmpty(), "Bottle not placed " + front);
+            test.assertTrue(state.getOutlineShape(world, actual).raycast(start, point, actual) != null,
+                    "Bottle missing from outline " + front);
+            test.useBlock(tap, player);
+            test.assertEquals(player.getInventory().count(Items.GLASS_BOTTLE), 1, "Pickup failed " + front);
+            player.getInventory().clear();
+            test.setBlockState(tap.up(), Blocks.AIR);
+            for (var cell : BlockPos.iterate(POS.add(-1, 0, -1), POS.add(1, 2, 1))) {
+                test.assertTrue(test.getBlockState(cell).isAir(), "Orphaned barrel part at " + cell);
+            }
+        }
+        test.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 1400)
+    public void barrelTapSwap(TestContext test) {
+        var player = test.createMockPlayer(GameMode.SURVIVAL);
+        player.setYaw(Direction.WEST.asRotation());
+        player.setStackInHand(Hand.MAIN_HAND, ModBlocks.FERMENTATION_BARREL.asItem().getDefaultStack());
+        test.useStackOnBlock(player, player.getMainHandStack(), POS.down(), Direction.UP);
+        PreservingBlockEntity barrel = test.getBlockEntity(POS);
+        var menu = new BarrelScreenHandler(1, player.getInventory(), barrel);
+        player.getInventory().setStack(9, item("grape_must").getDefaultStack());
+        menu.quickMove(player, 2);
+        player.setStackInHand(Hand.MAIN_HAND, new ItemStack(Items.GLASS_BOTTLE, 4));
+        test.useBlock(POS.west(), player);
+        test.assertEquals(player.getMainHandStack().getCount(), 4, "Body click should not consume a bottle");
+        test.useBlock(POS.east(), player);
+        test.useBlock(POS.east(), player);
+        test.assertEquals(player.getMainHandStack().getCount(), 3, "Repeated clicks must not remove an empty bottle");
+        for (int i = 1; i <= 3; i++) {
+            int expected = i;
+            test.runAtTick(1210 + 50L * i, () -> {
+                test.useBlock(POS.east(), player);
+                test.assertEquals(player.getInventory().count(item("grape_wine")), expected, "One bottle per click");
+                test.assertEquals(menu.amount(), 3 - expected, "Wrong remaining wine");
+                test.assertEquals(player.getMainHandStack().getCount(), Math.max(1, 3 - expected), "Wrong bottle cost");
+                if (expected == 3) {
+                    test.assertTrue(menu.getSlot(1).getStack().isEmpty(), "Last serving consumed an extra bottle");
+                    test.complete();
+                }
+            });
+        }
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 1300)
+    public void barrelRequiresBottle(TestContext test) {
+        var player = test.createMockPlayer(GameMode.SURVIVAL);
+        player.setStackInHand(Hand.MAIN_HAND, ModBlocks.FERMENTATION_BARREL.asItem().getDefaultStack());
+        test.useStackOnBlock(player, player.getMainHandStack(), POS.down(), Direction.UP);
+        PreservingBlockEntity barrel = test.getBlockEntity(POS);
+        var menu = new BarrelScreenHandler(1, player.getInventory(), barrel);
+        player.getInventory().setStack(9, new ItemStack(Items.WHEAT, 2));
+        menu.quickMove(player, 2);
+        test.assertEquals(player.getInventory().count(Items.WHEAT), 1, "GUI must take one ingredient");
+        test.assertTrue(!menu.getSlot(0).canInsert(Items.WHEAT.getDefaultStack()), "Batch already occupied");
+        test.runAtTick(1220, () -> {
+            test.useBlock(POS.east(), player);
+            test.assertEquals(player.getInventory().count(item("beer")), 0, "Cannot take loose beer");
+            test.assertTrue(menu.getSlot(0).getStack().isEmpty(), "Unbottled beer leaked into GUI");
+            player.setStackInHand(Hand.MAIN_HAND, new ItemStack(Items.GLASS_BOTTLE, 2));
+            test.useBlock(POS.north(), player);
+            test.assertEquals(player.getMainHandStack().getCount(), 1, "Only one bottle may be placed");
+            test.assertTrue(!menu.getSlot(1).canTakeItems(player), "Cannot remove bottle during pour");
+            var lookup = test.getWorld().getRegistryManager();
+            var saved = barrel.createNbt(lookup);
+            var restored = ModBlocks.FERMENTATION_BARREL.createBlockEntity(barrel.getPos(), barrel.getCachedState());
+            restored.read(saved, lookup);
+            test.assertEquals(restored.createNbt(lookup), saved, "Must persist a running pour");
+        });
+        test.runAtTick(1265, () -> {
+            test.assertTrue(menu.getSlot(1).getStack().isOf(item("beer")), "Tap must fill bottle");
+            player.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
+            test.useBlock(POS.north(), player);
+            test.assertEquals(player.getInventory().count(item("beer")), 1, "Collect at tap");
+            test.assertTrue(menu.getSlot(1).getStack().isEmpty(), "Bottle still present after pickup");
+            test.complete();
+        });
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 1300)
+    public void barrelMenuCollection(TestContext test) {
+        var player = test.createMockPlayer(GameMode.SURVIVAL);
+        test.setBlockState(POS, ModBlocks.FERMENTATION_BARREL);
+        PreservingBlockEntity barrel = test.getBlockEntity(POS);
+        var menu = new BarrelScreenHandler(1, player.getInventory(), barrel);
+        player.getInventory().setStack(9, Items.GLASS_BOTTLE.getDefaultStack());
+        player.getInventory().setStack(10, Items.HONEY_BOTTLE.getDefaultStack());
+        menu.quickMove(player, 2);
+        menu.quickMove(player, 3);
+        test.runAtTick(1206, () -> test.expectItemsAt(Items.GLASS_BOTTLE, POS.north(2), 2, 1));
+        test.runAtTick(1250, () -> {
+            menu.quickMove(player, 1);
+            test.assertEquals(player.getInventory().count(item("mead")), 1, "Missing mead in inventory");
+            test.assertTrue(menu.quickMove(player, 1).isEmpty(), "Collected a second bottle");
+            test.assertTrue(menu.getSlot(0).canInsert(Items.WHEAT.getDefaultStack()), "Barrel still occupied");
+            test.complete();
+        });
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 1300)
+    public void preloadedBottle(TestContext test) {
+        var player = test.createMockPlayer(GameMode.SURVIVAL);
+        test.setBlockState(POS, ModBlocks.FERMENTATION_BARREL);
+        PreservingBlockEntity barrel = test.getBlockEntity(POS);
+        var menu = new BarrelScreenHandler(1, player.getInventory(), barrel);
+        player.getInventory().setStack(9, Items.GLASS_BOTTLE.getDefaultStack());
+        menu.quickMove(player, 2);
+        player.setStackInHand(Hand.MAIN_HAND, item("grape_must").getDefaultStack());
+        test.useBlock(POS, player);
+        test.runAtTick(1220, () -> {
+            test.assertTrue(menu.quickMove(player, 1).isEmpty(), "Pour lock bypassed");
+            test.setBlockState(POS, Blocks.AIR);
+            test.expectItemsAt(Items.GLASS_BOTTLE, POS, 2, 1);
+            test.dontExpectItemAt(item("grape_wine"), POS, 2);
+            test.complete();
+        });
     }
 
     /**
@@ -901,14 +1151,101 @@ public class HarvestKitGameTest implements FabricGameTest {
         test.assertEquals(player.getInventory().count(ModItems.TOMATO.get()), 1, "Cancel should return input");
         player.setSneaking(false);
         test.useBlock(POS, player);
-        farmerdelight.processing.PreservingBlockEntity rack = test.getBlockEntity(POS);
-        test.assertTrue(rack.displayStack().isOf(ModItems.TOMATO.get()), "Rack must show tomato");
+        PreservingBlockEntity rack = test.getBlockEntity(POS);
+        test.assertTrue(rack.displayStack(0).isOf(ModItems.TOMATO.get()), "Rack must show tomato");
         test.runAtTick(620, () -> {
-            test.assertTrue(rack.displayStack().isOf(item("dried_tomato")), "Rack must show result");
+            test.assertTrue(rack.displayStack(0).isOf(item("dried_tomato")), "Rack must show result");
             test.useBlock(POS, player);
-            test.assertTrue(rack.displayStack().isEmpty(), "Rack must clear after pickup");
+            test.assertTrue(rack.displayStack(0).isEmpty(), "Rack must clear after pickup");
             test.assertEquals(player.getInventory().count(item("dried_tomato")), 1,
                     "Drying rack should finish automatically");
+            test.complete();
+        });
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 750)
+    public void stackDryingTrays(TestContext test) {
+        var player = test.createMockPlayer(GameMode.SURVIVAL);
+        test.setBlockState(POS, ModBlocks.DRYING_RACK);
+        PreservingBlockEntity rack = test.getBlockEntity(POS);
+        var pos = test.getAbsolutePos(POS);
+        var top = new BlockHitResult(Vec3d.ofBottomCenter(pos).add(0, 1, 0), Direction.UP, pos, false);
+        player.setStackInHand(Hand.MAIN_HAND, new ItemStack(item("grape"), 5));
+        for (int i = 0; i < 5; i++) test.useBlock(POS, player);
+        test.assertEquals(player.getMainHandStack().getCount(), 1, "Fifth input must stay in hand");
+        for (int i = 0; i < 4; i++) test.assertTrue(rack.displayStack(i).isOf(item("grape")), "Lower tray");
+
+        test.runAtTick(60, () -> {
+            player.setStackInHand(Hand.MAIN_HAND, new ItemStack(ModBlocks.DRYING_RACK, 2));
+            test.useBlock(POS, player, new BlockHitResult(Vec3d.ofCenter(pos), Direction.UP, pos, false));
+            test.assertEquals(test.getBlockState(POS).get(DryingRackBlock.LAYERS), 2, "Second layer");
+            test.assertEquals(player.getMainHandStack().getCount(), 1, "Stacking cost");
+            test.assertTrue(test.getBlockEntity(POS) == rack, "Stacking reset the batch");
+            test.useBlock(POS, player, top);
+            test.assertTrue(test.getBlockState(POS.up()).isOf(ModBlocks.DRYING_RACK), "Third tray above");
+            player.setStackInHand(Hand.MAIN_HAND, new ItemStack(item("brine"), 2));
+            test.useBlock(POS, player, top);
+            test.useBlock(POS, player, top);
+            player.setStackInHand(Hand.MAIN_HAND, new ItemStack(ModItems.TOMATO.get(), 2));
+            test.useBlock(POS, player, top);
+            test.useBlock(POS, player, top);
+            test.assertTrue(rack.displayStack(4).isOf(item("brine")) && rack.displayStack(7).isOf(ModItems.TOMATO.get()),
+                    "Upper tray must show mixed ingredients");
+
+            var lookup = test.getWorld().getRegistryManager();
+            var saved = rack.createNbt(lookup);
+            var restored = ModBlocks.DRYING_RACK.createBlockEntity(pos, rack.getCachedState());
+            restored.read(saved, lookup);
+            test.assertEquals(restored.createNbt(lookup), saved, "Save and reload all eight slots");
+        });
+        test.runAtTick(620, () -> {
+            test.assertTrue(rack.displayStack(0).isOf(item("raisins")) && rack.displayStack(4).isOf(item("brine")),
+                    "Second layer inherited first timer");
+            test.useBlock(POS, player);
+            test.assertEquals(player.getInventory().count(item("raisins")), 4, "Collect entire lower tray");
+            test.assertTrue(rack.displayStack(4).isOf(item("brine")), "Lower harvest changed upper tray");
+        });
+        test.runAtTick(680, () -> {
+            for (int i = 0; i < 4; i++) test.assertTrue(rack.displayStack(i).isEmpty(), "Lower tray not cleared");
+            test.assertTrue(rack.displayStack(4).isOf(item("sea_salt")) && rack.displayStack(7).isOf(item("dried_tomato")),
+                    "Upper tray did not finish");
+            test.useBlock(POS, player, top);
+            test.assertEquals(player.getInventory().count(item("sea_salt")), 8, "Lost multi-count outputs");
+            test.assertEquals(player.getInventory().count(item("dried_tomato")), 2, "Missing dried tomatoes");
+            test.complete();
+        });
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 720)
+    public void separateTraySlots(TestContext test) {
+        var player = test.createMockPlayer(GameMode.SURVIVAL);
+        test.setBlockState(POS, ModBlocks.DRYING_RACK.getDefaultState().with(DryingRackBlock.LAYERS, 2));
+        PreservingBlockEntity rack = test.getBlockEntity(POS);
+        var pos = test.getAbsolutePos(POS);
+        var east = new BlockHitResult(Vec3d.ofCenter(pos).add(.25, 0, -.25), Direction.UP, pos, false);
+        player.setStackInHand(Hand.MAIN_HAND, item("grape").getDefaultStack());
+        test.useBlock(POS, player);
+        test.runAtTick(80, () -> {
+            player.setStackInHand(Hand.MAIN_HAND, new ItemStack(item("tea"), 2));
+            test.useBlock(POS, player, east);
+            test.useBlock(POS, player);
+            player.setSneaking(true);
+            test.useBlock(POS, player, east);
+            player.setSneaking(false);
+            test.assertEquals(player.getInventory().count(item("tea")), 1, "Return one tea leaf");
+            player.getInventory().selectedSlot = 1;
+            test.assertTrue(player.getMainHandStack().isEmpty(), "Collect with an empty hand");
+            test.assertTrue(rack.displayStack(1).isEmpty() && rack.displayStack(2).isOf(item("tea")),
+                    "Cancel must target just one position");
+        });
+        test.runAtTick(620, () -> {
+            test.useBlock(POS, player);
+            test.assertEquals(player.getInventory().count(item("raisins")), 1, "Collect only ready items");
+            test.assertTrue(rack.displayStack(2).isOf(item("tea")), "Younger batch should still be drying");
+            test.getWorld().breakBlock(pos, true);
+            test.expectItemsAt(item("tea"), POS, 2, 1);
+            test.dontExpectItemAt(item("black_tea_leaves"), POS, 2);
+            test.expectItemsAt(ModBlocks.DRYING_RACK.asItem(), POS, 2, 2);
             test.complete();
         });
     }

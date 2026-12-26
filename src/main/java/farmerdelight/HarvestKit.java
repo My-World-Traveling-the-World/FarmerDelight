@@ -15,6 +15,7 @@ public final class HarvestKit implements ModInitializer {
     public void onInitialize() {
         PreservingRecipe.register();
         ModBlocks.register();
+        farmerdelight.processing.BarrelScreenHandler.register();
         ModCrops.register();
         ModItems.register();
         HarvestLoot.register();

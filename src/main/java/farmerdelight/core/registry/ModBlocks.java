@@ -1,6 +1,8 @@
 package farmerdelight.core.registry;
 
 import farmerdelight.crop.TrellisBlock;
+import farmerdelight.processing.DryingRackBlock;
+import farmerdelight.processing.FermentationBarrelBlock;
 import farmerdelight.processing.FermentationBarrelPartBlock;
 import farmerdelight.processing.PreservingBlock;
 import farmerdelight.processing.PreservingBlockEntity;
@@ -174,7 +176,11 @@ public final class ModBlocks {
         var settings = AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).pistonBehavior(PistonBehavior.BLOCK);
         // 只有木熏柜占满整格；其余设备要保留相邻方块露出的面。
         if (method != Method.SMOKE_CURING) settings.nonOpaque();
-        PreservingBlock block = Registry.register(Registries.BLOCK, id, new PreservingBlock(method, settings));
+        PreservingBlock block = Registry.register(Registries.BLOCK, id, switch (method) {
+            case DRYING -> new DryingRackBlock(settings);
+            case FERMENTING -> new FermentationBarrelBlock(settings);
+            default -> new PreservingBlock(method, settings);
+        });
         Registry.register(Registries.ITEM, id, new BlockItem(block, new Item.Settings()));
         return block;
     }

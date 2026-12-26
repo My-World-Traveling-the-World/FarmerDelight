@@ -1,13 +1,1 @@
-{
-  "variants": {
-    "stage=0": {
-      "model": "harvestkit:block/drying_rack_0"
-    },
-    "stage=1": {
-      "model": "harvestkit:block/drying_rack_1"
-    },
-    "stage=2": {
-      "model": "harvestkit:block/drying_rack_2"
-    }
-  }
-}
+{"variants":{"layers=1":{"model":"harvestkit:block/drying_rack_frame"},"layers=2":{"model":"harvestkit:block/drying_rack_double"}}}

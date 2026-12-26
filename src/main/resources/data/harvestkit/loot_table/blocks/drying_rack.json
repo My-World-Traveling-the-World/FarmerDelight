@@ -11,7 +11,22 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "harvestkit:drying_rack"
+          "name": "harvestkit:drying_rack",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": 2,
+              "conditions": [
+                {
+                  "condition": "minecraft:block_state_property",
+                  "block": "harvestkit:drying_rack",
+                  "properties": {
+                    "layers": "2"
+                  }
+                }
+              ]
+            }
+          ]
         }
       ]
     }

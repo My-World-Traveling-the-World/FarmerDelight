@@ -3,13 +3,11 @@ package farmerdelight.processing;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import farmerdelight.core.registry.ModBlocks;
 import farmerdelight.processing.PreservingRecipe.Method;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.BlockWithEntity;
-import net.minecraft.block.Blocks;
 import net.minecraft.block.ShapeContext;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -17,7 +15,6 @@ import net.minecraft.state.StateManager;
 import net.minecraft.state.property.IntProperty;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.util.shape.VoxelShape;
@@ -26,15 +23,9 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 /** 加工设备的外观和交互入口。方块状态只同步显示阶段，材料与进度由 {@link PreservingBlockEntity} 保存。 */
-public final class PreservingBlock extends BlockWithEntity {
+public class PreservingBlock extends BlockWithEntity {
     /** 模型阶段：0 为空闲，1 为加工中，2 为成品待领取。 */
     static final IntProperty STAGE = IntProperty.of("stage", 0, 2);
-    /** 风干架的立柱和横杆轮廓，坐标单位为 1/16 方块，保留框架中间的空隙。 */
-    private static final VoxelShape RACK = VoxelShapes.union(
-            createCuboidShape(0, 0, 2, 3, 2, 14), createCuboidShape(13, 0, 2, 16, 2, 14),
-            createCuboidShape(0, 1, 6, 3, 13, 10), createCuboidShape(13, 1, 6, 16, 13, 10),
-            createCuboidShape(0, 13, 6, 16, 15, 10), createCuboidShape(3, 0, 9, 13, 1.5, 11));
-    private static final VoxelShape RACK_TARGET = VoxelShapes.union(RACK, createCuboidShape(3, 2, 7, 13, 13, 9));
     /** 蒸笼的笼身和盖钮轮廓，坐标单位为 1/16 方块。 */
     private static final VoxelShape STEAMER = VoxelShapes.union(
             createCuboidShape(1, 0, 1, 15, 10, 15), createCuboidShape(6, 10, 6, 10, 12, 10));
@@ -73,7 +64,7 @@ public final class PreservingBlock extends BlockWithEntity {
      * @return 同时记录加工方式和方块设置的编解码器
      */
     @Override
-    protected MapCodec<PreservingBlock> getCodec() {
+    protected MapCodec<? extends PreservingBlock> getCodec() {
         return CODEC;
     }
 
@@ -109,20 +100,13 @@ public final class PreservingBlock extends BlockWithEntity {
      */
     @Override
     protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        // 风干架、蒸笼、冰桶和榨油机的模型未占满整格，分别使用各自的轮廓。
+        // 蒸笼、冰桶和榨油机的模型未占满整格，分别使用各自的轮廓。
         return switch (method) {
-            case DRYING -> RACK_TARGET;
             case STEAMING -> STEAMER;
             case CHURNING -> CHURN;
             case PRESSING -> PRESS;
-            case FERMENTING -> FermentationBarrelPartBlock.baseShape();
             default -> VoxelShapes.fullCube();
         };
-    }
-
-    @Override
-    protected VoxelShape getCollisionShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        return method == Method.DRYING ? RACK : super.getCollisionShape(state, world, pos, context);
     }
 
     /**
@@ -149,61 +133,10 @@ public final class PreservingBlock extends BlockWithEntity {
      */
     @Override
     protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
-        return useForwarded(world, pos, player, hit);
-    }
-
-    /** Receives an interaction forwarded from any barrel part. */
-    public ActionResult useForwarded(World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
-        // 客户端只反馈交互；仅服务端且实体仍存在时才能改动玩家物品和批次。
         if (world instanceof ServerWorld server && world.getBlockEntity(pos) instanceof PreservingBlockEntity batch) {
-            batch.interact(server, method, player);
+            batch.interact(server, method, player, 0);
         }
         return ActionResult.success(world.isClient);
-    }
-
-    @Override
-    public BlockState getPlacementState(ItemPlacementContext context) {
-        if (method != Method.FERMENTING) return super.getPlacementState(context);
-        World world = context.getWorld();
-        BlockPos base = context.getBlockPos();
-        for (int i = 0; i < 27; i++) {
-            BlockPos cell = base.add(FermentationBarrelPartBlock.offset(i));
-            BlockState part = i == FermentationBarrelPartBlock.MASTER ? getDefaultState()
-                    : ModBlocks.FERMENTATION_BARREL_PART.getDefaultState().with(FermentationBarrelPartBlock.PART, i);
-            if (world.isOutOfHeightLimit(cell) || !world.getWorldBorder().contains(cell)
-                    || !world.getBlockState(cell).isAir()
-                    || !world.canPlace(part, cell, ShapeContext.absent())) return null;
-        }
-        return getDefaultState();
-    }
-
-    @Override
-    public void onPlaced(World world, BlockPos pos, BlockState state, net.minecraft.entity.LivingEntity placer,
-                         net.minecraft.item.ItemStack itemStack) {
-        super.onPlaced(world, pos, state, placer, itemStack);
-        if (method != Method.FERMENTING || world.isClient) return;
-        for (int i = 0; i < 27; i++) {
-            if (i == FermentationBarrelPartBlock.MASTER) continue;
-            BlockPos cell = pos.add(FermentationBarrelPartBlock.offset(i));
-            if (!world.isAir(cell) || !world.setBlockState(cell, ModBlocks.FERMENTATION_BARREL_PART
-                    .getDefaultState().with(FermentationBarrelPartBlock.PART, i), Block.NOTIFY_ALL)) {
-                world.breakBlock(pos, !(placer instanceof PlayerEntity player && player.isCreative()));
-                return;
-            }
-        }
-    }
-
-    /** Only modify parts pointing to this base, including when loading older single-block barrels. */
-    static void updateParts(World world, BlockPos base, int stage) {
-        for (int i = 0; i < 27; i++) {
-            if (i == FermentationBarrelPartBlock.MASTER) continue;
-            BlockPos cell = base.add(FermentationBarrelPartBlock.offset(i));
-            BlockState part = world.getBlockState(cell);
-            if (part.isOf(ModBlocks.FERMENTATION_BARREL_PART) && part.get(FermentationBarrelPartBlock.PART) == i) {
-                world.setBlockState(cell, stage < 0 ? Blocks.AIR.getDefaultState() : part.with(STAGE, stage),
-                        Block.NOTIFY_ALL);
-            }
-        }
     }
 
     /**
@@ -232,11 +165,8 @@ public final class PreservingBlock extends BlockWithEntity {
     @Override
     protected void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState next, boolean moved) {
         // 同一设备切换阶段也会更新状态；只有服务端真正换掉方块时才掉落原料或成品。
-        if (!state.isOf(next.getBlock()) && !world.isClient && method == Method.FERMENTING) {
-            updateParts(world, pos, -1);
-        }
-        if (!state.isOf(next.getBlock()) && !world.isClient && world.getBlockEntity(pos) instanceof PreservingBlockEntity batch) {
-            dropStack(world, pos, batch.take());
+        if (!state.isOf(next.getBlock()) && world instanceof ServerWorld server && world.getBlockEntity(pos) instanceof PreservingBlockEntity batch) {
+            batch.dropContents(server);
         }
         super.onStateReplaced(state, world, pos, next, moved);
     }

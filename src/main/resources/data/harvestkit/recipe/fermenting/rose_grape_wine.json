@@ -1,0 +1,12 @@
+{
+  "type": "harvestkit:fermenting",
+  "category": "food",
+  "ingredient": {
+    "item": "harvestkit:rose_grape_must"
+  },
+  "cookingtime": 1200,
+  "result": {
+    "id": "harvestkit:rose_grape_wine",
+    "count": 3
+  }
+}

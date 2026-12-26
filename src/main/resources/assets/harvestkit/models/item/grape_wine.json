@@ -1,6 +1,1 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "harvestkit:item/grape_wine"
-  }
-}
+{"parent":"harvestkit:item/fermented_drink"}

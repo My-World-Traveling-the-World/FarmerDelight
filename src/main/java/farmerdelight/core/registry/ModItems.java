@@ -214,6 +214,9 @@ public final class ModItems {
         snack("cooked_dragon_meat", 8);
         ingredient("rose_hips");
         ingredient("grape_must");
+        ingredient("rose_grape_must");
+        ingredient("ice_grape_must");
+        ingredient("berry_grape_must");
         ingredient("dried_chorus");
         ingredient("chorus_sauce");
         ingredient("black_tea_leaves");
@@ -293,7 +296,10 @@ public final class ModItems {
         drink("ube_milk_tea", 4, null);
         drink("chorus_tea", 2, StatusEffects.SLOW_FALLING);
         drink("chorus_milk_tea", 4, ModEffects.COMFORT);
-        drink("grape_wine", 3, StatusEffects.NAUSEA);
+        drink("grape_wine", 3, null);
+        drink("rose_grape_wine", 3, null);
+        drink("ice_grape_wine", 3, null);
+        drink("berry_grape_wine", 3, null);
         drink("mead", 3, null);
         drink("beer", 3, StatusEffects.NAUSEA);
 

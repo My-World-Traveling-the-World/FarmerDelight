@@ -1,1 +1,1 @@
-{"variants":{"":{"model":"harvestkit:block/cask_4"}}}
+{"variants":{"facing=north":{"model":"harvestkit:block/cask_4","y":0},"facing=east":{"model":"harvestkit:block/cask_4","y":90},"facing=south":{"model":"harvestkit:block/cask_4","y":180},"facing=west":{"model":"harvestkit:block/cask_4","y":270}}}
