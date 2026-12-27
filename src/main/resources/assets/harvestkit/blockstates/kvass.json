@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "harvestkit:block/kvass",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "harvestkit:block/kvass",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "harvestkit:block/kvass",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "harvestkit:block/kvass",
+      "y": 270
+    }
+  }
+}

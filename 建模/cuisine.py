@@ -472,9 +472,15 @@ class Dish:
             .replace('},{"from"', '},\n{"from"')
         )
         path.write_text(text + "\n", encoding="utf8")
-        # Reuse the plated geometry and palette in inventory and in hand.
-        item = {"parent": "harvestkit:block/" + self.key}
-        (ASSETS / "models/item" / file).write_text(json.dumps(item, indent=2) + "\n", encoding="utf8")
+        # 物品栏和手持使用独立图标，摆放后的立体模型由方块状态引用。
+        item = {
+            "parent": "minecraft:item/generated",
+            "textures": {"layer0": "harvestkit:item/" + self.key},
+        }
+        item_path = ASSETS / "models/item" / file
+        # 已有图标引用正确时保留原文件，避免重建摆放模型改动手持资源。
+        if not item_path.exists() or json.loads(item_path.read_text("utf8")) != item:
+            item_path.write_text(json.dumps(item, indent=2) + "\n", encoding="utf8")
         variants = {}
         for turn, facing in enumerate(("north", "east", "south", "west")):
             variants["facing=" + facing] = {"model": "harvestkit:block/" + self.key, "y": turn * 90}

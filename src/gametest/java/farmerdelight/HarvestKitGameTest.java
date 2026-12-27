@@ -8,6 +8,7 @@ import farmerdelight.crop.TallCropBlock;
 import farmerdelight.crop.TrellisCropBlock;
 import farmerdelight.food.DishBlock;
 import farmerdelight.food.DishItem;
+import farmerdelight.food.PlaceableDrinkItem;
 import farmerdelight.processing.CoffeeMachineBlockEntity;
 import farmerdelight.processing.CoffeeMachineScreenHandler;
 import farmerdelight.processing.CoffeeRecipe;
@@ -61,7 +62,6 @@ import vectorwing.farmersdelight.common.block.entity.SkilletBlockEntity;
 import vectorwing.farmersdelight.common.crafting.CookingPotRecipe;
 import vectorwing.farmersdelight.common.crafting.CuttingBoardRecipe;
 import vectorwing.farmersdelight.common.crafting.CuttingBoardRecipeInput;
-import vectorwing.farmersdelight.common.item.DrinkableItem;
 import vectorwing.farmersdelight.common.registry.ModItems;
 import vectorwing.farmersdelight.common.registry.ModRecipeTypes;
 import vectorwing.farmersdelight.refabricated.inventory.ItemStackHandler;
@@ -152,8 +152,13 @@ public class HarvestKitGameTest implements FabricGameTest {
         var hit = new BlockHitResult(Vec3d.ofBottomCenter(pos), Direction.UP, pos.down(), false);
         test.setBlockState(POS.down(), Blocks.OAK_PLANKS);
         int placed = 0;
+        int drinks = 0;
+        // 餐食和饮品使用不同物品基类，共用同一套摆放和掉落检查。
         for (var food : farmerdelight.core.registry.ModItems.all()) {
-            if (!(food instanceof DishItem dish)) continue;
+            // 跳过没有摆放模型的普通食材和茶饮。
+            if (!(food instanceof DishItem || food instanceof PlaceableDrinkItem)) continue;
+            // 单独计数，避免新增饮品掩盖原有餐食缺失。
+            if (food instanceof PlaceableDrinkItem) drinks++;
             var id = Registries.ITEM.getId(food);
             var stack = new ItemStack(food, 2);
             test.assertTrue(stack.contains(DataComponentTypes.FOOD), "Meal lost food component: " + id);
@@ -163,7 +168,7 @@ public class HarvestKitGameTest implements FabricGameTest {
             var result = stack.useOnBlock(new ItemUsageContext(player, Hand.MAIN_HAND, hit));
             var state = world.getBlockState(pos);
             test.assertTrue(result.isAccepted() && stack.getCount() == 1, "Place one serving: " + id);
-            test.assertTrue(state.isOf(dish.getBlock()) && state.isOf(Registries.BLOCK.get(id))
+            test.assertTrue(state.getBlock() instanceof DishBlock && state.isOf(Registries.BLOCK.get(id))
                     && state.getBlock().asItem() == food, "Dish mapping: " + id);
             test.assertTrue(state.get(DishBlock.FACING) == player.getHorizontalFacing().getOpposite(), "Facing: " + id);
             test.assertTrue(!state.canPlaceAt(world, pos.up()), "Cannot stack dishes: " + id);
@@ -173,7 +178,9 @@ public class HarvestKitGameTest implements FabricGameTest {
             test.setBlockState(POS, Blocks.AIR);
             placed++;
         }
-        test.assertEquals(placed, 126, "Placeable dishes");
+        test.assertEquals(placed - drinks, 126, "Placeable dishes");
+        test.assertEquals(drinks, 60, "Placeable drinks");
+        test.assertEquals(player.getInventory().count(Items.GLASS_BOTTLE), 0, "Placement returned a bottle");
         test.assertEquals(player.getInventory().count(Items.BOWL), 0, "Placement returned an empty bowl");
         for (String slice : List.of("pineapple_pie_slice", "chorus_pie_slice")) {
             test.assertTrue(!(item(slice) instanceof DishItem) && !Registries.BLOCK.containsId(ModIdentifier.of(slice)),
@@ -203,6 +210,16 @@ public class HarvestKitGameTest implements FabricGameTest {
         test.assertTrue(remaining.isOf(item("lotus_pork_soup")) && remaining.getCount() == 1, "Soup stack");
         test.assertEquals(player.getInventory().count(Items.BOWL), 1, "One empty bowl");
         test.assertTrue(remaining.finishUsing(test.getWorld(), player).isOf(Items.BOWL), "Last serving");
+        // 满饱食度下仍能饮用，喝完最后一份才在手里留下玻璃瓶。
+        player.getHungerManager().setFoodLevel(20);
+        for (String id : List.of("latte", "beer")) {
+            var drink = item(id).getDefaultStack();
+            player.setStackInHand(Hand.MAIN_HAND, drink);
+            test.assertTrue(drink.use(test.getWorld(), player, Hand.MAIN_HAND).getResult().isAccepted()
+                    && drink.getUseAction() == net.minecraft.util.UseAction.DRINK, "Drink action: " + id);
+            player.stopUsingItem();
+            test.assertTrue(drink.finishUsing(test.getWorld(), player).isOf(Items.GLASS_BOTTLE), "Bottle: " + id);
+        }
         var snack = item("pickle_sandwich").getDefaultStack();
         test.assertTrue(snack.finishUsing(test.getWorld(), player).isEmpty(), "Snack returned a container");
         test.complete();
@@ -1031,7 +1048,7 @@ public class HarvestKitGameTest implements FabricGameTest {
             var input = recipe.getIngredients().getFirst().getMatchingStacks()[0];
             var result = recipe.craft(new SingleStackRecipeInput(input), world.getRegistryManager());
             test.assertTrue(results.add(result.getItem()), "Duplicate drink: " + entry.id());
-            test.assertTrue(result.isIn(drinks) && result.getItem() instanceof DrinkableItem
+            test.assertTrue(result.isIn(drinks) && result.getItem() instanceof PlaceableDrinkItem
                     && result.getRecipeRemainder().isOf(Items.GLASS_BOTTLE), "Drink container: " + entry.id());
             test.assertTrue(recipe.getCookingTime() % 20 == 0 && result.getCount() <= 3, "Batch: " + entry.id());
             var path = Registries.ITEM.getId(input.getItem()).getPath();
@@ -1869,7 +1886,7 @@ public class HarvestKitGameTest implements FabricGameTest {
             CoffeeMachineBlockEntity.tick(world, pos, world.getBlockState(pos), machine);
             var output = menu.getSlot(6).getStack();
             test.assertTrue(output.isOf(recipe.getResult(world.getRegistryManager()).getItem())
-                    && output.getItem() instanceof DrinkableItem, "Output " + entry.id());
+                    && output.getItem() instanceof PlaceableDrinkItem, "Output " + entry.id());
             // 每杯逐个核对真实掉落，蜂蜜拿铁需同时退还奶瓶和蜂蜜瓶。
             var returns = world.getEntitiesByClass(ItemEntity.class, new Box(pos).expand(1), drop -> true);
             if (output.isOf(item("latte")) || output.isOf(item("honey_latte"))) {

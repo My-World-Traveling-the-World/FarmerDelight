@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "harvestkit:block/tepache",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "harvestkit:block/tepache",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "harvestkit:block/tepache",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "harvestkit:block/tepache",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "harvestkit:block/americano",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "harvestkit:block/americano",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "harvestkit:block/americano",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "harvestkit:block/americano",
+      "y": 270
+    }
+  }
+}

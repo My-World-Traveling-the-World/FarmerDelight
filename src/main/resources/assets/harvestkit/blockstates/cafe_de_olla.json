@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "harvestkit:block/cafe_de_olla",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "harvestkit:block/cafe_de_olla",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "harvestkit:block/cafe_de_olla",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "harvestkit:block/cafe_de_olla",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "harvestkit:block/pour_over",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "harvestkit:block/pour_over",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "harvestkit:block/pour_over",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "harvestkit:block/pour_over",
+      "y": 270
+    }
+  }
+}

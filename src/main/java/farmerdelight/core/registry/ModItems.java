@@ -2,6 +2,7 @@ package farmerdelight.core.registry;
 
 import farmerdelight.food.DishBlock;
 import farmerdelight.food.DishItem;
+import farmerdelight.food.PlaceableDrinkItem;
 import farmerdelight.pouch.SeedPouchItem;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.piston.PistonBehavior;
@@ -316,40 +317,40 @@ public final class ModItems {
         drink("dandelion_tea", 1, ModEffects.COMFORT);
         drink("hibiscus_tea", 2, null);
         drink("rose_hip_tea", 2, StatusEffects.REGENERATION);
-        drink("coffee_cup", 1, StatusEffects.HASTE);
-        drink("latte", 3, StatusEffects.SPEED);
-        drink("espresso", 1, StatusEffects.HASTE);
-        drink("americano", 1, StatusEffects.SPEED);
-        drink("pour_over", 1, StatusEffects.HASTE);
-        drink("freddo_espresso", 1, StatusEffects.FIRE_RESISTANCE);
-        drink("shakerato", 2, StatusEffects.SPEED);
-        drink("cafe_de_olla", 2, ModEffects.COMFORT);
-        drink("macchiato", 2, StatusEffects.HASTE);
-        drink("cappuccino", 4, ModEffects.COMFORT);
-        drink("mocha", 4, StatusEffects.HASTE);
-        drink("dirty_coffee", 3, StatusEffects.FIRE_RESISTANCE);
-        drink("egg_coffee", 5, ModEffects.COMFORT);
-        drink("salt_coffee", 3, StatusEffects.HASTE);
-        drink("avocado_coffee", 5, StatusEffects.SPEED);
-        drink("mint_mocha", 4, StatusEffects.FIRE_RESISTANCE);
-        drink("honey_latte", 4, ModEffects.COMFORT);
-        drink("cinnamon_latte", 4, StatusEffects.SPEED);
+        cup("coffee_cup", 1, StatusEffects.HASTE);
+        cup("latte", 3, StatusEffects.SPEED);
+        cup("espresso", 1, StatusEffects.HASTE);
+        cup("americano", 1, StatusEffects.SPEED);
+        cup("pour_over", 1, StatusEffects.HASTE);
+        glass("freddo_espresso", 1, StatusEffects.FIRE_RESISTANCE);
+        glass("shakerato", 2, StatusEffects.SPEED);
+        cup("cafe_de_olla", 2, ModEffects.COMFORT);
+        cup("macchiato", 2, StatusEffects.HASTE);
+        cup("cappuccino", 4, ModEffects.COMFORT);
+        cup("mocha", 4, StatusEffects.HASTE);
+        glass("dirty_coffee", 3, StatusEffects.FIRE_RESISTANCE);
+        cup("egg_coffee", 5, ModEffects.COMFORT);
+        glass("salt_coffee", 3, StatusEffects.HASTE);
+        glass("avocado_coffee", 5, StatusEffects.SPEED);
+        cup("mint_mocha", 4, StatusEffects.FIRE_RESISTANCE);
+        cup("honey_latte", 4, ModEffects.COMFORT);
+        cup("cinnamon_latte", 4, StatusEffects.SPEED);
         // 澳白和土耳其咖啡使用双份咖啡粉，其他特调使用一份。
-        drink("turkish_coffee", 2, StatusEffects.HASTE);
-        drink("flat_white", 3, StatusEffects.SPEED);
-        drink("pumpkin_spice_latte", 5, ModEffects.COMFORT);
-        drink("affogato", 5, StatusEffects.FIRE_RESISTANCE);
-        drink("glow_berry_iced_coffee", 3, StatusEffects.NIGHT_VISION);
-        drink("ender_mocha", 4, StatusEffects.SLOW_FALLING);
+        cup("turkish_coffee", 2, StatusEffects.HASTE);
+        cup("flat_white", 3, StatusEffects.SPEED);
+        cup("pumpkin_spice_latte", 5, ModEffects.COMFORT);
+        cup("affogato", 5, StatusEffects.FIRE_RESISTANCE);
+        glass("glow_berry_iced_coffee", 3, StatusEffects.NIGHT_VISION);
+        cup("ender_mocha", 4, StatusEffects.SLOW_FALLING);
         drink("ube_milk_tea", 4, null);
         drink("chorus_tea", 2, StatusEffects.SLOW_FALLING);
         drink("chorus_milk_tea", 4, ModEffects.COMFORT);
-        drink("grape_wine", 3, null);
-        drink("rose_grape_wine", 3, null);
-        drink("ice_grape_wine", 3, null);
-        drink("berry_grape_wine", 3, null);
-        drink("mead", 3, null);
-        drink("beer", 3, StatusEffects.NAUSEA);
+        bottle("grape_wine", 3, null);
+        bottle("rose_grape_wine", 3, null);
+        bottle("ice_grape_wine", 3, null);
+        bottle("berry_grape_wine", 3, null);
+        bottle("mead", 3, null);
+        bottle("beer", 3, StatusEffects.NAUSEA);
 
         // 工作台制醪后整批酿造。
         brew("sake", ModEffects.COMFORT, 60);
@@ -445,7 +446,40 @@ public final class ModItems {
      */
     private static void drink(String id, int nutrition, RegistryEntry<StatusEffect> effect) {
         // 普通饮品沿用餐食的默认效果时长。
-        drink(id, food(nutrition, 0.4F, effect), effect != null);
+        add(id, new DrinkableItem(drinkSettings(food(nutrition, 0.4F, effect)), effect != null));
+    }
+
+    /**
+     * 注册瓶装酒，按模型外沿设置选框。
+     *
+     * @param id 未占用的饮品路径，不能为 null
+     * @param nutrition 每份恢复的饥饿值，非负，1 点为半格
+     * @param effect 饮用效果，null 表示无效果
+     */
+    private static void bottle(String id, int nutrition, RegistryEntry<StatusEffect> effect) {
+        placeableDrink(id, food(nutrition, 0.4F, effect), effect != null, 6, 12, 6);
+    }
+
+    /**
+     * 注册高杯咖啡，按模型外沿设置选框。
+     *
+     * @param id 未占用的饮品路径，不能为 null
+     * @param nutrition 每份恢复的饥饿值，非负，1 点为半格
+     * @param effect 饮用效果，null 表示无效果
+     */
+    private static void glass(String id, int nutrition, RegistryEntry<StatusEffect> effect) {
+        placeableDrink(id, food(nutrition, 0.4F, effect), effect != null, 6, 9, 6);
+    }
+
+    /**
+     * 注册带碟咖啡，按模型外沿设置选框。
+     *
+     * @param id 未占用的饮品路径，不能为 null
+     * @param nutrition 每份恢复的饥饿值，非负，1 点为半格
+     * @param effect 饮用效果，null 表示无效果
+     */
+    private static void cup(String id, int nutrition, RegistryEntry<StatusEffect> effect) {
+        placeableDrink(id, food(nutrition, 0.4F, effect), effect != null, 10, 7, 9);
     }
 
     /**
@@ -457,20 +491,34 @@ public final class ModItems {
      */
     private static void brew(String id, RegistryEntry<StatusEffect> effect, int seconds) {
         // 每秒 20 游戏刻，短时再生与长时探索效果使用同一换算。
-        drink(id, food(3, 0.4F, null).statusEffect(new StatusEffectInstance(effect, seconds * 20), 1.0F), true);
+        var wine = food(3, 0.4F, null).statusEffect(new StatusEffectInstance(effect, seconds * 20), 1.0F);
+        placeableDrink(id, wine, true, 6, 12, 6);
     }
 
     /**
-     * 统一瓶装饮品的堆叠、返瓶与饱食饮用规则。
+     * 登记杯瓶方块，并为非 BlockItem 的饮品补上选取方块所需的反向映射。
      *
-     * @param id 未占用的物品路径，不能为 null
+     * @param id 杯瓶和饮品共用的路径，不能为 null
      * @param food 已设置营养值和效果的构建器，不能为 null
-     * @param showEffects 是否由农夫乐事显示饮用效果
+     * @param showEffects 是否显示饮用效果
+     * @param width 选框宽度，1 至 16，单位为 1/16 格
+     * @param height 选框高度，1 至 16，单位为 1/16 格
+     * @param depth 选框深度，1 至 16，单位为 1/16 格
      */
-    private static void drink(String id, FoodComponent.Builder food, boolean showEffects) {
-        // 饮品和碗装餐食一样每组上限 16 份，但饱和度系数较低。
-        add(id, new DrinkableItem(new Item.Settings().maxCount(16).recipeRemainder(Items.GLASS_BOTTLE)
-                .food(food.alwaysEdible().build()), showEffects));
+    private static void placeableDrink(String id, FoodComponent.Builder food, boolean showEffects,
+                                       int width, int height, int depth) {
+        var settings = AbstractBlock.Settings.create().nonOpaque().noCollision().breakInstantly()
+                .sounds(BlockSoundGroup.GLASS).pistonBehavior(PistonBehavior.DESTROY);
+        var block = Registry.register(Registries.BLOCK, ModIdentifier.of(id),
+                new DishBlock(width, height, depth, settings));
+        var item = new PlaceableDrinkItem(block, drinkSettings(food), showEffects);
+        add(id, item);
+        Item.BLOCK_ITEMS.put(block, item);
+    }
+
+    private static Item.Settings drinkSettings(FoodComponent.Builder food) {
+        return new Item.Settings().maxCount(16).recipeRemainder(Items.GLASS_BOTTLE)
+                .food(food.alwaysEdible().build());
     }
 
     /**

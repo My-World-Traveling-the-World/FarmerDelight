@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "harvestkit:block/apple_brandy",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "harvestkit:block/apple_brandy",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "harvestkit:block/apple_brandy",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "harvestkit:block/apple_brandy",
+      "y": 270
+    }
+  }
+}

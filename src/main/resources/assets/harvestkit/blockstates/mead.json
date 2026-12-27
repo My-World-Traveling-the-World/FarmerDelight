@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "harvestkit:block/mead",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "harvestkit:block/mead",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "harvestkit:block/mead",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "harvestkit:block/mead",
+      "y": 270
+    }
+  }
+}

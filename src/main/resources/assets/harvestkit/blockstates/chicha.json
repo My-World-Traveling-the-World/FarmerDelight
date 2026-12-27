@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "harvestkit:block/chicha",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "harvestkit:block/chicha",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "harvestkit:block/chicha",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "harvestkit:block/chicha",
+      "y": 270
+    }
+  }
+}

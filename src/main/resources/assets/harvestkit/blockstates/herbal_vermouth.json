@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "harvestkit:block/herbal_vermouth",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "harvestkit:block/herbal_vermouth",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "harvestkit:block/herbal_vermouth",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "harvestkit:block/herbal_vermouth",
+      "y": 270
+    }
+  }
+}
