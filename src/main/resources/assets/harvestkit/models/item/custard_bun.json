@@ -1,3 +1,6 @@
 {
-  "parent": "harvestkit:block/custard_bun"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "harvestkit:item/custard_bun"
+  }
 }

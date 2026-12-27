@@ -1,3 +1,6 @@
 {
-  "parent": "harvestkit:block/cowpea_stir_fry"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "harvestkit:item/cowpea_stir_fry"
+  }
 }

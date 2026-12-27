@@ -1,3 +1,6 @@
 {
-  "parent": "harvestkit:block/cod_meuniere"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "harvestkit:item/cod_meuniere"
+  }
 }

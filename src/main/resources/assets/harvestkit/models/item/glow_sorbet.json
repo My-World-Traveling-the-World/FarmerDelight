@@ -1,3 +1,6 @@
 {
-  "parent": "harvestkit:block/glow_sorbet"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "harvestkit:item/glow_sorbet"
+  }
 }

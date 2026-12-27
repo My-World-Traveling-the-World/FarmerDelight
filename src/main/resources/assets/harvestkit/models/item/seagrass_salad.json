@@ -1,3 +1,6 @@
 {
-  "parent": "harvestkit:block/seagrass_salad"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "harvestkit:item/seagrass_salad"
+  }
 }

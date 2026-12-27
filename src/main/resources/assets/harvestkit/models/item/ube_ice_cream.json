@@ -1,3 +1,6 @@
 {
-  "parent": "harvestkit:block/ube_ice_cream"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "harvestkit:item/ube_ice_cream"
+  }
 }

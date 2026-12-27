@@ -1,3 +1,6 @@
 {
-  "parent": "harvestkit:block/shulker_soup"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "harvestkit:item/shulker_soup"
+  }
 }

@@ -1,3 +1,6 @@
 {
-  "parent": "harvestkit:block/luncheon_sandwich"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "harvestkit:item/luncheon_sandwich"
+  }
 }

@@ -1,3 +1,6 @@
 {
-  "parent": "harvestkit:block/pork_bun"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "harvestkit:item/pork_bun"
+  }
 }

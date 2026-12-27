@@ -1,3 +1,6 @@
 {
-  "parent": "harvestkit:block/garden_congee"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "harvestkit:item/garden_congee"
+  }
 }

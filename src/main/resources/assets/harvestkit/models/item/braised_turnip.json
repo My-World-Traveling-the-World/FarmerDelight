@@ -1,3 +1,6 @@
 {
-  "parent": "harvestkit:block/braised_turnip"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "harvestkit:item/braised_turnip"
+  }
 }

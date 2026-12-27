@@ -3,7 +3,7 @@
 import base64
 import json
 
-from cuisine import ASSETS, ATLAS, ROOT, Dish
+from cuisine import ASSETS, ATLAS, ROOT, Dish, save_particles
 
 # 杯身、腰线、液面、杯面装饰。矮杯留出冰淇淋和奶泡的高度。
 CUPS = {
@@ -225,14 +225,21 @@ def generate():
                 results.add(recipe["result"]["id"].split(":")[1])
         if keys != results:
             raise ValueError(keys ^ results)
+    # 咖啡杯取液面，高杯取中层，酒瓶取酒液，避免用杯身、冰块或封蜡的颜色。
+    particles = {
+        **{key: cup_data[2] for key, cup_data in CUPS.items()},
+        **{key: layers[1] for key, layers in GLASSES.items()},
+        **{key: bottle_data[1] for key, bottle_data in BOTTLES.items()},
+    }
+    save_particles(particles.values())
     for build, keys in ((cup, CUPS), (glass, GLASSES), (bottle, BOTTLES)):
         for key in keys:
-            # 独立图标由美术维护，模型导出不生成 PNG。
+            # 独立物品图标由美术维护，粒子贴图不能替代图标。
             if not (ASSETS / "textures/item" / (key + ".png")).exists():
                 raise ValueError(key)
             model = Dish(key)
             build(model)
-            model.export(bitmap)
+            model.export(bitmap, particles[key])
 
 
 if __name__ == "__main__":

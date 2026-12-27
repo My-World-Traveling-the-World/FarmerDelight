@@ -1,3 +1,6 @@
 {
-  "parent": "harvestkit:block/cheese_melt"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "harvestkit:item/cheese_melt"
+  }
 }

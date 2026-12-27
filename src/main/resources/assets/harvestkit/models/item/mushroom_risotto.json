@@ -1,3 +1,6 @@
 {
-  "parent": "harvestkit:block/mushroom_risotto"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "harvestkit:item/mushroom_risotto"
+  }
 }

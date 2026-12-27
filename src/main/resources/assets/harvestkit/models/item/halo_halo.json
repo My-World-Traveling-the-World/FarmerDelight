@@ -1,3 +1,6 @@
 {
-  "parent": "harvestkit:block/halo_halo"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "harvestkit:item/halo_halo"
+  }
 }

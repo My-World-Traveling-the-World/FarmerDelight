@@ -1,3 +1,6 @@
 {
-  "parent": "harvestkit:block/raisin_bread"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "harvestkit:item/raisin_bread"
+  }
 }

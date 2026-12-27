@@ -1,3 +1,6 @@
 {
-  "parent": "harvestkit:block/luffa_egg_soup"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "harvestkit:item/luffa_egg_soup"
+  }
 }

@@ -1,4 +1,4 @@
-{"parent":"harvestkit:block/dish_display","textures":{"particle":"#0","0":"harvestkit:item/cuisine"},
+{"parent":"harvestkit:block/dish_display","textures":{"particle":"harvestkit:block/food_particle/mushroom","0":"harvestkit:item/cuisine"},
 "elements":[
 {"from":[4.0,0,5.5],"to":[12.0,0.25,10.5],"faces":{"north":{"uv":[11.125,0.875,11.875,1],"texture":"#0"},"east":{"uv":[11.25,0.875,11.75,1],"texture":"#0"},"south":{"uv":[11.125,0.875,11.875,1],"texture":"#0"},"west":{"uv":[11.25,0.875,11.75,1],"texture":"#0"},"up":{"uv":[10.125,0.25,10.875,0.75],"texture":"#0"},"down":{"uv":[10.125,0.25,10.875,0.75],"texture":"#0"}}},
 {"from":[5.5,0,4.0],"to":[10.5,0.25,5.5],"faces":{"north":{"uv":[11.25,0.875,11.75,1],"texture":"#0"},"east":{"uv":[11.4375,0.875,11.5625,1],"texture":"#0"},"south":{"uv":[11.25,0.875,11.75,1],"texture":"#0"},"west":{"uv":[11.4375,0.875,11.5625,1],"texture":"#0"},"up":{"uv":[10.25,0.4375,10.75,0.5625],"texture":"#0"},"down":{"uv":[10.25,0.4375,10.75,0.5625],"texture":"#0"}}},

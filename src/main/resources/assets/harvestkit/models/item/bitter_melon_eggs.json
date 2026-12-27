@@ -1,3 +1,6 @@
 {
-  "parent": "harvestkit:block/bitter_melon_eggs"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "harvestkit:item/bitter_melon_eggs"
+  }
 }

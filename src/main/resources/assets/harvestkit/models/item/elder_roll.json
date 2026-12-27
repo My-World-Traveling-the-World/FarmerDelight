@@ -1,3 +1,6 @@
 {
-  "parent": "harvestkit:block/elder_roll"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "harvestkit:item/elder_roll"
+  }
 }

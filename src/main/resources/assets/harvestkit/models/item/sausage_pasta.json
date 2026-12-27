@@ -1,3 +1,6 @@
 {
-  "parent": "harvestkit:block/sausage_pasta"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "harvestkit:item/sausage_pasta"
+  }
 }

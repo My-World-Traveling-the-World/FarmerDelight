@@ -1,3 +1,6 @@
 {
-  "parent": "harvestkit:block/katsu_curry"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "harvestkit:item/katsu_curry"
+  }
 }

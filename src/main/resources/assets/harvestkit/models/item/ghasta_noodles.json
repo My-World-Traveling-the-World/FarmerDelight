@@ -1,3 +1,6 @@
 {
-  "parent": "harvestkit:block/ghasta_noodles"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "harvestkit:item/ghasta_noodles"
+  }
 }

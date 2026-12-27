@@ -1,3 +1,6 @@
 {
-  "parent": "harvestkit:block/eggplant_tempura"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "harvestkit:item/eggplant_tempura"
+  }
 }

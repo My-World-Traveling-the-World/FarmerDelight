@@ -1,3 +1,6 @@
 {
-  "parent": "harvestkit:block/french_fries"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "harvestkit:item/french_fries"
+  }
 }

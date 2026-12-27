@@ -1,3 +1,6 @@
 {
-  "parent": "harvestkit:block/yorkshire_pudding"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "harvestkit:item/yorkshire_pudding"
+  }
 }

@@ -1,3 +1,6 @@
 {
-  "parent": "harvestkit:block/mustard_hotdog"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "harvestkit:item/mustard_hotdog"
+  }
 }

@@ -1,3 +1,6 @@
 {
-  "parent": "harvestkit:block/coffee_cookie_ice_cream"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "harvestkit:item/coffee_cookie_ice_cream"
+  }
 }

@@ -1,3 +1,6 @@
 {
-  "parent": "harvestkit:block/spring_roll"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "harvestkit:item/spring_roll"
+  }
 }

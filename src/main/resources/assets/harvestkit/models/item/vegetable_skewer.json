@@ -1,3 +1,6 @@
 {
-  "parent": "harvestkit:block/vegetable_skewer"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "harvestkit:item/vegetable_skewer"
+  }
 }

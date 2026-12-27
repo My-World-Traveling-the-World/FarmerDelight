@@ -1,3 +1,6 @@
 {
-  "parent": "harvestkit:block/guardian_soup"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "harvestkit:item/guardian_soup"
+  }
 }

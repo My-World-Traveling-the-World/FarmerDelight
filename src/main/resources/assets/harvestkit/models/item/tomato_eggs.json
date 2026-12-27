@@ -1,3 +1,6 @@
 {
-  "parent": "harvestkit:block/tomato_eggs"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "harvestkit:item/tomato_eggs"
+  }
 }

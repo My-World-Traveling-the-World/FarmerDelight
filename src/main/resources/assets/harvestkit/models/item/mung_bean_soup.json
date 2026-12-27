@@ -1,3 +1,6 @@
 {
-  "parent": "harvestkit:block/mung_bean_soup"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "harvestkit:item/mung_bean_soup"
+  }
 }

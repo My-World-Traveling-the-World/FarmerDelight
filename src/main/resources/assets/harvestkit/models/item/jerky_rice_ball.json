@@ -1,3 +1,6 @@
 {
-  "parent": "harvestkit:block/jerky_rice_ball"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "harvestkit:item/jerky_rice_ball"
+  }
 }

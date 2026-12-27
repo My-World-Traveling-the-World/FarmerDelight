@@ -1,3 +1,6 @@
 {
-  "parent": "harvestkit:block/chocolate_pancake"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "harvestkit:item/chocolate_pancake"
+  }
 }

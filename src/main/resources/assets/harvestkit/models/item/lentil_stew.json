@@ -1,3 +1,6 @@
 {
-  "parent": "harvestkit:block/lentil_stew"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "harvestkit:item/lentil_stew"
+  }
 }

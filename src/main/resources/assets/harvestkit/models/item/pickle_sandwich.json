@@ -1,3 +1,6 @@
 {
-  "parent": "harvestkit:block/pickle_sandwich"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "harvestkit:item/pickle_sandwich"
+  }
 }

@@ -1,3 +1,6 @@
 {
-  "parent": "harvestkit:block/creamed_peas"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "harvestkit:item/creamed_peas"
+  }
 }

@@ -1,3 +1,6 @@
 {
-  "parent": "harvestkit:block/salmon_bagel"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "harvestkit:item/salmon_bagel"
+  }
 }

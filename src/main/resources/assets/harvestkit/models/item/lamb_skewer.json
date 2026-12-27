@@ -1,3 +1,6 @@
 {
-  "parent": "harvestkit:block/lamb_skewer"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "harvestkit:item/lamb_skewer"
+  }
 }

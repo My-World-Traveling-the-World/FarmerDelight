@@ -1,3 +1,6 @@
 {
-  "parent": "harvestkit:block/pineapple_ice_cream"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "harvestkit:item/pineapple_ice_cream"
+  }
 }

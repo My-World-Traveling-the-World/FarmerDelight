@@ -1,3 +1,6 @@
 {
-  "parent": "harvestkit:block/claypot_rice"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "harvestkit:item/claypot_rice"
+  }
 }

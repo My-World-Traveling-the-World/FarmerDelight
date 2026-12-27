@@ -1,3 +1,6 @@
 {
-  "parent": "harvestkit:block/fugu_roll"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "harvestkit:item/fugu_roll"
+  }
 }

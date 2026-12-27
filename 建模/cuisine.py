@@ -235,11 +235,37 @@ def atlas():
         供 Blockbench 工程内嵌的 PNG 数据 URI。
     """
     img = Image.new("RGB", (256, 256))
-    for i, key in enumerate(COLORS):
+    # 保留图集原有的填充和 UV 索引，破坏粒子另用单一食材的顶面纹理。
+    foods = (
+        "berry", "mint", "honey", "ube",
+        "corn", "tomato", "lettuce", "salmon", "blueberry", "cream", "peach", "basil",
+        "chili", "melon", "bread", "chorus", "rice", "edamame", "carrot", "ham",
+        "mint", "yolk", "crimson", "leek", "choco", "peach", "pasta", "pickle",
+        "ube", "chicken", "pesto", "berry", "butter", "blueberry", "cheese", "warped",
+        "roast", "milk", "olive", "sausage", "bun",
+    )
+    materials = list(COLORS)
+    # 每组顶面和侧面共占 32×16 像素，从最后一组已用材质之后开始补齐。
+    capacity = (img.width // 32) * (img.height // 16)
+    materials.extend(foods[i % len(foods)] for i in range(capacity - len(materials)))
+    for i, key in enumerate(materials):
         for side in (0, 1):
             img.paste(swatch(key, side), (i % 8 * 32 + 16 * side, i // 8 * 16))
     img.save(ATLAS)
     return "data:image/png;base64," + base64.b64encode(ATLAS.read_bytes()).decode()
+
+
+def save_particles(materials):
+    """用与图集相同的顶面色块生成不透明的 16×16 粒子，避免跨食材采样。
+
+    Args:
+        materials: 本批模型使用的材质名序列，名称须在 COLORS 中，不能为 None。
+    """
+    directory = ASSETS / "textures/block/food_particle"
+    directory.mkdir(parents=True, exist_ok=True)
+    # 同批食物共享相同材质，每种只导出一次。
+    for material in sorted(set(materials)):
+        swatch(material, 0).save(directory / (material + ".png"))
 
 
 def uv(key, side, w, h):
@@ -404,11 +430,12 @@ class Dish:
             inset = 0.012 * (i + 1)
             self.box(mat, x, y - inset, z, w, h + inset, d, angle)
 
-    def export(self, bitmap):
+    def export(self, bitmap, particle):
         """将坐标原地平移到方块中心并导出模型，同一实例只导出一次。
 
         Args:
             bitmap: 内嵌到工程中的 PNG 图集数据 URI，不能为 None。
+            particle: 本批已导出的粒子材质名，须在 COLORS 中，不能为 None。
         """
         name = LANG["item.harvestkit." + self.key]
         elems, bb, groups = [], [], {}
@@ -439,7 +466,7 @@ class Dish:
             groups.setdefault(group, []).append(uid(index))
         model = {
             "parent": "harvestkit:block/dish_display",
-            "textures": {"particle": "#0", "0": "harvestkit:item/cuisine"},
+            "textures": {"particle": "harvestkit:block/food_particle/" + particle, "0": "harvestkit:item/cuisine"},
             "elements": elems,
         }
         project = {
@@ -1912,11 +1939,62 @@ MENUS = {
 }
 
 
+# 汤品沿用汤底，炒菜沿用主料。其余按可见食材分组，避免餐具占据粒子的主色。
+PARTICLES = {
+    **{key: recipe[0] for key, recipe in SOUPS.items()},
+    **{key: recipe[1] for key, recipe in STIR_FRY.items()},
+    **{
+        key: material
+        for material, dishes in {
+            "broth": "garland_pork_soup luffa_egg_soup lotus_pork_soup",
+            "crumb": "braised_turnip blueberry_pancakes pancake honey_pancake",
+            "stew": "lentil_stew",
+            "lettuce": "garden_salad garlic_leaf_lettuce avocado_toast vegetable_skewer",
+            "dragon": "garlic_eggplant dragon_steak",
+            "milk": "raspberry_yogurt berry_yogurt",
+            "blueberry": "blackberry_parfait",
+            "edamame": "garlic_water_spinach broad_bean_stir_fry creamed_peas guacamole",
+            "yolk": "bitter_melon_eggs egg_roll",
+            "beef": "celery_beef lamb_skewer",
+            "crimson": "amaranth_soup nether_salad",
+            "pickle": "cowpea_stir_fry cucumber_salad",
+            "olive": "mung_bean_soup braised_sea_pickle",
+            "fried": "cassava_fries squid_rings onion_rings fish_and_chips fried_dumpling chicken_nuggets "
+                     "french_fries fried_chicken fried_fish eggplant_tempura spring_roll",
+            "melon": "radish_salad",
+            "rice": "claypot_rice mushroom_risotto elder_roll fugu_roll rice_parcel jerky_rice_ball",
+            "pasta": "egg_noodles ghasta_noodles basil_pasta sausage_pasta herb_noodles",
+            "bean": "spicy_bean_rice",
+            "butter": "pineapple_fried_rice pineapple_ice_cream custard_bun",
+            "curry": "katsu_curry",
+            "pesto": "pesto_pasta",
+            "peach": "sundae berry_ice_cream",
+            "ube": "halo_halo",
+            "honey": "glow_sorbet",
+            "mint": "mint_ice_cream",
+            "corn": "elote millet_cake taco",
+            "salmon": "sushi",
+            "cod": "cod_meuniere",
+            "roast": "honey_wings satay",
+            "kelp": "honey_kelp seagrass_salad",
+            "choco": "chocolate_fudge chocolate_pancake",
+            "bread": "yorkshire_pudding pickle_sandwich luncheon_sandwich salmon_bagel mustard_hotdog "
+                     "egg_toast raisin_bread",
+            "cheese": "cheese_melt",
+            "bun": "chicken_wrap chive_dumpling pork_bun",
+            "tomato": "stuffed_pepper",
+            "toast": "cinnamon_roll",
+        }.items()
+        for key in dishes.split()
+    },
+}
+
+
 def generate():
     """核对可摆放食物的注册清单，再生成图集和各道菜的模型。
 
     Raises:
-        AssertionError: 菜品重复或模型清单与 Java 注册项不一致时抛出。
+        AssertionError: 菜品重复或模型、粒子与 Java 注册清单不一致时抛出。
     """
     table = {}
     for build, keys in MENUS.items():
@@ -1926,14 +2004,21 @@ def generate():
     src = (ROOT / "src/main/java/farmerdelight/core/registry/ModItems.java").read_text("utf8")
     bowls = set(re.findall(r'bowl\("(\w+)"', src))
     snacks = set(re.findall(r'platedSnack\("(\w+)"', src))
+    # 这两款独立造型随口味循环注册，其余循环口味沿用 template_ice_cream。
+    for flavors in re.findall(r'for\s*\(String flavor : List\.of\(([^)]*)\)\)', src):
+        bowls.update(flavor + "_ice_cream" for flavor in re.findall(r'"(berry|mint)"', flavors))
+    # 提拉米苏由独立工程维护，不能用共享图集模型覆盖。
+    snacks.discard("tiramisu")
     assert bowls <= table.keys(), bowls - table.keys()
     assert table.keys() == bowls | snacks, table.keys() ^ (bowls | snacks)
+    assert table.keys() == PARTICLES.keys(), table.keys() ^ PARTICLES.keys()
     # 全部注册项通过校验后才写图集，避免清单不全时覆盖旧资源。
     bitmap = atlas()
+    save_particles(PARTICLES.values())
     for key, build in table.items():
         m = Dish(key)
         build(m)
-        m.export(bitmap)
+        m.export(bitmap, PARTICLES[key])
     print(len(bowls), "bowls +", len(table) - len(bowls), "snacks =", len(table), "models")
 
 
