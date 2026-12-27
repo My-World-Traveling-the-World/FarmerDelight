@@ -1,0 +1,24 @@
+{
+  "type": "harvestkit:coffee_machine",
+  "ingredients": [
+    {
+      "item": "harvestkit:ground_coffee"
+    },
+    {
+      "item": "minecraft:glass_bottle"
+    },
+    {
+      "item": "minecraft:chorus_fruit"
+    },
+    {
+      "item": "minecraft:cocoa_beans"
+    },
+    {
+      "item": "farmersdelight:milk_bottle"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:ender_mocha",
+    "count": 1
+  }
+}

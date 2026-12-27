@@ -41,6 +41,10 @@ public class PreservingBlock extends BlockWithEntity {
     private static final VoxelShape PRESS = VoxelShapes.union(
             createCuboidShape(1, 0, 1, 15, 9, 15), createCuboidShape(2, 9, 2, 14, 11, 14),
             createCuboidShape(6, 11, 6, 10, 14, 10), createCuboidShape(1, 14, 7, 15, 16, 9));
+    /** 磨豆机的木箱、铜斗和摇柄活动空间，坐标单位为十六分之一格。 */
+    private static final VoxelShape GRINDER = VoxelShapes.union(
+            createCuboidShape(2, 0, 2, 14, 8, 14), createCuboidShape(3, 8, 3, 13, 12, 13),
+            createCuboidShape(3, 12, 3, 13, 16, 13));
     /** 按 {@code method} 枚举名和方块设置重建设备，不包含某个位置的批次数据。 */
     private static final MapCodec<PreservingBlock> CODEC = RecordCodecBuilder.mapCodec(
             instance -> instance.group(
@@ -110,6 +114,7 @@ public class PreservingBlock extends BlockWithEntity {
             case STEAMING -> STEAMER;
             case CHURNING -> CHURN;
             case PRESSING -> PRESS;
+            case GRINDING -> GRINDER;
             default -> VoxelShapes.fullCube();
         };
     }

@@ -1,0 +1,12 @@
+{
+  "type": "harvestkit:brewing",
+  "category": "food",
+  "ingredient": {
+    "item": "harvestkit:hard_cider"
+  },
+  "cookingtime": 1800,
+  "result": {
+    "id": "harvestkit:apple_brandy",
+    "count": 1
+  }
+}

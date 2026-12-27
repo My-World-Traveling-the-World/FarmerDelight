@@ -41,15 +41,23 @@ public final class HarvestKitClient implements ClientModInitializer {
         // 风干架是镂空木质框架，同理
         BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.DRYING_RACK, RenderLayer.getCutout());
         net.minecraft.client.gui.screen.ingame.HandledScreens.register(
+                farmerdelight.pouch.SeedPouchScreenHandler.TYPE, farmerdelight.pouch.SeedPouchScreen::new);
+        net.minecraft.client.gui.screen.ingame.HandledScreens.register(
                 farmerdelight.processing.BarrelScreenHandler.TYPE, farmerdelight.processing.BarrelScreen::new);
         net.minecraft.client.gui.screen.ingame.HandledScreens.register(
                 farmerdelight.processing.FermentationScreenHandler.TYPE, farmerdelight.processing.FermentationScreen::new);
+        net.minecraft.client.gui.screen.ingame.HandledScreens.register(
+                farmerdelight.processing.CoffeeMachineScreenHandler.TYPE, farmerdelight.processing.CoffeeMachineScreen::new);
         PreservingBlockEntityRenderer.registerModels();
         BlockEntityRendererRegistry.register(ModBlocks.PRESERVING, PreservingBlockEntityRenderer::new);
         BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.TRELLIS, RenderLayer.getCutout());
         // 派不是满格方块，透明边必须走 cutout，否则侧面会裁成黑洞。
         ModBlocks.pies().forEach(pie -> BlockRenderLayerMap.INSTANCE.putBlock(pie, RenderLayer.getCutout()));
         ItemTooltipCallback.EVENT.register((stack, context, type, lines) -> {
+            // 两台咖啡设备的投料方式不同，提示点火和研磨的收益。
+            if (stack.isOf(ModBlocks.COFFEE_MACHINE.asItem())) {
+                lines.add(Text.translatable("block.harvestkit.coffee_machine.hint").formatted(Formatting.GRAY));
+            }
             if (stack.isOf(ModBlocks.TRELLIS.asItem())) {
                 lines.add(Text.translatable("block.harvestkit.trellis.hint").formatted(Formatting.GRAY));
             }

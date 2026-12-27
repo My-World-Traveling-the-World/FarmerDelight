@@ -1,0 +1,423 @@
+{
+  "parent": "harvestkit:block/dish_display",
+  "textures": {
+    "cake": "harvestkit:block/tiramisu",
+    "particle": "#cake"
+  },
+  "elements": [
+    {
+      "name": "board",
+      "from": [
+        2,
+        0,
+        3
+      ],
+      "to": [
+        14,
+        1,
+        13
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            14,
+            12,
+            15
+          ],
+          "texture": "#cake"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            12,
+            10
+          ],
+          "texture": "#cake"
+        },
+        "north": {
+          "uv": [
+            0,
+            15,
+            12,
+            16
+          ],
+          "texture": "#cake"
+        },
+        "south": {
+          "uv": [
+            0,
+            15,
+            12,
+            16
+          ],
+          "texture": "#cake"
+        },
+        "east": {
+          "uv": [
+            0,
+            15,
+            10,
+            16
+          ],
+          "texture": "#cake"
+        },
+        "west": {
+          "uv": [
+            0,
+            15,
+            10,
+            16
+          ],
+          "texture": "#cake"
+        }
+      }
+    },
+    {
+      "name": "tiramisu",
+      "from": [
+        3,
+        1,
+        5
+      ],
+      "to": [
+        13,
+        7,
+        11
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            10,
+            6
+          ],
+          "texture": "#cake"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            10,
+            6
+          ],
+          "texture": "#cake"
+        },
+        "north": {
+          "uv": [
+            0,
+            6,
+            10,
+            12
+          ],
+          "texture": "#cake"
+        },
+        "south": {
+          "uv": [
+            0,
+            6,
+            10,
+            12
+          ],
+          "texture": "#cake"
+        },
+        "east": {
+          "uv": [
+            0,
+            6,
+            6,
+            12
+          ],
+          "texture": "#cake"
+        },
+        "west": {
+          "uv": [
+            0,
+            6,
+            6,
+            12
+          ],
+          "texture": "#cake"
+        }
+      }
+    },
+    {
+      "name": "bean0",
+      "from": [
+        5,
+        7,
+        6
+      ],
+      "to": [
+        6.5,
+        7.5,
+        7
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            11,
+            3,
+            12.5,
+            4
+          ],
+          "texture": "#cake"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            1.5,
+            1
+          ],
+          "texture": "#cake"
+        },
+        "north": {
+          "uv": [
+            10,
+            2,
+            11.5,
+            2.5
+          ],
+          "texture": "#cake"
+        },
+        "south": {
+          "uv": [
+            10,
+            2,
+            11.5,
+            2.5
+          ],
+          "texture": "#cake"
+        },
+        "east": {
+          "uv": [
+            10,
+            2,
+            11,
+            2.5
+          ],
+          "texture": "#cake"
+        },
+        "west": {
+          "uv": [
+            10,
+            2,
+            11,
+            2.5
+          ],
+          "texture": "#cake"
+        }
+      }
+    },
+    {
+      "name": "bean1",
+      "from": [
+        6,
+        7,
+        7
+      ],
+      "to": [
+        7.5,
+        7.5,
+        8
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            11,
+            3,
+            12.5,
+            4
+          ],
+          "texture": "#cake"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            1.5,
+            1
+          ],
+          "texture": "#cake"
+        },
+        "north": {
+          "uv": [
+            10,
+            2,
+            11.5,
+            2.5
+          ],
+          "texture": "#cake"
+        },
+        "south": {
+          "uv": [
+            10,
+            2,
+            11.5,
+            2.5
+          ],
+          "texture": "#cake"
+        },
+        "east": {
+          "uv": [
+            10,
+            2,
+            11,
+            2.5
+          ],
+          "texture": "#cake"
+        },
+        "west": {
+          "uv": [
+            10,
+            2,
+            11,
+            2.5
+          ],
+          "texture": "#cake"
+        }
+      }
+    },
+    {
+      "name": "bean2",
+      "from": [
+        9,
+        7,
+        8
+      ],
+      "to": [
+        10.5,
+        7.5,
+        9
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            11,
+            3,
+            12.5,
+            4
+          ],
+          "texture": "#cake"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            1.5,
+            1
+          ],
+          "texture": "#cake"
+        },
+        "north": {
+          "uv": [
+            10,
+            2,
+            11.5,
+            2.5
+          ],
+          "texture": "#cake"
+        },
+        "south": {
+          "uv": [
+            10,
+            2,
+            11.5,
+            2.5
+          ],
+          "texture": "#cake"
+        },
+        "east": {
+          "uv": [
+            10,
+            2,
+            11,
+            2.5
+          ],
+          "texture": "#cake"
+        },
+        "west": {
+          "uv": [
+            10,
+            2,
+            11,
+            2.5
+          ],
+          "texture": "#cake"
+        }
+      }
+    },
+    {
+      "name": "bean3",
+      "from": [
+        10,
+        7,
+        7
+      ],
+      "to": [
+        11.5,
+        7.5,
+        8
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            11,
+            3,
+            12.5,
+            4
+          ],
+          "texture": "#cake"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            1.5,
+            1
+          ],
+          "texture": "#cake"
+        },
+        "north": {
+          "uv": [
+            10,
+            2,
+            11.5,
+            2.5
+          ],
+          "texture": "#cake"
+        },
+        "south": {
+          "uv": [
+            10,
+            2,
+            11.5,
+            2.5
+          ],
+          "texture": "#cake"
+        },
+        "east": {
+          "uv": [
+            10,
+            2,
+            11,
+            2.5
+          ],
+          "texture": "#cake"
+        },
+        "west": {
+          "uv": [
+            10,
+            2,
+            11,
+            2.5
+          ],
+          "texture": "#cake"
+        }
+      }
+    }
+  ]
+}

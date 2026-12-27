@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_canvas": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [{ "items": "farmersdelight:canvas" }] }
+    },
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": { "recipe": "harvestkit:crafting/seed_pouch" }
+    }
+  },
+  "requirements": [["has_canvas", "has_the_recipe"]],
+  "rewards": { "recipes": ["harvestkit:crafting/seed_pouch"] }
+}

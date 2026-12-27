@@ -1,0 +1,24 @@
+{
+  "type": "harvestkit:coffee_machine",
+  "ingredients": [
+    {
+      "item": "harvestkit:ground_coffee"
+    },
+    {
+      "item": "minecraft:glass_bottle"
+    },
+    {
+      "item": "farmersdelight:milk_bottle"
+    },
+    {
+      "item": "minecraft:egg"
+    },
+    {
+      "item": "minecraft:sugar"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:egg_coffee",
+    "count": 1
+  }
+}

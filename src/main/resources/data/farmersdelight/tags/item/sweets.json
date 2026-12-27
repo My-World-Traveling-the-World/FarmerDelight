@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
+    "harvestkit:coffee_biscotti",
+    "harvestkit:tiramisu",
     "harvestkit:berry_cookie",
     "harvestkit:raisin_bread",
     "harvestkit:custard_bun",

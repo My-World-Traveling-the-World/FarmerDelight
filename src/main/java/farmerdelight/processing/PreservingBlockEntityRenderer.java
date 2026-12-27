@@ -20,6 +20,8 @@ public final class PreservingBlockEntityRenderer implements BlockEntityRenderer<
     private static final Identifier PRESS_PLATE = Identifier.of("harvestkit", "block/oil_press_plate");
     /** 榨油机螺杆和横柄模型。 */
     private static final Identifier PRESS_SHAFT = Identifier.of("harvestkit", "block/oil_press_shaft");
+    /** 铜斗上方随磨盘转动的偏心摇柄。 */
+    private static final Identifier GRINDER_CRANK = Identifier.of("harvestkit", "block/coffee_grinder_crank");
     /** 手摇冰桶转轴模型。 */
     private static final Identifier CHURN_SHAFT = Identifier.of("harvestkit", "block/ice_churn_shaft");
 
@@ -27,7 +29,7 @@ public final class PreservingBlockEntityRenderer implements BlockEntityRenderer<
      * 让模型加载器额外烘焙独立运动的压盘和转轴。
      */
     public static void registerModels() {
-        ModelLoadingPlugin.register(context -> context.addModels(PRESS_PLATE, PRESS_SHAFT, CHURN_SHAFT));
+        ModelLoadingPlugin.register(context -> context.addModels(PRESS_PLATE, PRESS_SHAFT, CHURN_SHAFT, GRINDER_CRANK));
     }
 
     /**
@@ -76,7 +78,7 @@ public final class PreservingBlockEntityRenderer implements BlockEntityRenderer<
             return;
         }
         BlockState state = entity.getCachedState();
-        if (state.isOf(ModBlocks.OIL_PRESS) || state.isOf(ModBlocks.ICE_CHURN)) {
+        if (state.isOf(ModBlocks.OIL_PRESS) || state.isOf(ModBlocks.ICE_CHURN) || state.isOf(ModBlocks.COFFEE_GRINDER)) {
             if (state.get(PreservingBlock.STAGE) == 1) {
                 // 每 20 游戏刻循环一次，在相邻刻之间插值以保持机械运动平滑。
                 float cycle = (Math.floorMod(entity.getWorld().getTime() - entity.motionStart(), 20) + tickDelta) / 20;
@@ -106,7 +108,7 @@ public final class PreservingBlockEntityRenderer implements BlockEntityRenderer<
     }
 
     /**
-     * 让榨油机压盘与螺杆联动，冰桶仅旋转转轴。
+     * 让榨油机压盘与螺杆联动，冰桶和磨豆机仅旋转摇柄。
      *
      * @param state 运转中的设备状态，不能为 null
      * @param cycle 当前周期内的进度，范围为 0 到 1
@@ -125,11 +127,18 @@ public final class PreservingBlockEntityRenderer implements BlockEntityRenderer<
             drawPart(PRESS_PLATE, state, matrices, vertices, light, overlay);
         }
         matrices.translate(0.5F, 0, 0.5F);
-        // 压柄转半圈后外形对称，用平滑插值减小换向突变，冰桶则匀速转一整圈。
+        // 压柄转半圈后外形对称，用平滑插值减小换向突变，冰桶和磨豆机则匀速转一整圈。
         float angle = press ? 180 * cycle * cycle * (3 - 2 * cycle) : 360 * cycle;
+        // 将摇柄起点与静态模型对齐，避免开始研磨时跳到另一侧。
+        if (state.isOf(ModBlocks.COFFEE_GRINDER)) {
+            angle -= 90 * FermentationBarrelBlock.turns(state.get(net.minecraft.state.property.Properties.HORIZONTAL_FACING));
+        }
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(angle));
         matrices.translate(-0.5F, 0, -0.5F);
-        drawPart(press ? PRESS_SHAFT : CHURN_SHAFT, state, matrices, vertices, light, overlay);
+        // 非压榨设备绕同一垂直轴心旋转，分别使用自己的摇柄。
+        Identifier shaft = press ? PRESS_SHAFT : CHURN_SHAFT;
+        if (state.isOf(ModBlocks.COFFEE_GRINDER)) shaft = GRINDER_CRANK;
+        drawPart(shaft, state, matrices, vertices, light, overlay);
         matrices.pop();
     }
 

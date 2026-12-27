@@ -1,0 +1,12 @@
+{
+  "type": "harvestkit:brewing",
+  "category": "food",
+  "ingredient": {
+    "item": "harvestkit:cocoa_stout_mash"
+  },
+  "cookingtime": 1800,
+  "result": {
+    "id": "harvestkit:cocoa_stout",
+    "count": 3
+  }
+}

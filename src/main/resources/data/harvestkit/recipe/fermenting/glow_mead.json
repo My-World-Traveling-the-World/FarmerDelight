@@ -1,0 +1,12 @@
+{
+  "type": "harvestkit:brewing",
+  "category": "food",
+  "ingredient": {
+    "item": "harvestkit:glow_mead_infusion"
+  },
+  "cookingtime": 1200,
+  "result": {
+    "id": "harvestkit:glow_mead",
+    "count": 1
+  }
+}

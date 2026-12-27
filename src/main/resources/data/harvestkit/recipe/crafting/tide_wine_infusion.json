@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "harvestkit:sake"
+    },
+    {
+      "item": "minecraft:prismarine_crystals"
+    },
+    {
+      "item": "minecraft:sea_pickle"
+    },
+    {
+      "item": "harvestkit:sea_salt"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:tide_wine_infusion",
+    "count": 1
+  }
+}

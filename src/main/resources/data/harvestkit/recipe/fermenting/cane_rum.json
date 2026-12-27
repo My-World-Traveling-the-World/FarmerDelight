@@ -1,0 +1,12 @@
+{
+  "type": "harvestkit:brewing",
+  "category": "food",
+  "ingredient": {
+    "item": "harvestkit:cane_rum_mash"
+  },
+  "cookingtime": 1800,
+  "result": {
+    "id": "harvestkit:cane_rum",
+    "count": 3
+  }
+}

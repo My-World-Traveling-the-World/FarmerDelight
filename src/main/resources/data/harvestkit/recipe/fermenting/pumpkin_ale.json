@@ -1,0 +1,12 @@
+{
+  "type": "harvestkit:brewing",
+  "category": "food",
+  "ingredient": {
+    "item": "harvestkit:pumpkin_ale_mash"
+  },
+  "cookingtime": 1500,
+  "result": {
+    "id": "harvestkit:pumpkin_ale",
+    "count": 3
+  }
+}

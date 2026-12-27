@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "harvestkit:kiwi"
+    },
+    {
+      "item": "harvestkit:kiwi"
+    },
+    {
+      "item": "harvestkit:kiwi"
+    },
+    {
+      "item": "harvestkit:kiwi"
+    },
+    {
+      "item": "harvestkit:lemongrass"
+    },
+    {
+      "item": "minecraft:sugar"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:kiwi_wine_mash",
+    "count": 1
+  }
+}

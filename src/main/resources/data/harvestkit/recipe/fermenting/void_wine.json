@@ -1,0 +1,12 @@
+{
+  "type": "harvestkit:brewing",
+  "category": "food",
+  "ingredient": {
+    "item": "harvestkit:void_wine_infusion"
+  },
+  "cookingtime": 1800,
+  "result": {
+    "id": "harvestkit:void_wine",
+    "count": 1
+  }
+}

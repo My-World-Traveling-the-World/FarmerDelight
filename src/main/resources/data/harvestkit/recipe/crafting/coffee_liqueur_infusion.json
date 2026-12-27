@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "harvestkit:dark_rum"
+    },
+    {
+      "item": "harvestkit:roasted_coffee"
+    },
+    {
+      "item": "harvestkit:roasted_coffee"
+    },
+    {
+      "item": "minecraft:sugar"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:coffee_liqueur_infusion",
+    "count": 1
+  }
+}

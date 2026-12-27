@@ -1,0 +1,21 @@
+{
+  "type": "harvestkit:coffee_machine",
+  "ingredients": [
+    {
+      "item": "harvestkit:ground_coffee"
+    },
+    {
+      "item": "minecraft:glass_bottle"
+    },
+    {
+      "item": "harvestkit:ground_coffee"
+    },
+    {
+      "item": "minecraft:sugar"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:turkish_coffee",
+    "count": 1
+  }
+}

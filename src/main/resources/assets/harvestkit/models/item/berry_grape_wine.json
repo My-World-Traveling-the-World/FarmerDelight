@@ -1,1 +1,6 @@
-{"parent":"harvestkit:item/fermented_drink"}
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "harvestkit:item/berry_grape_wine"
+  }
+}

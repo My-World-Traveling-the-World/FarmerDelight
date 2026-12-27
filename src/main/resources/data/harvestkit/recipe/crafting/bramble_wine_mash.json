@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "harvestkit:blackberry"
+    },
+    {
+      "item": "harvestkit:blackberry"
+    },
+    {
+      "item": "harvestkit:blueberry"
+    },
+    {
+      "item": "harvestkit:blueberry"
+    },
+    {
+      "item": "harvestkit:raspberry"
+    },
+    {
+      "item": "harvestkit:raspberry"
+    },
+    {
+      "item": "minecraft:sugar"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:bramble_wine_mash",
+    "count": 1
+  }
+}

@@ -9,6 +9,7 @@
   ],
   "license": "MIT",
   "environment": "*",
+  "mixins": ["harvestkit.mixins.json"],
   "accessWidener": "harvestkit.accesswidener",
   "entrypoints": {
     "main": [

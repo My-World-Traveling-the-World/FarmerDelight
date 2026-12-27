@@ -1,6 +1,8 @@
 package farmerdelight.core.registry;
 
 import farmerdelight.crop.TrellisBlock;
+import farmerdelight.processing.CoffeeMachineBlockEntity;
+import farmerdelight.processing.CoffeeGrinderBlock;
 import farmerdelight.processing.DryingRackBlock;
 import farmerdelight.processing.FermentationBarrelBlock;
 import farmerdelight.processing.FermentationBarrelPartBlock;
@@ -24,12 +26,21 @@ import vectorwing.farmersdelight.common.block.PieBlock;
 import java.util.ArrayList;
 import java.util.List;
 
-/** 注册加工设备及其同名方块物品。各设备共用方块实体，由方块指定加工方式。 */
+/** 注册加工设备及其同名方块物品。批量加工设备共用方块实体，咖啡机单独保存投料与进度。 */
 public final class ModBlocks {
     /** 一件藤架占两格，空架与种上作物后的支架均可回收。 */
     public static final TrellisBlock TRELLIS = Registry.register(Registries.BLOCK, ModIdentifier.of("trellis"),
             new TrellisBlock(AbstractBlock.Settings.copy(Blocks.OAK_PLANKS).strength(0.8F)
                     .noCollision().notSolid().nonOpaque().pistonBehavior(PistonBehavior.DESTROY)));
+    /** 铜制咖啡机，底火点燃时照亮周围。 */
+    public static final Block COFFEE_MACHINE = Registry.register(Registries.BLOCK, ModIdentifier.of("coffee_machine"),
+            new farmerdelight.processing.CoffeeMachineBlock(AbstractBlock.Settings.copy(Blocks.COPPER_BLOCK)
+                    .nonOpaque().luminance(state -> state.get(net.minecraft.state.property.Properties.LIT) ? 12 : 0)
+                    .pistonBehavior(PistonBehavior.BLOCK)));
+    /** 咖啡机单独保留多格投料与返还容器。 */
+    public static final BlockEntityType<CoffeeMachineBlockEntity> COFFEE_MACHINE_ENTITY = Registry.register(
+            Registries.BLOCK_ENTITY_TYPE, ModIdentifier.of("coffee_machine"),
+            BlockEntityType.Builder.create(CoffeeMachineBlockEntity::new, COFFEE_MACHINE).build(null));
     /** 风干架，按配方时长自动风干。 */
     public static final PreservingBlock DRYING_RACK = register("drying_rack", Method.DRYING);
     /** 酿酒桶，沿用旧发酵桶 ID 以兼容存档；放置后占用 3×3×3 空间。 */
@@ -49,11 +60,13 @@ public final class ModBlocks {
     public static final PreservingBlock ICE_CHURN = register("ice_churn", Method.CHURNING);
     /** 榨油机，无需额外环境条件。 */
     public static final PreservingBlock OIL_PRESS = register("oil_press", Method.PRESSING);
-    /** 所有加工设备共用的批次存储类型；新设备也必须加入它的有效方块列表。 */
+    /** 桌面磨豆机，批次运转时单独渲染摇柄。 */
+    public static final PreservingBlock COFFEE_GRINDER = register("coffee_grinder", Method.GRINDING);
+    /** 单食材加工设备共用的批次存储类型；新设备也必须加入它的有效方块列表。 */
     public static final BlockEntityType<PreservingBlockEntity> PRESERVING = Registry.register(
             Registries.BLOCK_ENTITY_TYPE, ModIdentifier.of("preserving"),
             BlockEntityType.Builder.create(PreservingBlockEntity::new, DRYING_RACK, FERMENTATION_BARREL, FOOD_FERMENTATION_BARREL,
-                    BAMBOO_STEAMER, SMOKEHOUSE, ICE_CHURN, OIL_PRESS).build(null));
+                    BAMBOO_STEAMER, SMOKEHOUSE, ICE_CHURN, OIL_PRESS, COFFEE_GRINDER).build(null));
 
     /** 按登记顺序收集储物箱，供创造栏展示。 */
     private static final List<Block> CRATES = new ArrayList<>();
@@ -72,6 +85,7 @@ public final class ModBlocks {
             return;
         }
         Registry.register(Registries.ITEM, ModIdentifier.of("trellis"), new BlockItem(TRELLIS, new Item.Settings()));
+        Registry.register(Registries.ITEM, ModIdentifier.of("coffee_machine"), new BlockItem(COFFEE_MACHINE, new Item.Settings()));
         // 原版前置尚未装箱的食材，以及本模组新增作物。
         crate("apple_crate");
         crate("egg_crate");
@@ -180,6 +194,7 @@ public final class ModBlocks {
         if (method != Method.SMOKE_CURING) settings.nonOpaque();
         PreservingBlock block = Registry.register(Registries.BLOCK, id, switch (method) {
             case DRYING -> new DryingRackBlock(settings);
+            case GRINDING -> new CoffeeGrinderBlock(settings);
             case BREWING -> new FermentationBarrelBlock(settings);
             default -> new PreservingBlock(method, settings);
         });

@@ -1,0 +1,6 @@
+{
+  "parent": "harvestkit:block/coffee_machine",
+  "textures": {
+    "detail": "harvestkit:block/coffee_machine_hot"
+  }
+}

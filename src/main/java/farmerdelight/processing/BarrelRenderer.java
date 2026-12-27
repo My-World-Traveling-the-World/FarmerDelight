@@ -5,8 +5,11 @@ import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.registry.Registries;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
 
 /** 以龙头中心为原点，沿用桶模型的 1/16 格单位。 */
@@ -48,8 +51,51 @@ final class BarrelRenderer {
     private static final Tile CORK = new Tile(0, 27, 4, 2);
     /** 瓶身标签。 */
     private static final Tile LABEL = new Tile(0, 29, 4, 3);
-    /** 瓶内酒液纹理。 */
-    private static final Tile WINE = new Tile(16, 12, 8, 7);
+    /** 同一酒款的酒流、瓶侧暗面与液面高光，共用图集的白色像素。 */
+    private record Liquid(Tile stream, Tile side, Tile gleam) {
+        private Liquid(int color) {
+            this(new Tile(color), new Tile(ColorHelper.Argb.mixColor(color, 0xffb3a7bd)),
+                    new Tile(ColorHelper.Argb.lerp(0.55f, color, 0xfffff8e0)));
+        }
+    }
+
+    /** 只在客户端按物品路径取色。没有指定颜色的数据包酒款沿用琥珀色。 */
+    private static final int AMBER = 0xffe77b20;
+
+    /**
+     * 为储酒刻度、瓶内酒液和龙头酒流选择同一款酒的主色。
+     *
+     * @param drink 已灌装的酒或桶内散酒，允许空栈，不能为 null
+     * @return 不透明的 ARGB 颜色，空桶和外部饮品采用默认琥珀色
+     */
+    static int color(ItemStack drink) {
+        var id = Registries.ITEM.getId(drink.getItem());
+        // 不按路径误认其他命名空间下的同名饮品。
+        if (!id.getNamespace().equals(ModIdentifier.NAMESPACE)) return AMBER;
+        // 按酒体归类，深色酒取瓶图的受光色，保证铭牌在阴影下仍可读。
+        return switch (id.getPath()) {
+            case "grape_wine" -> 0xffb64688;
+            case "rose_grape_wine", "orchard_wine" -> 0xfffb7388;
+            case "ice_grape_wine" -> 0xff80e2ef;
+            case "berry_grape_wine", "hibiscus_wine" -> 0xffeb4051;
+            case "mead", "sack_mead", "tepache" -> 0xffffba32;
+            case "sake" -> 0xfff2e7c9;
+            case "millet_wine", "barley_wine", "koshu" -> 0xffce6626;
+            case "chicha", "witbier" -> 0xfff1c063;
+            case "hard_cider", "ginger_beer", "apple_brandy" -> 0xffff9f56;
+            case "bramble_wine", "void_wine" -> 0xffa06aed;
+            case "strawberry_wine" -> 0xffff909e;
+            case "kiwi_wine", "glow_mead" -> 0xffa9d84a;
+            case "pumpkin_ale", "blaze_ale" -> 0xfff76217;
+            case "cocoa_stout", "coffee_liqueur" -> 0xffa56448;
+            case "kvass", "kombucha" -> 0xffcc903c;
+            case "rosehip_wine", "reserve_wine" -> 0xffce3256;
+            case "dark_rum" -> 0xff956676;
+            case "herbal_vermouth" -> 0xff57b67c;
+            case "tide_wine" -> 0xff2bceca;
+            default -> AMBER;
+        };
+    }
 
     private final MatrixStack matrices;
     private final VertexConsumerProvider buffers;
@@ -93,23 +139,24 @@ final class BarrelRenderer {
         matrices.scale(1 / 16f, 1 / 16f, 1 / 16f);
         // 以 1/16 格为单位移到前一格，再按龙头中心向内偏移 1.75 个单位。
         matrices.translate(8, 0, -16 + 1.75f);
-        gauge(barrel.wine().getCount());
+        gauge(barrel.wine().getCount(), new Tile(color(barrel.wine())));
         fittings();
         tray();
         if (!barrel.bottle().isEmpty()) {
             boolean full = !barrel.bottle().isOf(Items.GLASS_BOTTLE);
             float elapsed = barrel.pourEnd() == 0 ? 0 : PreservingBlockEntity.POUR_TICKS
                     - (barrel.pourEnd() - barrel.getWorld().getTime()) + delta;
-            bottle(full, elapsed);
+            // 最后一瓶灌满后桶可能已空，甚至已经换酒，封口瓶必须按自身物品取色。
+            bottle(full, elapsed, new Liquid(color(full ? barrel.bottle() : barrel.wine())));
         }
         matrices.pop();
     }
 
-    private void bottle(boolean full, float elapsed) {
+    private void bottle(boolean full, float elapsed, Liquid liquid) {
         // 前 4 刻酒流从龙头落到瓶口，最后 1 刻预留给收尾，期间液面匀速上升。
         float fill = full ? 1 : MathHelper.clamp((elapsed - 4) / (PreservingBlockEntity.POUR_TICKS - 5), 0, 1);
-        if (fill > 0) liquid(fill);
-        if (elapsed > 0 && elapsed < PreservingBlockEntity.POUR_TICKS) pour(elapsed, fill);
+        if (fill > 0) drawLiquid(fill, liquid);
+        if (elapsed > 0 && elapsed < PreservingBlockEntity.POUR_TICKS) pour(elapsed, fill, liquid);
         if (full) seal();
         // 不透明物件先写入深度，最后只混合朝向相机的玻璃外壳。
         vertices = buffers.getBuffer(RenderLayer.getEntityTranslucentCull(TEXTURE));
@@ -185,12 +232,6 @@ final class BarrelRenderer {
         }
     }
 
-    /** 灌装酒流和界面储酒刻度共用的琥珀色，按 ARGB 编码。 */
-    static final int AMBER = 0xffe77b20;
-    /** 液位亮部颜色。 */
-    private static final Tile HONEY = new Tile(0xffffb339);
-    /** 酒流反光与飞溅亮点的颜色。 */
-    private static final Tile GLEAM = new Tile(0xffffe08a);
     /** 瓶口高度，单位为 1/16 格，增大时酒流更早进入瓶内。 */
     private static final float MOUTH = 9.15f;
     /** 出酒口高度，单位为 1/16 格，增大时外露酒流更长。 */
@@ -206,14 +247,12 @@ final class BarrelRenderer {
     private static final Tile LIGHT_GLASS = new Tile(0xe1c0e7f3);
     /** 瓶塞侧面颜色。 */
     private static final Tile STOPPER = new Tile(0xffa45d32);
-    /** 使用储酒刻度同色的酒流材质。 */
-    private static final Tile STREAM = new Tile(AMBER);
 
-    private void gauge(int amount) {
+    private void gauge(int amount, Tile lit) {
         for (int i = 0; i < PreservingBlockEntity.CAPACITY; i++) {
             float left = -4.9f + (i % 6) * 1.68f;
             float bottom = 30.25f + (i / 6) * 2;
-            wall(left, 1.68f, left + 1.36f, 1.68f, bottom, bottom + 1.5f, i < amount ? HONEY : UNLIT);
+            wall(left, 1.68f, left + 1.36f, 1.68f, bottom, bottom + 1.5f, i < amount ? lit : UNLIT);
         }
     }
 
@@ -254,11 +293,11 @@ final class BarrelRenderer {
         return 1.68f + fill * 3.7f;
     }
 
-    private void liquid(float fill) {
+    private void drawLiquid(float fill, Liquid liquid) {
         float surface = surfaceHeight(fill);
-        walls(-2.24f, 2.24f, -1.4f, 1.4f, 1.62f, surface, WINE, WINE);
-        panel(-2.24f, 2.24f, -1.4f, 1.4f, surface, GLEAM);
-        panel(-2.24f, 2.24f, 1.4f, -1.4f, 1.62f, STREAM);
+        walls(-2.24f, 2.24f, -1.4f, 1.4f, 1.62f, surface, liquid.stream, liquid.side);
+        panel(-2.24f, 2.24f, -1.4f, 1.4f, surface, liquid.gleam);
+        panel(-2.24f, 2.24f, 1.4f, -1.4f, 1.62f, liquid.stream);
     }
 
     /**
@@ -266,32 +305,33 @@ final class BarrelRenderer {
      *
      * @param t 灌装已用游戏刻数，含帧内插值，非负
      * @param fill 瓶内填充比例，范围为 0 到 1
+     * @param liquid 本次灌装的酒液配色，不能为 null
      */
-    private void pour(float t, float fill) {
+    private void pour(float t, float fill, Liquid liquid) {
         float drop = SPOUT - MOUTH;
         // 开阀与关阀各用 4 刻，时间平方除以 16 后恰好覆盖出酒口与瓶口的高差。
         float low = SPOUT - drop * Math.min(1, t * t / 16);
         float tail = Math.max(0, t - (PreservingBlockEntity.POUR_TICKS - 4));
         float high = SPOUT - drop * tail * tail / 16;
         float width = .64f + .06f * MathHelper.sin(t * .8f);
-        box(0, low, 0, width, high - low, width, STREAM);
+        box(0, low, 0, width, high - low, width, liquid.stream);
         // 透过瓶颈可见细流落到当前液面，最后一点酒流随关阀收细。
         if (t > 4) {
             float surface = surfaceHeight(fill);
             float innerWidth = width * .68f * (1 - tail / 4);
             float bottom = Math.max(surface, MOUTH - (t - 4) * 2.2f);
-            box(0, bottom, 0, innerWidth, MOUTH - bottom, innerWidth, STREAM);
+            box(0, bottom, 0, innerWidth, MOUTH - bottom, innerWidth, liquid.stream);
         }
         for (int i = 0; i < 3; i++) {
             // 三处反光错开三分之一周期，按平方曲线表现下落加速。
             float phase = (t / 8 + i / 3f) % 1;
             float y = SPOUT - phase * phase * drop;
             if (y > low && y < high) {
-                box(-.1f, y, -width / 2, .13f, Math.min(.42f, high - y), .03f, GLEAM);
+                box(-.1f, y, -width / 2, .13f, Math.min(.42f, high - y), .03f, liquid.gleam);
             }
             if (t > 4 && tail == 0) {
                 float x = (.3f + phase * .68f) * (i == 1 ? -1 : 1);
-                box(x, MOUTH + 2.3f * phase * (1 - phase), i * .37f - .37f, .32f, .32f, .32f, GLEAM);
+                box(x, MOUTH + 2.3f * phase * (1 - phase), i * .37f - .37f, .32f, .32f, .32f, liquid.gleam);
             }
         }
     }

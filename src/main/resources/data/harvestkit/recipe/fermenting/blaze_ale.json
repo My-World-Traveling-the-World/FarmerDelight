@@ -1,0 +1,12 @@
+{
+  "type": "harvestkit:brewing",
+  "category": "food",
+  "ingredient": {
+    "item": "harvestkit:blaze_ale_infusion"
+  },
+  "cookingtime": 1500,
+  "result": {
+    "id": "harvestkit:blaze_ale",
+    "count": 1
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "type": "harvestkit:coffee_machine",
+  "ingredients": [
+    {
+      "item": "harvestkit:ground_coffee"
+    },
+    {
+      "item": "minecraft:glass_bottle"
+    },
+    {
+      "item": "farmersdelight:milk_bottle"
+    },
+    {
+      "item": "minecraft:snowball"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:dirty_coffee",
+    "count": 1
+  }
+}

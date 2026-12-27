@@ -1,0 +1,12 @@
+{
+  "type": "harvestkit:brewing",
+  "category": "food",
+  "ingredient": {
+    "item": "harvestkit:coffee_liqueur_infusion"
+  },
+  "cookingtime": 1200,
+  "result": {
+    "id": "harvestkit:coffee_liqueur",
+    "count": 1
+  }
+}

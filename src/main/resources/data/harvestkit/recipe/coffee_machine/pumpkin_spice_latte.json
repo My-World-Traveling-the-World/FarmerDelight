@@ -1,0 +1,27 @@
+{
+  "type": "harvestkit:coffee_machine",
+  "ingredients": [
+    {
+      "item": "harvestkit:ground_coffee"
+    },
+    {
+      "item": "minecraft:glass_bottle"
+    },
+    {
+      "item": "farmersdelight:milk_bottle"
+    },
+    {
+      "item": "minecraft:pumpkin"
+    },
+    {
+      "item": "harvestkit:cinnamon"
+    },
+    {
+      "item": "harvestkit:ginger"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:pumpkin_spice_latte",
+    "count": 1
+  }
+}

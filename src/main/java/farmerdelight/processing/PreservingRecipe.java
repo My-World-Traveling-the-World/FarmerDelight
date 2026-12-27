@@ -33,7 +33,9 @@ public final class PreservingRecipe extends AbstractCookingRecipe {
         /** 制冷，默认 100 游戏刻。投入后自动完成，不再要求重复搅拌。 */
         CHURNING("churning", 100),
         /** 榨油，默认 60 游戏刻。投入后自动完成，不再要求重复下压。 */
-        PRESSING("pressing", 60);
+        PRESSING("pressing", 60),
+        /** 磨豆，默认 40 游戏刻（2 秒），增加时摇柄旋转更久。 */
+        GRINDING("grinding", 40);
 
         private final Identifier id;
 
@@ -80,6 +82,7 @@ public final class PreservingRecipe extends AbstractCookingRecipe {
                 case SMOKE_CURING -> ModBlocks.SMOKEHOUSE;
                 case CHURNING -> ModBlocks.ICE_CHURN;
                 case PRESSING -> ModBlocks.OIL_PRESS;
+                case GRINDING -> ModBlocks.COFFEE_GRINDER;
             };
         }
 

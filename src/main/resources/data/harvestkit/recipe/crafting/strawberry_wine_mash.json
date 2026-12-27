@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "harvestkit:strawberry"
+    },
+    {
+      "item": "harvestkit:strawberry"
+    },
+    {
+      "item": "harvestkit:strawberry"
+    },
+    {
+      "item": "harvestkit:strawberry"
+    },
+    {
+      "item": "harvestkit:mint"
+    },
+    {
+      "item": "minecraft:sugar"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:strawberry_wine_mash",
+    "count": 1
+  }
+}

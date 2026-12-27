@@ -1,0 +1,12 @@
+{
+  "type": "harvestkit:brewing",
+  "category": "food",
+  "ingredient": {
+    "item": "harvestkit:rose_hip_tea"
+  },
+  "cookingtime": 1200,
+  "result": {
+    "id": "harvestkit:rosehip_wine",
+    "count": 1
+  }
+}

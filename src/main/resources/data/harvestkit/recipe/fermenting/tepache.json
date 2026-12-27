@@ -1,0 +1,12 @@
+{
+  "type": "harvestkit:brewing",
+  "category": "food",
+  "ingredient": {
+    "item": "harvestkit:pineapple_juice"
+  },
+  "cookingtime": 900,
+  "result": {
+    "id": "harvestkit:tepache",
+    "count": 1
+  }
+}

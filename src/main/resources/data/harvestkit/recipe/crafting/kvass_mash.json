@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "harvestkit:bread_slice"
+    },
+    {
+      "item": "harvestkit:bread_slice"
+    },
+    {
+      "item": "harvestkit:bread_slice"
+    },
+    {
+      "item": "minecraft:sugar"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:kvass_mash",
+    "count": 1
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "harvestkit:grape_wine"
+    },
+    {
+      "item": "harvestkit:fennel"
+    },
+    {
+      "item": "harvestkit:perilla"
+    },
+    {
+      "item": "harvestkit:mint"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:herbal_vermouth_infusion",
+    "count": 1
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "harvestkit:grinding",
+  "category": "food",
+  "ingredient": {
+    "item": "harvestkit:roasted_coffee"
+  },
+  "cookingtime": 40,
+  "result": {
+    "id": "harvestkit:ground_coffee",
+    "count": 2
+  }
+}

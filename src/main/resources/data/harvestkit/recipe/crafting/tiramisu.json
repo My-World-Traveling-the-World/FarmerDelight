@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "harvestkit:coffee_biscotti"
+    },
+    {
+      "item": "harvestkit:coffee_biscotti"
+    },
+    {
+      "item": "harvestkit:espresso"
+    },
+    {
+      "item": "harvestkit:cream"
+    },
+    {
+      "item": "minecraft:cocoa_beans"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:tiramisu",
+    "count": 2
+  }
+}

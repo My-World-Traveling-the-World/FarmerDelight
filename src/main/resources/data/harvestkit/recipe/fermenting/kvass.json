@@ -1,0 +1,12 @@
+{
+  "type": "harvestkit:brewing",
+  "category": "food",
+  "ingredient": {
+    "item": "harvestkit:kvass_mash"
+  },
+  "cookingtime": 900,
+  "result": {
+    "id": "harvestkit:kvass",
+    "count": 2
+  }
+}

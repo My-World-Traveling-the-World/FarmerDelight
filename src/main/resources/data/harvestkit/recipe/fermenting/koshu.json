@@ -1,0 +1,12 @@
+{
+  "type": "harvestkit:brewing",
+  "category": "food",
+  "ingredient": {
+    "item": "harvestkit:sake"
+  },
+  "cookingtime": 2400,
+  "result": {
+    "id": "harvestkit:koshu",
+    "count": 1
+  }
+}

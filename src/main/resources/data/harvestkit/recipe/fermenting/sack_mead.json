@@ -1,0 +1,12 @@
+{
+  "type": "harvestkit:brewing",
+  "category": "food",
+  "ingredient": {
+    "item": "harvestkit:mead"
+  },
+  "cookingtime": 1800,
+  "result": {
+    "id": "harvestkit:sack_mead",
+    "count": 1
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "type": "harvestkit:coffee_machine",
+  "ingredients": [
+    {
+      "item": "harvestkit:ground_coffee"
+    },
+    {
+      "item": "minecraft:glass_bottle"
+    },
+    {
+      "item": "farmersdelight:milk_bottle"
+    },
+    {
+      "item": "minecraft:cocoa_beans"
+    },
+    {
+      "item": "harvestkit:mint"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:mint_mocha",
+    "count": 1
+  }
+}

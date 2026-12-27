@@ -1,0 +1,12 @@
+{
+  "type": "harvestkit:brewing",
+  "category": "food",
+  "ingredient": {
+    "item": "harvestkit:grape_wine"
+  },
+  "cookingtime": 2400,
+  "result": {
+    "id": "harvestkit:reserve_wine",
+    "count": 1
+  }
+}

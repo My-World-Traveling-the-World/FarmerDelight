@@ -1,0 +1,12 @@
+{
+  "type": "harvestkit:brewing",
+  "category": "food",
+  "ingredient": {
+    "item": "harvestkit:ginger_tea"
+  },
+  "cookingtime": 900,
+  "result": {
+    "id": "harvestkit:ginger_beer",
+    "count": 1
+  }
+}

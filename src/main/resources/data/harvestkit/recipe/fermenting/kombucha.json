@@ -1,0 +1,12 @@
+{
+  "type": "harvestkit:brewing",
+  "category": "food",
+  "ingredient": {
+    "item": "harvestkit:black_tea"
+  },
+  "cookingtime": 900,
+  "result": {
+    "id": "harvestkit:kombucha",
+    "count": 1
+  }
+}

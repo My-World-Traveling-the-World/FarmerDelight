@@ -1,0 +1,12 @@
+{
+  "type": "harvestkit:brewing",
+  "category": "food",
+  "ingredient": {
+    "item": "harvestkit:hibiscus_tea"
+  },
+  "cookingtime": 1200,
+  "result": {
+    "id": "harvestkit:hibiscus_wine",
+    "count": 1
+  }
+}

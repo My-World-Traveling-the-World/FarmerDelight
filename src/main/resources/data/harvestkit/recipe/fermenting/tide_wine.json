@@ -1,0 +1,12 @@
+{
+  "type": "harvestkit:brewing",
+  "category": "food",
+  "ingredient": {
+    "item": "harvestkit:tide_wine_infusion"
+  },
+  "cookingtime": 1500,
+  "result": {
+    "id": "harvestkit:tide_wine",
+    "count": 1
+  }
+}

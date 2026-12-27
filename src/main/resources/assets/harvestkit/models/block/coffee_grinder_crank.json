@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "iron": "harvestkit:block/coffee_machine_iron",
+    "brass": "harvestkit:block/coffee_machine_brass",
+    "copper": "harvestkit:block/coffee_machine_copper",
+    "wood": "harvestkit:block/coffee_grinder",
+    "particle": "#wood"
+  },
+  "elements": [
+    {"name": "axle", "from": [7, 11, 7], "to": [9, 13, 9], "faces": {"up": {"uv": [0, 0, 2, 2], "texture": "#iron"}, "down": {"uv": [0, 0, 2, 2], "texture": "#iron"}, "north": {"uv": [0, 0, 2, 2], "texture": "#iron"}, "south": {"uv": [0, 0, 2, 2], "texture": "#iron"}, "east": {"uv": [0, 0, 2, 2], "texture": "#iron"}, "west": {"uv": [0, 0, 2, 2], "texture": "#iron"}}},
+    {"name": "crank", "from": [2, 13, 7], "to": [9, 14, 9], "faces": {"up": {"uv": [0, 0, 7, 2], "texture": "#brass"}, "down": {"uv": [0, 0, 7, 2], "texture": "#brass"}, "north": {"uv": [0, 0, 7, 1], "texture": "#brass"}, "south": {"uv": [0, 0, 7, 1], "texture": "#brass"}, "east": {"uv": [0, 0, 2, 1], "texture": "#brass"}, "west": {"uv": [0, 0, 2, 1], "texture": "#brass"}}},
+    {"name": "handle", "from": [2, 14, 7], "to": [4, 16, 9], "faces": {"up": {"uv": [2, 2, 4, 4], "texture": "#wood"}, "down": {"uv": [0, 0, 2, 2], "texture": "#wood"}, "north": {"uv": [2, 2, 4, 4], "texture": "#wood"}, "south": {"uv": [2, 2, 4, 4], "texture": "#wood"}, "east": {"uv": [2, 2, 4, 4], "texture": "#wood"}, "west": {"uv": [2, 2, 4, 4], "texture": "#wood"}}}
+  ]
+}

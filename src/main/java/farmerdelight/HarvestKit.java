@@ -14,6 +14,8 @@ public final class HarvestKit implements ModInitializer {
     @Override
     public void onInitialize() {
         PreservingRecipe.register();
+        farmerdelight.processing.CoffeeRecipe.register();
+        farmerdelight.processing.CoffeeMachineScreenHandler.register();
         ModBlocks.register();
         farmerdelight.processing.BarrelScreenHandler.register();
         farmerdelight.processing.FermentationScreenHandler.register();

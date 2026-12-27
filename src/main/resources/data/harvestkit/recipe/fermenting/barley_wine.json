@@ -1,0 +1,12 @@
+{
+  "type": "harvestkit:brewing",
+  "category": "food",
+  "ingredient": {
+    "item": "harvestkit:beer"
+  },
+  "cookingtime": 1800,
+  "result": {
+    "id": "harvestkit:barley_wine",
+    "count": 1
+  }
+}

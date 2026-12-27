@@ -348,7 +348,7 @@ public final class PreservingBlockEntity extends BlockEntity {
                     return;
                 }
                 begin(world, available, held.copyWithCount(1), recipe, input);
-                if (method == Method.PRESSING || method == Method.CHURNING) {
+                if (method == Method.PRESSING || method == Method.CHURNING || method == Method.GRINDING) {
                     motionStart = world.getTime();
                     machineEffects(world, method, false);
                 }
@@ -410,8 +410,8 @@ public final class PreservingBlockEntity extends BlockEntity {
             world.spawnParticles(method == Method.STEAMING ? ParticleTypes.CLOUD : ParticleTypes.SMOKE,
                     pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, 4, 0.2, 0.1, 0.2, 0.01);
         }
-        // 发酵完成才返还原料瓶，取消批次时仍能取回完整的蜂蜜瓶。
-        boolean returnBottle = method == Method.BREWING && batch.stack.isOf(Items.HONEY_BOTTLE);
+        // 推进批次后原料槽会变成成品，先保留原料引用用于结算容器。
+        ItemStack ingredient = batch.stack;
         int inputCount = batch.stack.getCount();
         boolean finished = batch.progress(20);
         if (method == Method.FERMENTING) {
@@ -421,11 +421,15 @@ public final class PreservingBlockEntity extends BlockEntity {
                     pos.getX() + 0.5, pos.getY() + 1.04, pos.getZ() + 0.5,
                     finished ? 4 : 2, 0.16, 0.025, 0.16, 0.01);
         }
-        if (finished && method == Method.BREWING) storeDrink();
-        if (finished && returnBottle) {
-            Block.dropStack(world, tapPos(), getCachedState().get(FermentationBarrelBlock.FACING), Items.GLASS_BOTTLE.getDefaultStack());
+        // 仅在成功入桶时返瓶，撤料或拆桶仍能取回整瓶原料。浸料合成时已经返瓶。
+        if (finished && method == Method.BREWING) {
+            storeDrink();
+            if (ingredient.isOf(Items.HONEY_BOTTLE) || ingredient.getRecipeRemainder().isOf(Items.GLASS_BOTTLE)) {
+                Block.dropStack(world, tapPos(), getCachedState().get(FermentationBarrelBlock.FACING),
+                        Items.GLASS_BOTTLE.getDefaultStack());
+            }
         }
-        if (method == Method.PRESSING || method == Method.CHURNING) {
+        if (method == Method.PRESSING || method == Method.CHURNING || method == Method.GRINDING) {
             machineEffects(world, method, finished);
         }
         if (finished) {
@@ -441,7 +445,11 @@ public final class PreservingBlockEntity extends BlockEntity {
         double y = pos.getY();
         double z = pos.getZ() + 0.5;
         float pitch = 0.9F + world.random.nextFloat() * 0.2F;
-        if (method == Method.PRESSING) {
+        // 磨盘转动时发出短促的摩擦声，抽屉弹开时以木扣声提示领取。
+        if (method == Method.GRINDING) {
+            world.playSound(null, pos, finished ? SoundEvents.BLOCK_BARREL_OPEN : SoundEvents.BLOCK_GRINDSTONE_USE,
+                    SoundCategory.BLOCKS, 0.35F, pitch * 1.25F);
+        } else if (method == Method.PRESSING) {
             world.playSound(null, pos, finished ? SoundEvents.BLOCK_BEEHIVE_DRIP : SoundEvents.BLOCK_GRINDSTONE_USE,
                     SoundCategory.BLOCKS, finished ? 0.65F : 0.32F, pitch * 0.8F);
             // 液滴放在木槽外沿，避免落在不透明的槽身内部。
@@ -495,7 +503,8 @@ public final class PreservingBlockEntity extends BlockEntity {
         // 相同加工阶段也可能有新的食材加入或单个位置完成。
         world.getChunkManager().markForUpdate(pos);
         // 机械运转与完成时已有专属音效，避免叠加通用提示音。
-        if (stage != 0 && (getCachedState().isOf(ModBlocks.OIL_PRESS) || getCachedState().isOf(ModBlocks.ICE_CHURN))) return;
+        if (stage != 0 && (getCachedState().isOf(ModBlocks.OIL_PRESS) || getCachedState().isOf(ModBlocks.ICE_CHURN)
+                || getCachedState().isOf(ModBlocks.COFFEE_GRINDER))) return;
         world.playSound(null, pos, finished ? SoundEvents.BLOCK_NOTE_BLOCK_PLING.value() : SoundEvents.BLOCK_BARREL_CLOSE,
                 SoundCategory.BLOCKS, 0.5F, 1.2F);
     }

@@ -2,6 +2,7 @@ package farmerdelight.core.registry;
 
 import farmerdelight.food.DishBlock;
 import farmerdelight.food.DishItem;
+import farmerdelight.pouch.SeedPouchItem;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.piston.PistonBehavior;
 import net.minecraft.component.type.FoodComponent;
@@ -43,6 +44,8 @@ public final class ModItems {
 
     /** 在公共初始化时调用一次，登记各类食物和不可直接食用的中间原料。 */
     public static void register() {
+        SeedPouchItem.register();
+        add("seed_pouch", new SeedPouchItem());
         bowl("lotus_pork_soup", 10, ModEffects.COMFORT, 13, 7, 13);
         bowl("sauerkraut_fish", 10, ModEffects.COMFORT, 13, 7, 13);
         bowl("spicy_bean_rice", 11, ModEffects.NOURISHMENT, 14, 6, 14);
@@ -218,10 +221,31 @@ public final class ModItems {
         ingredient("rose_grape_must");
         ingredient("ice_grape_must");
         ingredient("berry_grape_must");
+        ingredient("sake_mash");
+        ingredient("millet_wine_mash");
+        ingredient("chicha_mash");
+        ingredient("cane_rum_mash");
+        ingredient("hard_cider_mash");
+        ingredient("bramble_wine_mash");
+        ingredient("strawberry_wine_mash");
+        ingredient("kiwi_wine_mash");
+        ingredient("pumpkin_ale_mash");
+        ingredient("cocoa_stout_mash");
+        ingredient("witbier_mash");
+        ingredient("kvass_mash");
+        ingredient("coffee_liqueur_infusion");
+        ingredient("herbal_vermouth_infusion");
+        ingredient("glow_mead_infusion");
+        ingredient("blaze_ale_infusion");
+        ingredient("tide_wine_infusion");
+        ingredient("void_wine_infusion");
         ingredient("dried_chorus");
         ingredient("chorus_sauce");
         ingredient("black_tea_leaves");
         ingredient("roasted_coffee");
+        ingredient("ground_coffee");
+        snack("coffee_biscotti", 4);
+        platedSnack("tiramisu", 8, 12, 8, 10);
         add("cooking_oil", COOKING_OIL);
         ingredient("bread_slice");
         snack("toast", 5);
@@ -294,6 +318,29 @@ public final class ModItems {
         drink("rose_hip_tea", 2, StatusEffects.REGENERATION);
         drink("coffee_cup", 1, StatusEffects.HASTE);
         drink("latte", 3, StatusEffects.SPEED);
+        drink("espresso", 1, StatusEffects.HASTE);
+        drink("americano", 1, StatusEffects.SPEED);
+        drink("pour_over", 1, StatusEffects.HASTE);
+        drink("freddo_espresso", 1, StatusEffects.FIRE_RESISTANCE);
+        drink("shakerato", 2, StatusEffects.SPEED);
+        drink("cafe_de_olla", 2, ModEffects.COMFORT);
+        drink("macchiato", 2, StatusEffects.HASTE);
+        drink("cappuccino", 4, ModEffects.COMFORT);
+        drink("mocha", 4, StatusEffects.HASTE);
+        drink("dirty_coffee", 3, StatusEffects.FIRE_RESISTANCE);
+        drink("egg_coffee", 5, ModEffects.COMFORT);
+        drink("salt_coffee", 3, StatusEffects.HASTE);
+        drink("avocado_coffee", 5, StatusEffects.SPEED);
+        drink("mint_mocha", 4, StatusEffects.FIRE_RESISTANCE);
+        drink("honey_latte", 4, ModEffects.COMFORT);
+        drink("cinnamon_latte", 4, StatusEffects.SPEED);
+        // 澳白和土耳其咖啡使用双份咖啡粉，其他特调使用一份。
+        drink("turkish_coffee", 2, StatusEffects.HASTE);
+        drink("flat_white", 3, StatusEffects.SPEED);
+        drink("pumpkin_spice_latte", 5, ModEffects.COMFORT);
+        drink("affogato", 5, StatusEffects.FIRE_RESISTANCE);
+        drink("glow_berry_iced_coffee", 3, StatusEffects.NIGHT_VISION);
+        drink("ender_mocha", 4, StatusEffects.SLOW_FALLING);
         drink("ube_milk_tea", 4, null);
         drink("chorus_tea", 2, StatusEffects.SLOW_FALLING);
         drink("chorus_milk_tea", 4, ModEffects.COMFORT);
@@ -303,6 +350,41 @@ public final class ModItems {
         drink("berry_grape_wine", 3, null);
         drink("mead", 3, null);
         drink("beer", 3, StatusEffects.NAUSEA);
+
+        // 工作台制醪后整批酿造。
+        brew("sake", ModEffects.COMFORT, 60);
+        brew("millet_wine", StatusEffects.HASTE, 45);
+        brew("chicha", StatusEffects.JUMP_BOOST, 60);
+        brew("cane_rum", StatusEffects.SPEED, 50);
+        brew("hard_cider", StatusEffects.SPEED, 45);
+        brew("bramble_wine", StatusEffects.NIGHT_VISION, 60);
+        brew("strawberry_wine", StatusEffects.JUMP_BOOST, 45);
+        brew("kiwi_wine", StatusEffects.LUCK, 90);
+        brew("pumpkin_ale", ModEffects.COMFORT, 75);
+        brew("cocoa_stout", StatusEffects.HASTE, 60);
+        brew("witbier", StatusEffects.SPEED, 45);
+        brew("kvass", ModEffects.COMFORT, 40);
+        // 从现有果汁和茶饮起酿。
+        brew("tepache", StatusEffects.SPEED, 60);
+        brew("kombucha", ModEffects.COMFORT, 60);
+        brew("ginger_beer", StatusEffects.HASTE, 60);
+        brew("hibiscus_wine", StatusEffects.REGENERATION, 8);
+        brew("rosehip_wine", StatusEffects.ABSORPTION, 45);
+        brew("orchard_wine", StatusEffects.LUCK, 120);
+        // 成酒回桶陈酿，每瓶只出一瓶。
+        brew("barley_wine", StatusEffects.STRENGTH, 25);
+        brew("reserve_wine", ModEffects.NOURISHMENT, 60);
+        brew("koshu", StatusEffects.RESISTANCE, 40);
+        brew("dark_rum", StatusEffects.WATER_BREATHING, 90);
+        brew("sack_mead", StatusEffects.ABSORPTION, 90);
+        brew("apple_brandy", StatusEffects.SPEED, 100);
+        // 基酒与辅料合成浸料后再酿。
+        brew("coffee_liqueur", StatusEffects.HASTE, 150);
+        brew("herbal_vermouth", StatusEffects.LUCK, 180);
+        brew("glow_mead", StatusEffects.NIGHT_VISION, 180);
+        brew("blaze_ale", StatusEffects.FIRE_RESISTANCE, 120);
+        brew("tide_wine", StatusEffects.DOLPHINS_GRACE, 90);
+        brew("void_wine", StatusEffects.SLOW_FALLING, 120);
 
         knife("wooden_knife", ToolMaterials.WOOD);
         knife("stone_knife", ToolMaterials.STONE);
@@ -362,9 +444,33 @@ public final class ModItems {
      * @param effect 食用后获得的状态效果，传 null 表示不附加效果
      */
     private static void drink(String id, int nutrition, RegistryEntry<StatusEffect> effect) {
+        // 普通饮品沿用餐食的默认效果时长。
+        drink(id, food(nutrition, 0.4F, effect), effect != null);
+    }
+
+    /**
+     * 新酒沿用葡萄酒的营养值，单独设置效果时长以平衡不同原料的成本。
+     *
+     * @param id 未占用的物品路径，不能为 null
+     * @param effect 饮用后必定获得的一级效果，不能为 null
+     * @param seconds 持续时间，单位为秒，须为正，越大则效果维持越久
+     */
+    private static void brew(String id, RegistryEntry<StatusEffect> effect, int seconds) {
+        // 每秒 20 游戏刻，短时再生与长时探索效果使用同一换算。
+        drink(id, food(3, 0.4F, null).statusEffect(new StatusEffectInstance(effect, seconds * 20), 1.0F), true);
+    }
+
+    /**
+     * 统一瓶装饮品的堆叠、返瓶与饱食饮用规则。
+     *
+     * @param id 未占用的物品路径，不能为 null
+     * @param food 已设置营养值和效果的构建器，不能为 null
+     * @param showEffects 是否由农夫乐事显示饮用效果
+     */
+    private static void drink(String id, FoodComponent.Builder food, boolean showEffects) {
         // 饮品和碗装餐食一样每组上限 16 份，但饱和度系数较低。
         add(id, new DrinkableItem(new Item.Settings().maxCount(16).recipeRemainder(Items.GLASS_BOTTLE)
-                .food(food(nutrition, 0.4F, effect).alwaysEdible().build()), effect != null));
+                .food(food.alwaysEdible().build()), showEffects));
     }
 
     /**

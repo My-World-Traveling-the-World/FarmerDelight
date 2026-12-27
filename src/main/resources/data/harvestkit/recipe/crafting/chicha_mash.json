@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "harvestkit:corn"
+    },
+    {
+      "item": "harvestkit:corn"
+    },
+    {
+      "item": "harvestkit:corn"
+    },
+    {
+      "item": "harvestkit:corn"
+    },
+    {
+      "item": "harvestkit:corn"
+    },
+    {
+      "item": "minecraft:sugar"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:chicha_mash",
+    "count": 1
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "harvestkit:brewing",
+  "category": "food",
+  "ingredient": {
+    "item": "harvestkit:juice"
+  },
+  "cookingtime": 900,
+  "result": {
+    "id": "harvestkit:orchard_wine",
+    "count": 1
+  }
+}

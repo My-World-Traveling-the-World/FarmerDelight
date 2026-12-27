@@ -8,6 +8,9 @@ import farmerdelight.crop.TallCropBlock;
 import farmerdelight.crop.TrellisCropBlock;
 import farmerdelight.food.DishBlock;
 import farmerdelight.food.DishItem;
+import farmerdelight.processing.CoffeeMachineBlockEntity;
+import farmerdelight.processing.CoffeeMachineScreenHandler;
+import farmerdelight.processing.CoffeeRecipe;
 import farmerdelight.processing.DryingRackBlock;
 import farmerdelight.processing.PreservingBlockEntity;
 import farmerdelight.processing.BarrelScreenHandler;
@@ -27,6 +30,7 @@ import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.item.BoneMealItem;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemGroup;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUsageContext;
 import net.minecraft.item.Items;
@@ -57,12 +61,14 @@ import vectorwing.farmersdelight.common.block.entity.SkilletBlockEntity;
 import vectorwing.farmersdelight.common.crafting.CookingPotRecipe;
 import vectorwing.farmersdelight.common.crafting.CuttingBoardRecipe;
 import vectorwing.farmersdelight.common.crafting.CuttingBoardRecipeInput;
+import vectorwing.farmersdelight.common.item.DrinkableItem;
 import vectorwing.farmersdelight.common.registry.ModItems;
 import vectorwing.farmersdelight.common.registry.ModRecipeTypes;
 import vectorwing.farmersdelight.refabricated.inventory.ItemStackHandler;
 import vectorwing.farmersdelight.refabricated.inventory.RecipeWrapper;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 
 import static vectorwing.farmersdelight.common.registry.ModBlocks.COOKING_POT;
@@ -81,7 +87,7 @@ public class HarvestKitGameTest implements FabricGameTest {
     private static final java.util.Set<String> COOKING_DRINKS = java.util.Set.of(
             "cooking/juice", "cooking/ginger_tea", "cooking/eggnog", "cooking/golden_milk",
             "cooking/green_tea", "cooking/black_tea", "cooking/dandelion_tea", "cooking/hibiscus_tea",
-            "cooking/rose_hip_tea", "cooking/coffee_cup", "cooking/chorus_tea");
+            "cooking/rose_hip_tea", "cooking/chorus_tea");
 
     /**
      * 按本模组路径查找测试物品，缺失时立即中止用例。
@@ -92,6 +98,45 @@ public class HarvestKitGameTest implements FabricGameTest {
      */
     private static Item item(String path) {
         return Registries.ITEM.getOrEmpty(ModIdentifier.of(path)).orElseThrow();
+    }
+
+    /**
+     * 用游戏实际生成的创造栏检查分类，确保每件物品恰好展示一次且可搜索。
+     *
+     * @param test 提供已加载物品标签的测试世界和断言，不能为 null
+     */
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void creativeTabsCoverAllItems(TestContext test) {
+        var world = test.getWorld();
+        var context = new ItemGroup.DisplayContext(world.getEnabledFeatures(), false, world.getRegistryManager());
+        var tabs = new HashMap<Item, String>();
+        // 只检查丰饶自己的分类，其他模组和原版标签页可以重复收录相同物品。
+        for (var id : Registries.ITEM_GROUP.getIds()) {
+            if (!id.getNamespace().equals(ModIdentifier.NAMESPACE)) continue;
+            var group = Registries.ITEM_GROUP.getOrEmpty(id).orElseThrow();
+            group.updateEntries(context);
+            test.assertTrue(group.getDisplayStacks().stream()
+                    .anyMatch(stack -> stack.isOf(group.getIcon().getItem())), "Missing tab icon: " + id);
+            // 同时检查跨页重复和被排除在搜索栏外的条目。
+            for (var stack : group.getDisplayStacks()) {
+                test.assertTrue(tabs.put(stack.getItem(), id.getPath()) == null, "Duplicate entry: " + stack);
+                test.assertTrue(group.contains(stack), "Missing from search: " + stack);
+            }
+        }
+        // 以物品注册表为准，防止分类逻辑和预期清单同时漏掉新物品。
+        for (var id : Registries.ITEM.getIds()) {
+            // 外部物品由各自模组安排展示位置。
+            if (!id.getNamespace().equals(ModIdentifier.NAMESPACE)) continue;
+            test.assertTrue(tabs.containsKey(Registries.ITEM.get(id)), "Missing creative entry: " + id);
+        }
+        test.assertEquals(tabs.get(item("copper_knife")), "main", "Knife");
+        test.assertEquals(tabs.get(item("spinach_seeds")), "farming", "Seeds");
+        test.assertEquals(tabs.get(item("soybean")), "ingredients", "Plantable harvest");
+        test.assertEquals(tabs.get(item("lotus_pork_soup")), "meals", "Soup");
+        test.assertEquals(tabs.get(item("berry_ice_cream")), "snacks", "Bowl dessert");
+        test.assertEquals(tabs.get(item("berry_shake")), "drinks", "Sweet drink");
+        test.assertEquals(tabs.get(item("sake_mash")), "drinks", "Brewing ingredient");
+        test.complete();
     }
 
     /**
@@ -128,7 +173,7 @@ public class HarvestKitGameTest implements FabricGameTest {
             test.setBlockState(POS, Blocks.AIR);
             placed++;
         }
-        test.assertEquals(placed, 125, "Placeable dishes");
+        test.assertEquals(placed, 126, "Placeable dishes");
         test.assertEquals(player.getInventory().count(Items.BOWL), 0, "Placement returned an empty bowl");
         for (String slice : List.of("pineapple_pie_slice", "chorus_pie_slice")) {
             test.assertTrue(!(item(slice) instanceof DishItem) && !Registries.BLOCK.containsId(ModIdentifier.of(slice)),
@@ -174,7 +219,7 @@ public class HarvestKitGameTest implements FabricGameTest {
         var recipes = world.getRecipeManager();
         var ours = recipes.values().stream().filter(r -> r.id().getNamespace().equals("harvestkit")).toList();
         // 用当前内置配方总数检查是否有资源漏装；下方的匹配检查还会考虑其他命名空间。
-        test.assertEquals(ours.size(), 399, "Recipe count");
+        test.assertEquals(ours.size(), 475, "Recipe count");
         var pork = new SingleStackRecipeInput(Items.PORKCHOP.getDefaultStack());
         var lunch = recipes.getFirstMatch(PreservingRecipe.Method.SMOKE_CURING.type(), pork, world).orElseThrow();
         test.assertTrue(lunch.value().craft(pork, world.getRegistryManager()).isOf(item("luncheon_meat")),
@@ -967,6 +1012,113 @@ public class HarvestKitGameTest implements FabricGameTest {
     }
 
     /**
+     * 检查酒谱的每款成品都能入桶、饮用、返瓶，浸料在工作台只返一个基酒瓶。
+     *
+     * @param test 本次测试独立的世界和断言上下文，不能为 null
+     */
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void cellarRecipes(TestContext test) {
+        var world = test.getWorld();
+        var recipes = world.getRecipeManager();
+        var drinks = TagKey.of(RegistryKeys.ITEM, Identifier.of("farmersdelight", "drinks"));
+        var results = new java.util.HashSet<Item>();
+        int infusions = 0;
+        // 枚举实际加载的酒款，重复产物不能掩盖漏装的酒谱。
+        for (var entry : recipes.listAllOfType(PreservingRecipe.Method.BREWING.type())) {
+            // 外部模组也可以添加酒款，只统计丰饶自带的配方。
+            if (!entry.id().getNamespace().equals(ModIdentifier.NAMESPACE)) continue;
+            var recipe = entry.value();
+            var input = recipe.getIngredients().getFirst().getMatchingStacks()[0];
+            var result = recipe.craft(new SingleStackRecipeInput(input), world.getRegistryManager());
+            test.assertTrue(results.add(result.getItem()), "Duplicate drink: " + entry.id());
+            test.assertTrue(result.isIn(drinks) && result.getItem() instanceof DrinkableItem
+                    && result.getRecipeRemainder().isOf(Items.GLASS_BOTTLE), "Drink container: " + entry.id());
+            test.assertTrue(recipe.getCookingTime() % 20 == 0 && result.getCount() <= 3, "Batch: " + entry.id());
+            var path = Registries.ITEM.getId(input.getItem()).getPath();
+            // 浸料必须能合成，且不可在酿造结束时再次返瓶。
+            if (path.endsWith("_infusion")) {
+                var crafting = (ShapelessRecipe) recipes.get(ModIdentifier.of("crafting/" + path)).orElseThrow().value();
+                var stacks = crafting.getIngredients().stream().map(part -> part.getMatchingStacks()[0].copy()).toList();
+                var grid = CraftingRecipeInput.create(2, 2, stacks);
+                test.assertTrue(crafting.craft(grid, world.getRegistryManager()).isOf(input.getItem())
+                        && input.getRecipeRemainder().isEmpty(), "Invalid infusion: " + path);
+                test.assertEquals(crafting.getRemainder(grid).stream().filter(s -> s.isOf(Items.GLASS_BOTTLE)).count(),
+                        1L, "Base bottle: " + path);
+                infusions++;
+            }
+        }
+        test.assertEquals(results.size(), 36, "Cellar size");
+        test.assertEquals(infusions, 6, "Infusion count");
+        test.complete();
+    }
+
+    /**
+     * 从成瓶红茶酿康普茶，并验证探索用酒实际饮用后的效果与返瓶。
+     *
+     * @param test 本次测试独立的世界和断言上下文，不能为 null
+     */
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 980)
+    public void cellarTeaAndDrinking(TestContext test) {
+        var player = test.createMockPlayer(GameMode.SURVIVAL);
+        test.setBlockState(POS, ModBlocks.FERMENTATION_BARREL);
+        PreservingBlockEntity barrel = test.getBlockEntity(POS);
+        var menu = new BarrelScreenHandler(1, player.getInventory(), barrel);
+        player.getInventory().setStack(9, item("black_tea").getDefaultStack());
+        menu.quickMove(player, 2);
+        test.runAtTick(880, () -> {
+            test.assertTrue(barrel.wine().isEmpty(), "Tea finished too early");
+            test.dontExpectItemAt(Items.GLASS_BOTTLE, POS.north(2), 2);
+        });
+        test.runAtTick(910, () -> {
+            test.expectItemsAt(Items.GLASS_BOTTLE, POS.north(2), 2, 1);
+            test.assertTrue(barrel.wine().isOf(item("kombucha")), "Missing kombucha");
+            // 两瓶叠放时首瓶的容器进入背包，末瓶直接替换手中物品。
+            var drinks = new ItemStack(item("void_wine"), 2);
+            var remaining = drinks.finishUsing(test.getWorld(), player);
+            test.assertEquals(remaining.getCount(), 1, "Stacked drink consumption");
+            test.assertEquals(player.getInventory().count(Items.GLASS_BOTTLE), 1, "First bottle");
+            test.assertTrue(player.hasStatusEffect(StatusEffects.SLOW_FALLING), "Missing slow falling");
+            test.assertTrue(remaining.finishUsing(test.getWorld(), player).isOf(Items.GLASS_BOTTLE), "Last bottle");
+            test.complete();
+        });
+    }
+
+    /**
+     * 复酿时撤回整瓶，读档不把基酒误作散酒，完工只退一次瓶并可装出陈酒。
+     *
+     * @param test 本次测试独立的世界和断言上下文，不能为 null
+     */
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 2500)
+    public void cellarAging(TestContext test) {
+        var player = test.createMockPlayer(GameMode.SURVIVAL);
+        test.setBlockState(POS, ModBlocks.FERMENTATION_BARREL);
+        PreservingBlockEntity barrel = test.getBlockEntity(POS);
+        var menu = new BarrelScreenHandler(1, player.getInventory(), barrel);
+        var sake = item("sake");
+        player.getInventory().setStack(9, new ItemStack(sake, 2));
+        menu.quickMove(player, 2);
+        menu.quickMove(player, 0);
+        test.assertEquals(player.getInventory().count(sake), 2, "Cancelled sake lost");
+        test.dontExpectItemAt(Items.GLASS_BOTTLE, POS.north(2), 2);
+        menu.quickMove(player, 2);
+        var lookup = test.getWorld().getRegistryManager();
+        barrel.read(barrel.createNbt(lookup), lookup);
+        test.assertTrue(barrel.wine().isEmpty() && menu.getSlot(0).getStack().isOf(sake), "Premature maturation");
+        player.getInventory().setStack(10, Items.GLASS_BOTTLE.getDefaultStack());
+        menu.quickMove(player, 3);
+        test.runAtTick(2406, () -> {
+            test.expectItemsAt(Items.GLASS_BOTTLE, POS.north(2), 2, 1);
+            test.assertEquals(menu.amount(), 1, "Aging yield");
+        });
+        test.runAtTick(2450, () -> {
+            menu.quickMove(player, 1);
+            test.assertEquals(player.getInventory().count(item("koshu")), 1, "Missing koshu");
+            test.assertEquals(menu.amount(), 0, "Duplicate koshu");
+            test.complete();
+        });
+    }
+
+    /**
      * 验证旧版成酒迁入储酒区后可在续酿期间灌装。
      *
      * @param test 本次测试独立的世界和断言上下文，不能为 null
@@ -1613,5 +1765,152 @@ public class HarvestKitGameTest implements FabricGameTest {
             test.assertTrue(item(id).getDefaultStack().finishUsing(world, player).isOf(Items.GLASS_BOTTLE), id);
         }
         test.complete();
+    }
+
+    /**
+     * 用实际预约刻验证研磨产量和单份、双份咖啡粉的配方。
+     * @param test 测试世界和断言，不能为 null
+     */
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 100)
+    public void grindCoffee(TestContext test) {
+        var player = test.createMockPlayer(GameMode.SURVIVAL);
+        test.setBlockState(POS, ModBlocks.COFFEE_GRINDER);
+        player.setStackInHand(Hand.MAIN_HAND, item("coffee").getDefaultStack());
+        test.useBlock(POS, player);
+        test.assertTrue(player.getMainHandStack().isOf(item("coffee")), "Raw beans bypassed roasting");
+        player.setStackInHand(Hand.MAIN_HAND, item("roasted_coffee").getDefaultStack());
+        test.useBlock(POS, player);
+        test.assertTrue(player.getMainHandStack().isEmpty(), "Grinder ignored roast");
+        test.runAtTick(45, () -> {
+            test.useBlock(POS, player);
+            test.useBlock(POS, player);
+            test.assertEquals(player.getInventory().count(item("ground_coffee")), 2, "Yield per roast");
+            var world = test.getWorld();
+            // 奶咖用一格咖啡粉做拿铁，分两格放粉则转为澳白。
+            var milk = Registries.ITEM.get(Identifier.of("farmersdelight", "milk_bottle")).getDefaultStack();
+            var powder = item("ground_coffee").getDefaultStack();
+            var bottle = Items.GLASS_BOTTLE.getDefaultStack();
+            var singleShot = CraftingRecipeInput.create(3, 1, List.of(powder, bottle, milk));
+            var doubleShot = CraftingRecipeInput.create(2, 2, List.of(powder, bottle, milk, powder.copy()));
+            var recipes = world.getRecipeManager();
+            var latte = recipes.getFirstMatch(CoffeeRecipe.TYPE, singleShot, world).orElseThrow();
+            var flatWhite = recipes.getFirstMatch(CoffeeRecipe.TYPE, doubleShot, world).orElseThrow();
+            test.assertTrue(latte.value().getResult(world.getRegistryManager()).isOf(item("latte")), "Single shot");
+            test.assertTrue(flatWhite.value().getResult(world.getRegistryManager()).isOf(item("flat_white")), "Double shot");
+            test.complete();
+        });
+    }
+
+    /**
+     * 用真实菜单逐杯检查配方、点火门槛、返瓶与出杯保护。
+     * @param test 测试世界与断言上下文，不能为 null
+     */
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 140)
+    public void coffeeMachine(TestContext test) {
+        var world = test.getWorld();
+        var pos = test.getAbsolutePos(POS);
+        test.setBlockState(POS, ModBlocks.COFFEE_MACHINE);
+        var player = test.createMockPlayer(GameMode.SURVIVAL);
+        player.setPosition(Vec3d.ofCenter(pos.up()));
+        var hit = new BlockHitResult(Vec3d.ofCenter(pos), Direction.NORTH, pos, false);
+        var machine = (CoffeeMachineBlockEntity) world.getBlockEntity(pos);
+        var menu = new CoffeeMachineScreenHandler(1, player.getInventory(), machine);
+        menu.getSlot(0).setStack(item("ground_coffee").getDefaultStack());
+        menu.getSlot(1).setStack(Items.GLASS_BOTTLE.getDefaultStack());
+        // 完整配方也不能在冷炉中加工。
+        for (int i = 0; i < CoffeeMachineBlockEntity.BREW_TICKS; i++) {
+            CoffeeMachineBlockEntity.tick(world, pos, world.getBlockState(pos), machine);
+        }
+        test.assertTrue(!menu.canUse(player) && menu.getSlot(0).hasStack(), "Cold burner");
+        var lighter = Items.FLINT_AND_STEEL.getDefaultStack();
+        player.setStackInHand(Hand.MAIN_HAND, lighter);
+        world.getBlockState(pos).onUseWithItem(lighter, world, player, Hand.MAIN_HAND, hit);
+        test.assertTrue(menu.canUse(player) && lighter.getDamage() == 1, "Ignition");
+        var manager = world.getRecipeManager();
+        var drinks = manager.listAllOfType(CoffeeRecipe.TYPE);
+        test.assertEquals(drinks.size(), 24, "Coffee menu");
+        test.assertEquals(menu.slots.size(), 7 + 36, "Only one output slot");
+        // 所有咖啡机成品都应可以饮用且各自拥有独立配方。
+        var coffeeResults = new java.util.HashSet<Item>();
+        // 模拟旧版回收格中的空桶，读档后第一次点火只应退回一次。
+        var legacy = new net.minecraft.inventory.SimpleInventory(8);
+        legacy.setStack(7, new ItemStack(Items.BUCKET, 2));
+        var oldSave = new net.minecraft.nbt.NbtCompound();
+        net.minecraft.inventory.Inventories.writeNbt(oldSave, legacy.getHeldStacks(), world.getRegistryManager());
+        machine.read(oldSave, world.getRegistryManager());
+        CoffeeMachineBlockEntity.tick(world, pos, world.getBlockState(pos), machine);
+        CoffeeMachineBlockEntity.tick(world, pos, world.getBlockState(pos), machine);
+        var migrated = world.getEntitiesByClass(ItemEntity.class, new Box(pos).expand(1),
+                drop -> drop.getStack().isOf(Items.BUCKET));
+        test.assertEquals(migrated.stream().mapToInt(drop -> drop.getStack().getCount()).sum(), 2, "Legacy returns");
+        migrated.forEach(ItemEntity::discard);
+        // 倒序投料，确认只按内容匹配，且无工作台旁路。
+        for (var entry : drinks) {
+            var recipe = entry.value();
+            test.assertTrue(coffeeResults.add(recipe.getResult(world.getRegistryManager()).getItem()),
+                    "Duplicate coffee " + entry.id());
+            var ingredients = recipe.getIngredients().reversed();
+            // 逐杯检查配方候选，确保 JEI 不会显示整豆，也不能跳过研磨。
+            test.assertTrue(ingredients.stream().anyMatch(i -> i.test(item("ground_coffee").getDefaultStack())),
+                    "Missing grounds " + entry.id());
+            test.assertTrue(ingredients.stream().noneMatch(i -> i.test(item("roasted_coffee").getDefaultStack())
+                    || i.test(item("coffee").getDefaultStack())), "Whole beans accepted " + entry.id());
+            var stacks = ingredients.stream().map(i -> i.getMatchingStacks()[0].copy()).toList();
+            var input = CraftingRecipeInput.create(stacks.size(), 1, stacks);
+            test.assertEquals(manager.getAllMatches(CoffeeRecipe.TYPE, input, world).size(), 1, "Conflict " + entry.id());
+            test.assertTrue(manager.getFirstMatch(RecipeType.CRAFTING, input, world).isEmpty(), "Workbench " + entry.id());
+            for (int slot = 0; slot < stacks.size(); slot++) menu.getSlot(slot).setStack(stacks.get(slot));
+            // 菜单关闭也要继续萃取，最后一刻前不得扣料。
+            menu.onClosed(player);
+            for (int tick = 1; tick < CoffeeMachineBlockEntity.BREW_TICKS; tick++) {
+                CoffeeMachineBlockEntity.tick(world, pos, world.getBlockState(pos), machine);
+            }
+            test.assertTrue(menu.getSlot(0).hasStack() && !menu.getSlot(6).hasStack(), "Early output " + entry.id());
+            CoffeeMachineBlockEntity.tick(world, pos, world.getBlockState(pos), machine);
+            var output = menu.getSlot(6).getStack();
+            test.assertTrue(output.isOf(recipe.getResult(world.getRegistryManager()).getItem())
+                    && output.getItem() instanceof DrinkableItem, "Output " + entry.id());
+            // 每杯逐个核对真实掉落，蜂蜜拿铁需同时退还奶瓶和蜂蜜瓶。
+            var returns = world.getEntitiesByClass(ItemEntity.class, new Box(pos).expand(1), drop -> true);
+            if (output.isOf(item("latte")) || output.isOf(item("honey_latte"))) {
+                int expected = output.isOf(item("latte")) ? 1 : 2;
+                int bottles = returns.stream().filter(drop -> drop.getStack().isOf(Items.GLASS_BOTTLE))
+                        .mapToInt(drop -> drop.getStack().getCount()).sum();
+                test.assertEquals(bottles, expected, "Bottle return " + entry.id());
+            }
+            if (output.isOf(item("americano")) || output.isOf(item("affogato"))) {
+                var container = output.isOf(item("americano")) ? Items.BUCKET : Items.BOWL;
+                test.assertTrue(returns.size() == 1 && returns.getFirst().getStack().isOf(container), "Bucket or bowl");
+            }
+            returns.forEach(ItemEntity::discard);
+            menu.getSlot(6).setStack(ItemStack.EMPTY);
+        }
+        // 错误成品阻塞时不吞料。
+        menu.getSlot(0).setStack(item("ground_coffee").getDefaultStack());
+        menu.getSlot(1).setStack(Items.GLASS_BOTTLE.getDefaultStack());
+        menu.getSlot(6).setStack(item("latte").getDefaultStack());
+        for (int tick = 0; tick < CoffeeMachineBlockEntity.BREW_TICKS; tick++) {
+            CoffeeMachineBlockEntity.tick(world, pos, world.getBlockState(pos), machine);
+        }
+        test.assertTrue(menu.getSlot(0).hasStack() && menu.getSlot(6).getStack().isOf(item("latte")), "Blocked");
+        // 熄火后旧菜单必须立即失效。
+        var shovel = Items.IRON_SHOVEL.getDefaultStack();
+        player.setStackInHand(Hand.MAIN_HAND, shovel);
+        world.getBlockState(pos).onUseWithItem(shovel, world, player, Hand.MAIN_HAND, hit);
+        test.assertTrue(!menu.canUse(player), "Extinguish");
+        menu.getSlot(6).setStack(ItemStack.EMPTY);
+        // 重新点火后由世界正常调度，验证无需玩家开着界面。
+        player.setStackInHand(Hand.MAIN_HAND, lighter);
+        world.getBlockState(pos).onUseWithItem(lighter, world, player, Hand.MAIN_HAND, hit);
+        test.runAtTick(50, () -> {
+            var lookup = world.getRegistryManager();
+            var saved = machine.createNbt(lookup);
+            test.assertTrue(saved.getInt("BrewTicks") > 0, "Ticker did not resume");
+            machine.read(saved, lookup);
+        });
+        test.runAtTick(CoffeeMachineBlockEntity.BREW_TICKS + 5, () -> {
+            test.assertTrue(menu.getSlot(6).getStack().isOf(item("espresso")), "Lost brew after reload");
+            test.complete();
+        });
     }
 }
