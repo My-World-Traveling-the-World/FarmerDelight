@@ -6,7 +6,7 @@
       "item": "harvestkit:basil"
     },
     {
-      "item": "harvestkit:cheese"
+      "tag": "harvestkit:cheeses"
     },
     {
       "item": "farmersdelight:raw_pasta"

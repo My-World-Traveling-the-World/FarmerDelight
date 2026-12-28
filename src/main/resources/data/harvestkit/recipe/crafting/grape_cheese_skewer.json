@@ -3,17 +3,17 @@
   "category": "food",
   "ingredients": [
     {
-      "item": "minecraft:cocoa_beans"
+      "item": "harvestkit:vintage_cheese"
     },
     {
-      "item": "minecraft:sugar"
+      "item": "harvestkit:grape"
     },
     {
-      "item": "farmersdelight:milk_bottle"
+      "item": "minecraft:stick"
     }
   ],
   "result": {
-    "id": "harvestkit:chocolate_bar",
+    "id": "harvestkit:grape_cheese_skewer",
     "count": 1
   }
 }

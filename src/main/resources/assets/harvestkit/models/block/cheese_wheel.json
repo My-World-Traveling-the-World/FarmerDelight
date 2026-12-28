@@ -1,0 +1,28 @@
+{
+  "textures": {"particle": "harvestkit:block/cheese_wheel_top", "wheel": "harvestkit:block/cheese_wheel", "top": "harvestkit:block/cheese_wheel_top"},
+  "elements": [
+    {
+      "from": [2, 0, 3],
+      "to": [8, 6, 8],
+      "faces": {
+        "up": {"texture": "#top", "uv": [2, 3, 8, 8]},
+        "down": {"texture": "#top", "uv": [2, 8, 8, 13]},
+        "north": {"texture": "#wheel", "uv": [8, 2, 14, 8]},
+        "west": {"texture": "#wheel", "uv": [3, 2, 8, 8]},
+        "south": {"texture": "#wheel", "uv": [2, 8, 8, 14]},
+        "east": {"texture": "#wheel", "uv": [8, 8, 13, 14]}
+      }
+    },
+    {
+      "from": [3, 0, 2],
+      "to": [8, 6, 3],
+      "faces": {
+        "up": {"texture": "#top", "uv": [3, 2, 8, 3]},
+        "down": {"texture": "#top", "uv": [3, 13, 8, 14]},
+        "north": {"texture": "#wheel", "uv": [8, 2, 13, 8]},
+        "west": {"texture": "#wheel", "uv": [2, 2, 3, 8]},
+        "east": {"texture": "#wheel", "uv": [13, 8, 14, 14]}
+      }
+    }
+  ]
+}

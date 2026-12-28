@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "harvestkit:dark_chocolate"
+    },
+    {
+      "item": "harvestkit:mint"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:mint_chocolate",
+    "count": 1
+  }
+}

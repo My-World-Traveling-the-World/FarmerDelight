@@ -1,0 +1,21 @@
+{
+  "type": "farmersdelight:cooking",
+  "recipe_book_tab": "misc",
+  "ingredients": [
+    {
+      "item": "harvestkit:cocoa_powder"
+    },
+    {
+      "item": "minecraft:sugar"
+    },
+    {
+      "item": "harvestkit:cocoa_powder"
+    }
+  ],
+  "cookingtime": 100,
+  "experience": 0.5,
+  "result": {
+    "id": "harvestkit:dark_chocolate",
+    "count": 3
+  }
+}

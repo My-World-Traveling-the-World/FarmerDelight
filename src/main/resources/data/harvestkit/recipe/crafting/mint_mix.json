@@ -8,9 +8,14 @@
     {
       "item": "harvestkit:mint"
     },
-    {
-      "item": "minecraft:cocoa_beans"
-    },
+    [
+      {
+        "item": "minecraft:cocoa_beans"
+      },
+      {
+        "item": "harvestkit:cocoa_powder"
+      }
+    ],
     {
       "item": "minecraft:bowl"
     }

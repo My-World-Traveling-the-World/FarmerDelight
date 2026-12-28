@@ -1,0 +1,8 @@
+{
+  "textures": {
+    "particle": "harvestkit:block/cheese_wheel_vintage_top",
+    "wheel": "harvestkit:block/cheese_wheel_vintage",
+    "top": "harvestkit:block/cheese_wheel_vintage_top"
+  },
+  "parent": "harvestkit:block/cheese_wheel"
+}

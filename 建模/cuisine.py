@@ -1072,6 +1072,7 @@ def ice(m):
         return
     a, b, c, extra = {
         "berry_ice_cream": ("peach", "milk", "peach", "berry"),
+        "chocolate_ice_cream": ("choco", "cream", "choco", "crumb"),
         "mint_ice_cream": ("mint", "choco", "mint", "choco"),
         "glow_sorbet": ("honey", "butter", "melon", "honey"),
         "pineapple_ice_cream": ("butter", "cream", "corn", "lettuce"),
@@ -1092,6 +1093,28 @@ def ice(m):
             m.box("choco", 0, y + 4.2, -2.75, 1.1, 2, 0.5)
         if key == "halo_halo":
             m.box("crumb", 3, y + 3.4, 1, 1, 4.7, 1)
+
+
+def chocolate_dessert(m):
+    """为布朗尼和慕斯分别塑造切块蛋糕和碗装奶油顶。
+
+    Args:
+        m: 已指定甜品 ID 的空白 Dish 实例，不能为 None。
+    """
+    # 布朗尼切成四方块，留出窄缝，让切面在远处也可见。
+    if m.key == "brownie":
+        y = m.plate()
+        # 四块蛋糕各用一片巧克力和一粒饼干碎装饰。
+        for x, z in ((-2.7, -2.7), (2.7, -2.7), (-2.7, 2.7), (2.7, 2.7)):
+            m.box("choco", x, y, z, 5, 2.8, 5)
+            m.box("choco", x - 0.6, y + 2.8, z, 2, 0.6, 1.5, 22.5)
+            m.box("crumb", x + 1, y + 2.8, z + 1, 1, 0.4, 1)
+    else:
+        # 慕斯顶层收窄，给奶油与红莓留出高度。
+        y = m.bowl("choco", "china", "jade")
+        m.slab("choco", 0, y, 0, 8, 1.4, 8, 2)
+        m.slab("cream", 0, y + 1.4, 0, 5, 1, 5)
+        m.box("berry", 0, y + 2.4, 0, 2, 1.5, 2, 22.5)
 
 
 def fish(m):
@@ -1924,7 +1947,8 @@ MENUS = {
     soup: " ".join(SOUPS),
     stir_fry: " ".join(STIR_FRY),
     main_course: "claypot_rice egg_noodles ghasta_noodles spicy_bean_rice pineapple_fried_rice mushroom_risotto katsu_curry basil_pasta sausage_pasta herb_noodles pesto_pasta",
-    ice: "sundae halo_halo glow_sorbet mint_ice_cream berry_ice_cream pineapple_ice_cream berry_yogurt elote",
+    chocolate_dessert: "brownie chocolate_mousse",
+    ice: "chocolate_ice_cream sundae halo_halo glow_sorbet mint_ice_cream berry_ice_cream pineapple_ice_cream berry_yogurt elote",
     fish: "sushi elder_roll fugu_roll squid_rings onion_rings cod_meuniere dragon_steak fish_and_chips honey_wings",
     salads: "cucumber_salad guacamole braised_sea_pickle honey_kelp nether_salad seagrass_salad",
     pastries: "chocolate_fudge millet_cake fried_dumpling yorkshire_pudding",
@@ -1977,7 +2001,7 @@ PARTICLES = {
             "cod": "cod_meuniere",
             "roast": "honey_wings satay",
             "kelp": "honey_kelp seagrass_salad",
-            "choco": "chocolate_fudge chocolate_pancake",
+            "choco": "brownie chocolate_mousse chocolate_ice_cream chocolate_fudge chocolate_pancake",
             "bread": "yorkshire_pudding pickle_sandwich luncheon_sandwich salmon_bagel mustard_hotdog "
                      "egg_toast raisin_bread",
             "cheese": "cheese_melt",
@@ -2004,9 +2028,9 @@ def generate():
     src = (ROOT / "src/main/java/farmerdelight/core/registry/ModItems.java").read_text("utf8")
     bowls = set(re.findall(r'bowl\("(\w+)"', src))
     snacks = set(re.findall(r'platedSnack\("(\w+)"', src))
-    # 这两款独立造型随口味循环注册，其余循环口味沿用 template_ice_cream。
+    # 这些独立造型随口味循环注册，其余循环口味沿用 template_ice_cream。
     for flavors in re.findall(r'for\s*\(String flavor : List\.of\(([^)]*)\)\)', src):
-        bowls.update(flavor + "_ice_cream" for flavor in re.findall(r'"(berry|mint)"', flavors))
+        bowls.update(flavor + "_ice_cream" for flavor in re.findall(r'"(berry|mint|chocolate)"', flavors))
     # 提拉米苏由独立工程维护，不能用共享图集模型覆盖。
     snacks.discard("tiramisu")
     assert bowls <= table.keys(), bowls - table.keys()

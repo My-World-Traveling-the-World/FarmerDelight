@@ -10,9 +10,14 @@
     {
       "item": "minecraft:chorus_fruit"
     },
-    {
-      "item": "minecraft:cocoa_beans"
-    },
+    [
+      {
+        "item": "minecraft:cocoa_beans"
+      },
+      {
+        "item": "harvestkit:cocoa_powder"
+      }
+    ],
     {
       "item": "farmersdelight:milk_bottle"
     }

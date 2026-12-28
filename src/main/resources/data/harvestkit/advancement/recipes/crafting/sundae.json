@@ -6,7 +6,7 @@
       "conditions": {
         "items": [
           {
-            "items": "harvestkit:chocolate_bar"
+            "items": "#harvestkit:chocolate_bars"
           }
         ]
       }

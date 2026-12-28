@@ -3,10 +3,10 @@
   "category": "food",
   "ingredients": [
     {
-      "item": "harvestkit:pancake"
+      "tag": "harvestkit:chocolate_bars"
     },
     {
-      "item": "minecraft:cocoa_beans"
+      "item": "harvestkit:pancake"
     }
   ],
   "result": {

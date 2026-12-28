@@ -6,6 +6,7 @@ import farmerdelight.crop.CropCategory;
 import farmerdelight.crop.ModCrops;
 import farmerdelight.crop.TallCropBlock;
 import farmerdelight.crop.TrellisCropBlock;
+import farmerdelight.food.CheeseWheelBlock;
 import farmerdelight.food.DishBlock;
 import farmerdelight.food.DishItem;
 import farmerdelight.food.PlaceableDrinkItem;
@@ -83,6 +84,9 @@ public class HarvestKitGameTest implements FabricGameTest {
     private static final java.util.Set<String> FRIED_SNACKS = java.util.Set.of(
             "cooking/french_fries", "cooking/chicken_nuggets", "cooking/fried_chicken", "cooking/spring_roll",
             "cooking/onion_rings", "cooking/fried_fish", "cooking/eggplant_tempura");
+    /** 可直接从厨锅取出的甜点，不消耗餐具。 */
+    private static final java.util.Set<String> UNPLATED_DESSERTS = java.util.Set.of(
+            "cooking/chocolate_bar", "cooking/dark_chocolate", "cooking/white_chocolate", "cooking/brownie");
     /** 厨锅饮品配方路径，盛装时必须使用玻璃瓶。 */
     private static final java.util.Set<String> COOKING_DRINKS = java.util.Set.of(
             "cooking/juice", "cooking/ginger_tea", "cooking/eggnog", "cooking/golden_milk",
@@ -178,7 +182,7 @@ public class HarvestKitGameTest implements FabricGameTest {
             test.setBlockState(POS, Blocks.AIR);
             placed++;
         }
-        test.assertEquals(placed - drinks, 126, "Placeable dishes");
+        test.assertEquals(placed - drinks, 129, "Placeable dishes");
         test.assertEquals(drinks, 60, "Placeable drinks");
         test.assertEquals(player.getInventory().count(Items.GLASS_BOTTLE), 0, "Placement returned a bottle");
         test.assertEquals(player.getInventory().count(Items.BOWL), 0, "Placement returned an empty bowl");
@@ -226,6 +230,76 @@ public class HarvestKitGameTest implements FabricGameTest {
     }
 
     /**
+     * 用实际掉落和放置验证搬运保留阶段，切分和拆除不会重复结算。
+     *
+     * @param test 服务端测试上下文，不能为 null
+     */
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void cheeseWheelAging(TestContext test) {
+        var world = test.getWorld();
+        var player = test.createMockPlayer(GameMode.SURVIVAL);
+        var pos = test.getAbsolutePos(POS);
+        var hit = new BlockHitResult(Vec3d.ofBottomCenter(pos), Direction.UP, pos, false);
+        var place = new BlockHitResult(Vec3d.ofBottomCenter(pos), Direction.UP, pos.down(), false);
+        var random = Random.create(37);
+        var knife = item("copper_knife").getDefaultStack();
+        test.setBlockState(POS.down(), Blocks.OAK_PLANKS);
+        // 分别验证第一次熟成即开轮与继续陈年的分支。
+        for (int age = 1; age <= 2; age++) {
+            test.setBlockState(POS, Registries.BLOCK.get(ModIdentifier.of("cheese_wheel")));
+            player.setStackInHand(Hand.MAIN_HAND, knife);
+            world.getBlockState(pos).onUseWithItem(knife, world, player, Hand.MAIN_HAND, hit);
+            test.assertEquals(world.getBlockState(pos).get(CheeseWheelBlock.CUTS), 0, "Fresh wheel cut");
+            var outline = world.getBlockState(pos).getOutlineShape(world, pos);
+            // 逐格核对顶面，四个外角各缺一像素，直边和中心都应保留。
+            for (int x = 2; x < 14; x++) {
+                for (int z = 2; z < 14; z++) {
+                    boolean corner = (x == 2 || x == 13) && (z == 2 || z == 13);
+                    var center = new Vec3d((x + 0.5) / 16, 5.5 / 16, (z + 0.5) / 16);
+                    test.assertTrue(outline.getBoundingBoxes().stream().anyMatch(box -> box.contains(center)) != corner,
+                            "Unexpected wheel outline at " + x + ", " + z);
+                }
+            }
+            // 从正上方下落，应停在奶酪顶面，随后移开以免阻挡重新摆放。
+            player.setPosition(Vec3d.ofBottomCenter(pos.up()));
+            player.move(net.minecraft.entity.MovementType.SELF, new Vec3d(0, -1, 0));
+            test.assertTrue(player.isOnGround() && player.getY() == pos.getY() + 6.0 / 16,
+                    "Player did not land on the wheel");
+            player.setPosition(Vec3d.ofBottomCenter(pos.up()));
+            // 固定种子并限制轮数，避免熟成逻辑失效时测试挂起。
+            for (int tick = 0; tick < 128 && world.getBlockState(pos).get(CheeseWheelBlock.AGE) < age; tick++) {
+                world.getBlockState(pos).randomTick(world, pos, random);
+            }
+            var wheel = Block.getDroppedStacks(world.getBlockState(pos), world, pos, null).getFirst();
+            test.setBlockState(POS, Blocks.AIR);
+            player.setStackInHand(Hand.MAIN_HAND, wheel);
+            wheel.useOnBlock(new ItemUsageContext(player, Hand.MAIN_HAND, place));
+            test.assertEquals(world.getBlockState(pos).get(CheeseWheelBlock.AGE), age, "Lost age on placement");
+            player.setStackInHand(Hand.MAIN_HAND, knife);
+            // 普通轮与陈年轮必须各自产出对应食材。
+            var cheese = item(age == 1 ? "cheese" : "vintage_cheese");
+            // 每切一份都检查残轮的掉落，最后一刀应当直接清空。
+            for (int cut = 1; cut <= 4; cut++) {
+                world.getBlockState(pos).onUseWithItem(knife, world, player, Hand.MAIN_HAND, hit);
+                test.assertEquals(player.getInventory().count(cheese), cut, "Portion count");
+                if (cut < 4) {
+                    var state = world.getBlockState(pos);
+                    test.assertTrue(!state.hasRandomTicks(), "Open wheel still aging");
+                    // 每次切分后，只有剩余的奶酪能托住实体。
+                    test.assertEquals(state.getCollisionShape(world, pos).getBoundingBoxes(),
+                            state.getOutlineShape(world, pos).getBoundingBoxes(), "Incorrect wheel collision");
+                    var drops = Block.getDroppedStacks(state, world, pos, null);
+                    test.assertTrue(drops.size() == 1 && drops.getFirst().isOf(cheese)
+                            && drops.getFirst().getCount() == 4 - cut, "Incorrect remainder");
+                }
+            }
+            test.assertTrue(world.isAir(pos), "Empty wheel remained");
+        }
+        test.assertEquals(knife.getDamage(), 8, "One durability per successful cut");
+        test.complete();
+    }
+
+    /**
      * 核对内置配方、设备和作物注册，检查代表性输入的匹配冲突、容器及成熟前后的掉落。
      *
      * @param test 框架提供的服务端测试上下文，不能为 null
@@ -236,7 +310,7 @@ public class HarvestKitGameTest implements FabricGameTest {
         var recipes = world.getRecipeManager();
         var ours = recipes.values().stream().filter(r -> r.id().getNamespace().equals("harvestkit")).toList();
         // 用当前内置配方总数检查是否有资源漏装；下方的匹配检查还会考虑其他命名空间。
-        test.assertEquals(ours.size(), 475, "Recipe count");
+        test.assertEquals(ours.size(), 496, "Recipe count");
         var pork = new SingleStackRecipeInput(Items.PORKCHOP.getDefaultStack());
         var lunch = recipes.getFirstMatch(PreservingRecipe.Method.SMOKE_CURING.type(), pork, world).orElseThrow();
         test.assertTrue(lunch.value().craft(pork, world.getRegistryManager()).isOf(item("luncheon_meat")),
@@ -286,6 +360,12 @@ public class HarvestKitGameTest implements FabricGameTest {
                             .mapToObj(slots::getStackInSlot).toList());
                     test.assertTrue(recipes.getFirstMatch(RecipeType.CRAFTING, raw, world).isEmpty(),
                             "Frying bypassed heat: " + entry.id());
+                    continue;
+                }
+                // 巧克力和布朗尼在锅中直接成型，无需碗或瓶。
+                if (UNPLATED_DESSERTS.contains(entry.id().getPath())) {
+                    test.assertTrue(pot.getOutputContainer().isEmpty(), "Unexpected container: " + entry.id());
+                    test.assertEquals(pot.getCookTime(), 100, "Dessert time: " + entry.id());
                     continue;
                 }
                 // 厨锅饮品用玻璃瓶盛装，其余餐食使用碗。
@@ -1662,20 +1742,34 @@ public class HarvestKitGameTest implements FabricGameTest {
     }
 
     /**
-     * 验证蒸笼不再要求额外的水锅或热源，投料后按配方时长自动完成。
+     * 验证蒸笼只累计正下方炉灶点燃的时间，断火后可继续蒸制。
      *
      * @param test 框架提供的服务端测试上下文，不能为 null
      */
-    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 500)
-    public void steamAutomatically(TestContext test) {
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 800)
+    public void steamRequiresHeat(TestContext test) {
         var player = test.createMockPlayer(GameMode.SURVIVAL);
         test.setBlockState(POS, ModBlocks.BAMBOO_STEAMER);
         player.setStackInHand(Hand.MAIN_HAND, item("raw_pork_bun").getDefaultStack());
         test.useBlock(POS, player);
-        test.runAtTick(420, () -> {
+        var stove = STOVE.get().getDefaultState();
+        // 先空置下方，再加热 5 秒后熄火。
+        test.runAtTick(65, () -> test.setBlockState(POS.down(), stove.with(Properties.LIT, true)));
+        test.runAtTick(165, () -> test.setBlockState(POS.down(), stove.with(Properties.LIT, false)));
+        test.runAtTick(425, () -> {
+            test.useBlock(POS, player);
+            test.assertEquals(player.getInventory().count(item("pork_bun")), 0, "Unlit stove heated steamer");
+            test.setBlockState(POS.down(), stove.with(Properties.LIT, true));
+        });
+        // 复火 13 秒时尚未蒸熟，可排除空置期间也在计时的情况。
+        test.runAtTick(685, () -> {
+            test.useBlock(POS, player);
+            test.assertEquals(player.getInventory().count(item("pork_bun")), 0, "Steamer counted time without heat");
+        });
+        test.runAtTick(745, () -> {
             test.useBlock(POS, player);
             test.assertEquals(player.getInventory().count(item("pork_bun")), 2,
-                    "Steamer should finish automatically");
+                    "Steamer did not resume after reheating");
             test.complete();
         });
     }
@@ -1731,6 +1825,7 @@ public class HarvestKitGameTest implements FabricGameTest {
         record Flavor(String id, Item first, Item second) {}
         for (var sample : List.of(
                 new Flavor("berry", item("blueberry"), Items.SUGAR),
+                new Flavor("chocolate", item("cocoa_powder"), Items.SUGAR),
                 new Flavor("mint", item("mint"), Items.COCOA_BEANS),
                 new Flavor("grape", item("grape"), Items.SUGAR),
                 new Flavor("watermelon", Items.MELON_SLICE, Items.SUGAR),
@@ -1778,10 +1873,61 @@ public class HarvestKitGameTest implements FabricGameTest {
         test.assertTrue(remaining.size() == 2 && remaining.stream().allMatch(s -> s.isOf(Items.GLASS_BOTTLE)),
                 "Cream should return both bottles");
         var player = test.createMockPlayer(GameMode.SURVIVAL);
-        for (String id : List.of("eggnog", "golden_milk", "mint_milk", "berry_shake")) {
+        // 巧克力牛奶另用一个玻璃瓶盛装，原奶瓶在合成时就要返还。
+        var grid = CraftingRecipeInput.create(3, 1, List.of(item("cocoa_powder").getDefaultStack(),
+                milk.getDefaultStack(), Items.GLASS_BOTTLE.getDefaultStack()));
+        var chocolateMilk = world.getRecipeManager().getFirstMatch(RecipeType.CRAFTING, grid, world).orElseThrow().value();
+        test.assertTrue(chocolateMilk.craft(grid, world.getRegistryManager()).isOf(item("chocolate_milk"))
+                && chocolateMilk.getRemainder(grid).get(1).isOf(Items.GLASS_BOTTLE), "Chocolate milk bottle");
+        // 乳饮料喝完后只留下盛装成品的玻璃瓶。
+        for (String id : List.of("eggnog", "golden_milk", "mint_milk", "berry_shake", "chocolate_milk")) {
             test.assertTrue(item(id).getDefaultStack().finishUsing(world, player).isOf(Items.GLASS_BOTTLE), id);
         }
         test.complete();
+    }
+
+    /**
+     * 检查可可豆直磨、三种基础巧克力的出锅数量和两种草莓配方的区分。
+     *
+     * @param test 提供已加载配方的测试世界和断言，不能为 null
+     */
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 80)
+    public void chocolateMaking(TestContext test) {
+        var world = test.getWorld();
+        var recipes = world.getRecipeManager();
+        var player = test.createMockPlayer(GameMode.SURVIVAL);
+        test.setBlockState(POS, ModBlocks.COFFEE_GRINDER);
+        player.setStackInHand(Hand.MAIN_HAND, Items.COCOA_BEANS.getDefaultStack());
+        test.useBlock(POS, player);
+        // 基础配方只改变第三格，黑巧克力的两份可可粉必须分槽放置。
+        record Bar(String id, Item extra) {}
+        for (var bar : List.of(new Bar("chocolate_bar", ModItems.MILK_BOTTLE.get()),
+                new Bar("dark_chocolate", item("cocoa_powder")), new Bar("white_chocolate", item("cream")))) {
+            var slots = new ItemStackHandler(6);
+            slots.setStackInSlot(0, item("cocoa_powder").getDefaultStack());
+            slots.setStackInSlot(1, Items.SUGAR.getDefaultStack());
+            slots.setStackInSlot(2, bar.extra().getDefaultStack());
+            var input = new RecipeWrapper(slots);
+            var pot = recipes.getFirstMatch(ModRecipeTypes.COOKING.get(), input, world).orElseThrow().value();
+            var result = pot.craft(input, world.getRegistryManager());
+            test.assertTrue(result.isOf(item(bar.id())) && result.getCount() == 3, bar.id());
+            var berry = item("strawberry").getDefaultStack();
+            var grid = CraftingRecipeInput.create(3, 1, List.of(result.copyWithCount(1), berry, berry.copy()));
+            var matches = recipes.getAllMatches(RecipeType.CRAFTING, grid, world);
+            test.assertEquals(matches.size(), 1, "Dipped strawberry: " + bar.id());
+            var dipped = matches.getFirst().value().craft(grid, world.getRegistryManager());
+            test.assertTrue(dipped.isOf(item("chocolate_strawberry")) && dipped.getCount() == 2, bar.id());
+        }
+        var flavor = CraftingRecipeInput.create(2, 1, List.of(item("white_chocolate").getDefaultStack(),
+                item("strawberry").getDefaultStack()));
+        test.assertTrue(recipes.getFirstMatch(RecipeType.CRAFTING, flavor, world).orElseThrow().value()
+                .craft(flavor, world.getRegistryManager()).isOf(item("strawberry_chocolate")), "Strawberry bar");
+        // 研磨耗时两秒，等抽屉伸出后取粉。
+        test.runAtTick(45, () -> {
+            test.useBlock(POS, player);
+            test.assertEquals(player.getInventory().count(item("cocoa_powder")), 2, "Powder per cocoa bean");
+            test.complete();
+        });
     }
 
     /**
@@ -1810,6 +1956,12 @@ public class HarvestKitGameTest implements FabricGameTest {
             var singleShot = CraftingRecipeInput.create(3, 1, List.of(powder, bottle, milk));
             var doubleShot = CraftingRecipeInput.create(2, 2, List.of(powder, bottle, milk, powder.copy()));
             var recipes = world.getRecipeManager();
+            // 旧配方保留可可豆，同时允许直接使用现磨可可粉。
+            for (var cocoa : List.of(Items.COCOA_BEANS, item("cocoa_powder"))) {
+                var mocha = CraftingRecipeInput.create(2, 2, List.of(powder, bottle, milk, cocoa.getDefaultStack()));
+                test.assertTrue(recipes.getFirstMatch(CoffeeRecipe.TYPE, mocha, world).orElseThrow().value()
+                        .craft(mocha, world.getRegistryManager()).isOf(item("mocha")), "Mocha with " + cocoa);
+            }
             var latte = recipes.getFirstMatch(CoffeeRecipe.TYPE, singleShot, world).orElseThrow();
             var flatWhite = recipes.getFirstMatch(CoffeeRecipe.TYPE, doubleShot, world).orElseThrow();
             test.assertTrue(latte.value().getResult(world.getRegistryManager()).isOf(item("latte")), "Single shot");

@@ -1,0 +1,21 @@
+{
+  "type": "farmersdelight:cooking",
+  "recipe_book_tab": "meals",
+  "ingredients": [
+    {
+      "tag": "harvestkit:chocolate_bars"
+    },
+    {
+      "item": "harvestkit:cream"
+    },
+    {
+      "item": "minecraft:egg"
+    }
+  ],
+  "cookingtime": 100,
+  "experience": 0.5,
+  "result": {
+    "id": "harvestkit:chocolate_mousse",
+    "count": 1
+  }
+}

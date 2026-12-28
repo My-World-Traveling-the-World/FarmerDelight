@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "tag": "harvestkit:chocolate_bars"
+    },
+    {
+      "item": "harvestkit:strawberry"
+    },
+    {
+      "item": "harvestkit:strawberry"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:chocolate_strawberry",
+    "count": 2
+  }
+}

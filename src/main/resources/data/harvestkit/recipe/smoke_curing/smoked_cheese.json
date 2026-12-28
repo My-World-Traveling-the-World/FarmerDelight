@@ -2,7 +2,7 @@
   "type": "harvestkit:smoke_curing",
   "category": "food",
   "ingredient": {
-    "item": "harvestkit:cheese"
+    "tag": "harvestkit:cheeses"
   },
   "cookingtime": 600,
   "result": {

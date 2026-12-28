@@ -14,9 +14,14 @@
     {
       "item": "harvestkit:cream"
     },
-    {
-      "item": "minecraft:cocoa_beans"
-    }
+    [
+      {
+        "item": "minecraft:cocoa_beans"
+      },
+      {
+        "item": "harvestkit:cocoa_powder"
+      }
+    ]
   ],
   "result": {
     "id": "harvestkit:tiramisu",

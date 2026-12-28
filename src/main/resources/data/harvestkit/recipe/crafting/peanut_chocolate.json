@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "harvestkit:chocolate_bar"
+    },
+    {
+      "item": "harvestkit:peanut"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:peanut_chocolate",
+    "count": 1
+  }
+}

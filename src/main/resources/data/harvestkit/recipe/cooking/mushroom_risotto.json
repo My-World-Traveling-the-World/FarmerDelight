@@ -6,7 +6,7 @@
       "item": "harvestkit:herb_butter"
     },
     {
-      "item": "harvestkit:cheese"
+      "tag": "harvestkit:cheeses"
     },
     {
       "item": "farmersdelight:rice"

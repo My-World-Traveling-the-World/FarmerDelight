@@ -1,0 +1,12 @@
+{
+  "type": "harvestkit:grinding",
+  "category": "food",
+  "ingredient": {
+    "item": "minecraft:cocoa_beans"
+  },
+  "cookingtime": 40,
+  "result": {
+    "id": "harvestkit:cocoa_powder",
+    "count": 2
+  }
+}

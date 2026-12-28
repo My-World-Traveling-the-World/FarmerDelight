@@ -2,7 +2,6 @@ package farmerdelight.pouch;
 
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
-import net.minecraft.client.gui.tooltip.Tooltip;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.text.Text;
@@ -46,12 +45,11 @@ public final class SeedPouchScreen extends HandledScreen<SeedPouchScreenHandler>
     }
 
     private void refreshToggle() {
-        // 只在状态改变时重建提示，保留鼠标悬停计时。
+        // 只在状态改变时更新按钮文字。
         if (displayedAutomatic != handler.automatic()) {
             displayedAutomatic = handler.automatic();
             String state = displayedAutomatic ? "on" : "off";
             toggle.setMessage(Text.translatable("gui.harvestkit.seed_pouch." + state));
-            toggle.setTooltip(Tooltip.of(Text.translatable("tooltip.harvestkit.seed_pouch." + state)));
         }
     }
 

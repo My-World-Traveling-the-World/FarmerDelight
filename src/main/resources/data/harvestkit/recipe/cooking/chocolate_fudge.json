@@ -3,20 +3,14 @@
   "recipe_book_tab": "meals",
   "ingredients": [
     {
-      "item": "minecraft:cocoa_beans"
-    },
-    {
-      "item": "minecraft:sugar"
-    },
-    {
-      "item": "farmersdelight:milk_bottle"
+      "tag": "harvestkit:chocolate_bars"
     },
     {
       "item": "harvestkit:butter"
     }
   ],
-  "cookingtime": 200,
-  "experience": 1.0,
+  "cookingtime": 100,
+  "experience": 0.5,
   "result": {
     "id": "harvestkit:chocolate_fudge",
     "count": 1

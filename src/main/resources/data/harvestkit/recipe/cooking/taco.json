@@ -12,7 +12,7 @@
       "item": "harvestkit:lettuce"
     },
     {
-      "item": "harvestkit:cheese"
+      "tag": "harvestkit:cheeses"
     }
   ],
   "cookingtime": 200,

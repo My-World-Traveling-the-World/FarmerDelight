@@ -1,0 +1,136 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "age": "0",
+        "cuts": "0"
+      },
+      "apply": {
+        "model": "harvestkit:block/cheese_wheel",
+        "y": 0,
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "age": "0",
+        "cuts": "0|1"
+      },
+      "apply": {
+        "model": "harvestkit:block/cheese_wheel",
+        "y": 90,
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "age": "0",
+        "cuts": "0|1|2"
+      },
+      "apply": {
+        "model": "harvestkit:block/cheese_wheel",
+        "y": 180,
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "age": "0",
+        "cuts": "0|1|2|3"
+      },
+      "apply": {
+        "model": "harvestkit:block/cheese_wheel",
+        "y": 270,
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "age": "1",
+        "cuts": "0"
+      },
+      "apply": {
+        "model": "harvestkit:block/cheese_wheel_ripe",
+        "y": 0,
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "age": "1",
+        "cuts": "0|1"
+      },
+      "apply": {
+        "model": "harvestkit:block/cheese_wheel_ripe",
+        "y": 90,
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "age": "1",
+        "cuts": "0|1|2"
+      },
+      "apply": {
+        "model": "harvestkit:block/cheese_wheel_ripe",
+        "y": 180,
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "age": "1",
+        "cuts": "0|1|2|3"
+      },
+      "apply": {
+        "model": "harvestkit:block/cheese_wheel_ripe",
+        "y": 270,
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "age": "2",
+        "cuts": "0"
+      },
+      "apply": {
+        "model": "harvestkit:block/cheese_wheel_vintage",
+        "y": 0,
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "age": "2",
+        "cuts": "0|1"
+      },
+      "apply": {
+        "model": "harvestkit:block/cheese_wheel_vintage",
+        "y": 90,
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "age": "2",
+        "cuts": "0|1|2"
+      },
+      "apply": {
+        "model": "harvestkit:block/cheese_wheel_vintage",
+        "y": 180,
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "age": "2",
+        "cuts": "0|1|2|3"
+      },
+      "apply": {
+        "model": "harvestkit:block/cheese_wheel_vintage",
+        "y": 270,
+        "uvlock": true
+      }
+    }
+  ]
+}

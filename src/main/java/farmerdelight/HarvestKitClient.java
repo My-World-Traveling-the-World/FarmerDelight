@@ -1,13 +1,11 @@
 package farmerdelight;
 
 import farmerdelight.core.registry.ModBlocks;
-import farmerdelight.core.registry.ModItems;
 import farmerdelight.crop.CropDefinition;
 import farmerdelight.crop.ModCrops;
-import farmerdelight.crop.TallCropBlock;
-import farmerdelight.crop.TrellisCropBlock;
+import farmerdelight.food.CheeseWheelBlock;
 import farmerdelight.food.DishItem;
-import farmerdelight.processing.PreservingBlock;
+import farmerdelight.food.PlaceableDrinkItem;
 import farmerdelight.processing.PreservingBlockEntityRenderer;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
 import farmerdelight.processing.PreservingRecipe.Method;
@@ -25,12 +23,12 @@ import vectorwing.farmersdelight.common.Configuration;
 import vectorwing.farmersdelight.common.utility.TextUtils;
 
 /**
- * 客户端入口：注册镂空渲染层与加工提示。
+ * 客户端入口：注册镂空渲染层与食物与配方提示。
  * 作物与风干架都不是实心方块，走 cutout 才不会把背后的景物裁掉。
  */
 public final class HarvestKitClient implements ClientModInitializer {
 
-    /** 在公共注册完成后为植株和风干架指定镂空渲染层，并为设备和可加工食材添加悬停提示。 */
+    /** 在公共注册完成后为植株和风干架指定镂空渲染层，并标明可摆放的食物与食材加工配方。 */
     @Override
     public void onInitializeClient() {
         // 耕地作物的镂空叶片和野生植株的交叉贴图都需要裁去透明像素。
@@ -54,36 +52,31 @@ public final class HarvestKitClient implements ClientModInitializer {
         // 派不是满格方块，透明边必须走 cutout，否则侧面会裁成黑洞。
         ModBlocks.pies().forEach(pie -> BlockRenderLayerMap.INSTANCE.putBlock(pie, RenderLayer.getCutout()));
         ItemTooltipCallback.EVENT.register((stack, context, type, lines) -> {
-            // 两台咖啡设备的投料方式不同，提示点火和研磨的收益。
-            if (stack.isOf(ModBlocks.COFFEE_MACHINE.asItem())) {
-                lines.add(Text.translatable("block.harvestkit.coffee_machine.hint").formatted(Formatting.GRAY));
-            }
-            if (stack.isOf(ModBlocks.TRELLIS.asItem())) {
-                lines.add(Text.translatable("block.harvestkit.trellis.hint").formatted(Formatting.GRAY));
-            }
-            if (stack.getItem() instanceof BlockItem item && item.getBlock() instanceof TallCropBlock crop) {
-                String key = crop instanceof TrellisCropBlock ? "tooltip.harvestkit.trellis" : "tooltip.harvestkit.tall";
-                lines.add(Text.translatable(key).formatted(Formatting.GRAY));
-                if (crop.isPickable()) {
-                    lines.add(Text.translatable("tooltip.harvestkit.pick").formatted(Formatting.GREEN));
+            var item = stack.getItem();
+            var block = item instanceof BlockItem blockItem ? blockItem.getBlock() : null;
+            // 搬回背包后用一行区分外观相同的熟成轮和陈年轮。
+            if (block instanceof CheeseWheelBlock wheel) {
+                var properties = stack.get(DataComponentTypes.BLOCK_STATE);
+                // 刚合成的奶酪轮没有需要显示的熟成记录。
+                if (properties != null) {
+                    int age = properties.applyToState(wheel.getDefaultState()).get(CheeseWheelBlock.AGE);
+                    lines.add(Text.translatable(wheel.getTranslationKey() + ".stage." + age, 4).formatted(Formatting.GRAY));
                 }
             }
-            // 设备的使用说明只依赖翻译键，尚未进入世界时也能显示。
-            if (stack.getItem() instanceof BlockItem item && item.getBlock() instanceof PreservingBlock block) {
-                lines.add(Text.translatable(block.getTranslationKey() + ".hint").formatted(Formatting.GRAY));
-            }
-            if (stack.getItem() instanceof DishItem) {
+            if (item instanceof DishItem) {
                 var food = stack.get(DataComponentTypes.FOOD);
                 if (food != null && !food.effects().isEmpty() && Configuration.ENABLE_FOOD_EFFECT_TOOLTIP.get()) {
                     TextUtils.addFoodEffectTooltip(stack, lines::add, 1.0F, context.getUpdateTickRate());
                 }
-                lines.add(Text.translatable("tooltip.harvestkit.dish").formatted(Formatting.GRAY));
             }
-            if (stack.isOf(ModItems.COOKING_OIL)) {
-                lines.add(Text.translatable("tooltip.harvestkit.frying").formatted(Formatting.GOLD));
+            // 杯瓶不继承 BlockItem，整派则与其他模组共用派方块类型，只匹配本模组登记的派。
+            if (item instanceof DishItem || item instanceof PlaceableDrinkItem || block instanceof CheeseWheelBlock
+                    || (block != null && ModBlocks.pies().contains(block))) {
+                lines.add(Text.translatable("tooltip.farmersdelight.placeable").formatted(Formatting.GRAY));
+                return;
             }
             var world = MinecraftClient.getInstance().world;
-            // 未加载世界时没有可查询的配方，保留上面的设备说明。
+            // 未加载世界时没有可查询的配方。
             if (world == null) return;
             var input = new SingleStackRecipeInput(stack);
             // 同一食材可用于多种设备；每种方式仅展示实际投料时优先匹配的配方。

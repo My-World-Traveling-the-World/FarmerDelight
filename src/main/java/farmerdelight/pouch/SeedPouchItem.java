@@ -81,7 +81,7 @@ public final class SeedPouchItem extends Item {
     }
 
     /**
-     * 在名称下空一行，显示占用组数和本袋拾取开关。
+     * 显示已用格数和自动拾取状态。
      * @param stack 当前种子袋，不能为 null
      * @param context 提示上下文，不能为 null
      * @param tooltip 待追加的提示行，不能为 null
@@ -90,9 +90,9 @@ public final class SeedPouchItem extends Item {
     @Override
     public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
         SeedPouchContents contents = SeedPouchContents.of(stack);
-        tooltip.add(Text.empty());
-        tooltip.add(Text.translatable("tooltip.harvestkit.seed_pouch.stored", contents.occupied()).formatted(Formatting.GRAY));
-        tooltip.add(Text.translatable(contents.automatic() ? "tooltip.harvestkit.seed_pouch.on"
-                : "tooltip.harvestkit.seed_pouch.off").formatted(Formatting.GRAY));
+        tooltip.add(Text.translatable("tooltip.harvestkit.seed_pouch.stored", contents.occupied(),
+                SeedPouchContents.SLOT_COUNT).formatted(Formatting.GRAY));
+        tooltip.add(Text.translatable(contents.automatic() ? "gui.harvestkit.seed_pouch.on"
+                : "gui.harvestkit.seed_pouch.off").formatted(Formatting.GRAY));
     }
 }

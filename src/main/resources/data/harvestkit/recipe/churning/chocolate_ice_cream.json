@@ -1,0 +1,12 @@
+{
+  "type": "harvestkit:churning",
+  "category": "food",
+  "ingredient": {
+    "item": "harvestkit:chocolate_mix"
+  },
+  "cookingtime": 100,
+  "result": {
+    "id": "harvestkit:chocolate_ice_cream",
+    "count": 1
+  }
+}

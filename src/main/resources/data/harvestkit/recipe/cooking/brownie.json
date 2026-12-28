@@ -1,0 +1,24 @@
+{
+  "type": "farmersdelight:cooking",
+  "recipe_book_tab": "misc",
+  "ingredients": [
+    {
+      "tag": "harvestkit:chocolate_bars"
+    },
+    {
+      "item": "minecraft:wheat"
+    },
+    {
+      "item": "minecraft:egg"
+    },
+    {
+      "item": "harvestkit:butter"
+    }
+  ],
+  "cookingtime": 100,
+  "experience": 0.5,
+  "result": {
+    "id": "harvestkit:brownie",
+    "count": 1
+  }
+}

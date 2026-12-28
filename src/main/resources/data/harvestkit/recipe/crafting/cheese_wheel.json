@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "harvestkit:cream"
+    },
+    {
+      "item": "harvestkit:cream"
+    },
+    {
+      "item": "harvestkit:cream"
+    },
+    {
+      "item": "harvestkit:sea_salt"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:cheese_wheel",
+    "count": 1
+  }
+}

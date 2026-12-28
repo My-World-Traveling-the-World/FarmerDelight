@@ -1,5 +1,6 @@
 package farmerdelight.core.registry;
 
+import farmerdelight.food.CheeseWheelBlock;
 import farmerdelight.food.DishBlock;
 import farmerdelight.food.DishItem;
 import farmerdelight.food.PlaceableDrinkItem;
@@ -10,6 +11,7 @@ import net.minecraft.component.type.FoodComponent;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.item.ToolMaterials;
@@ -97,7 +99,13 @@ public final class ModItems {
         // 乳制品与蛋类
         snack("cream", 2);
         snack("butter", 3);
+        var wheel = Registry.register(Registries.BLOCK, ModIdentifier.of("cheese_wheel"),
+                new CheeseWheelBlock(AbstractBlock.Settings.create().nonOpaque().breakInstantly()
+                        .sounds(BlockSoundGroup.WOOL).pistonBehavior(PistonBehavior.DESTROY)));
+        add("cheese_wheel", new BlockItem(wheel, new Item.Settings()));
         snack("cheese", 4);
+        snack("vintage_cheese", 6);
+        add("grape_cheese_skewer", new Item(new Item.Settings().food(food(7, 0.6F, ModEffects.COMFORT).build())));
         snack("smoked_cheese", 5);
         snack("cheese_slices", 1);
         snack("steamed_egg", 4);
@@ -136,7 +144,7 @@ public final class ModItems {
         ingredient("milk_mix");
         bowl("ginger_pudding", 7, ModEffects.COMFORT, 13, 6, 13);
         for (String flavor : List.of("berry", "mint", "grape", "watermelon", "matcha_red_bean",
-                "coffee_cookie", "salted_honey", "ube", "chorus", "sweet_corn")) {
+                "chocolate", "coffee_cookie", "salted_honey", "ube", "chorus", "sweet_corn")) {
             ingredient(flavor + "_mix");
             bowl(flavor + "_ice_cream", 6, StatusEffects.FIRE_RESISTANCE, 13, 14, 13);
         }
@@ -268,7 +276,20 @@ public final class ModItems {
         platedSnack("spring_roll", 6, 14, 5, 10);
         snack("candy_cane", 2);
         snack("marshmallow", 2);
+        // 基础巧克力共用甜品配方，保留原巧克力棒的物品 ID 以兼容已有存档。
+        ingredient("cocoa_powder");
         snack("chocolate_bar", 4);
+        snack("dark_chocolate", 4);
+        snack("white_chocolate", 4);
+        // 风味巧克力和裹巧克力的小食可以随身携带。
+        for (String sweet : List.of("peanut_chocolate", "strawberry_chocolate", "mint_chocolate",
+                "coffee_chocolate", "honey_chocolate", "starlight_chocolate", "ender_chocolate",
+                "chocolate_strawberry", "chocolate_apple", "chocolate_marshmallow")) {
+            snack(sweet, 5);
+        }
+        drink("chocolate_milk", 4, null);
+        platedSnack("brownie", 7, 14, 5, 14);
+        bowl("chocolate_mousse", 6, null, 13, 9, 13);
         snack("pineapple_pie_slice", 3);
         snack("chorus_pie_slice", 3);
 

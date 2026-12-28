@@ -20,7 +20,9 @@ import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.state.property.Properties;
 import net.minecraft.text.Text;
+import vectorwing.farmersdelight.common.tag.ModTags;
 import net.minecraft.util.math.BlockPos;
 
 /** 普通设备使用一个批次，风干架的每个网面位置各有一个批次。 */
@@ -344,7 +346,11 @@ public final class PreservingBlockEntity extends BlockEntity {
                 PreservingRecipe recipe = match.get().value();
                 // 整批无法入桶时保留手中原料，避免完工后溢出或混酒。
                 if (method == Method.BREWING && !fits(wine, recipe.getResult(world.getRegistryManager()))) {
-                    player.sendMessage(Text.translatable("screen.harvestkit.barrel.drain"), true);
+                    // 换酒需要清桶，同种酒只需腾出足够的容量。
+                    boolean differentWine = !wine.isEmpty() && !ItemStack.areItemsAndComponentsEqual(
+                            wine, recipe.getResult(world.getRegistryManager()));
+                    player.sendMessage(Text.translatable(differentWine
+                            ? "screen.harvestkit.barrel.drain" : "screen.harvestkit.barrel.full"), true);
                     return;
                 }
                 begin(world, available, held.copyWithCount(1), recipe, input);
@@ -355,7 +361,7 @@ public final class PreservingBlockEntity extends BlockEntity {
                 held.decrementUnlessCreative(1, player);
                 sync(world, false);
                 if (method != Method.DRYING) schedule(world);
-                showProgress(player, available);
+                showProgress(world, player, available);
                 return;
             }
         }
@@ -372,13 +378,30 @@ public final class PreservingBlockEntity extends BlockEntity {
         if (collected) {
             sync(world, false);
         } else if (working != null) {
-            showProgress(player, working);
-        } else {
-            player.sendMessage(Text.translatable(getCachedState().getBlock().getTranslationKey() + ".hint"), true);
+            showProgress(world, player, working);
         }
     }
 
-    private static void showProgress(PlayerEntity player, Batch batch) {
+    /**
+     * 按农夫乐事的热源标签检查蒸笼正下方一格。带点燃状态的热源熄灭后停止供热。
+     *
+     * @param world 设备所在的服务端世界，不能为 null
+     * @return 仅竹蒸笼缺少有效热源时返回 true
+     */
+    private boolean needsHeat(ServerWorld world) {
+        // 其他设备沿用各自的加工条件。
+        if (!getCachedState().isOf(ModBlocks.BAMBOO_STEAMER)) return false;
+        BlockState below = world.getBlockState(pos.down());
+        return !below.isIn(ModTags.Blocks.HEAT_SOURCES)
+                || (below.contains(Properties.LIT) && !below.get(Properties.LIT));
+    }
+
+    private void showProgress(ServerWorld world, PlayerEntity player, Batch batch) {
+        // 投料或查询时说明暂停原因，避免玩家误以为仍在倒计时。
+        if (needsHeat(world)) {
+            player.sendMessage(Text.translatable("container.farmersdelight.cooking_pot.not_heated"), true);
+            return;
+        }
         // 每秒 20 刻，向上取整避免未完成时显示 0 秒。
         player.sendMessage(Text.translatable("message.harvestkit.processing",
                 batch.pending.getName(), (batch.remaining + 19) / 20), true);
@@ -406,6 +429,11 @@ public final class PreservingBlockEntity extends BlockEntity {
     void advance(ServerWorld world, Method method) {
         Batch batch = batches[0];
         if (!batch.working()) return;
+        // 缺热时保留原料和剩余时间，下一次方块刻再检查供热。
+        if (needsHeat(world)) {
+            schedule(world);
+            return;
+        }
         if (method == Method.STEAMING || method == Method.SMOKE_CURING) {
             world.spawnParticles(method == Method.STEAMING ? ParticleTypes.CLOUD : ParticleTypes.SMOKE,
                     pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, 4, 0.2, 0.1, 0.2, 0.01);

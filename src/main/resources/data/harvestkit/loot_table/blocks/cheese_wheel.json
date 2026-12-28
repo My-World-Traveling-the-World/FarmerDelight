@@ -1,0 +1,39 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "harvestkit:cheese_wheel",
+          "functions": [
+            {
+              "function": "minecraft:copy_state",
+              "block": "harvestkit:cheese_wheel",
+              "properties": [
+                "age"
+              ],
+              "conditions": [
+                {
+                  "condition": "minecraft:block_state_property",
+                  "block": "harvestkit:cheese_wheel",
+                  "properties": {
+                    "age": {
+                      "min": "1"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
