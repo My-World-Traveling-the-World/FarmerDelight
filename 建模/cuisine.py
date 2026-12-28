@@ -19,64 +19,64 @@ FACE = ("north", "east", "south", "west", "up", "down")
 # Each row of the palette goes from occlusion to highlight. Each material has
 # two adjacent 16px swatches: top/cut surface and vertical grain/crust.
 PALETTE = """
-walnut 42232a 71372a 9f5430 c27a40 e3a25a
-cedar 713426 9a4c29 c87536 e89c4b fdc470
-clay 291e2a 422836 623745 99524a c97a58
-jade 2e5360 467278 69a099 9bcabc cdf3d9
-china 626479 9694a2 cbc9c7 f3ecda fffdef
-blue 20325e 34528c 497fc0 71afd6 abe4ed
+walnut 462835 693a35 8c523d af7450 d79d65
+cedar 784034 9d5838 c47d47 e4a55e f7cf88
+clay 392836 57323c 794244 a65e4b d89165
+jade 365259 527578 7ea49c b1cfc0 e4f1d6
+china 807b89 b4aaa9 e4ddd0 f7f3df fffff7
+blue 31455f 456280 6287a1 9abfc9 ddf2ec
 glass 3f647e 6394af 8fc5d7 c5edec f4ffff
-bread 743622 a64c23 d97b31 f4aa48 ffda83
-crumb b36836 d88d45 f3ba6c ffd991 fff2c5
-toast 78371c a95620 d18033 f7b050 ffdd85
-bun b68b69 d9b892 f3dcb6 fff0d5 fffbf1
-rice a36e57 cba383 ecd3b1 fff0d2 fffdf2
-fried 8b3e1b b9601c e89424 fabe46 ffde80
-yolk b54c12 da7312 f69e0d ffca24 fff17b
-cheese b46618 da8b17 fab529 ffdd55 fff19b
-butter d69532 eeb949 ffdb74 ffeb9b fffad6
-cream a17c61 cba88d e9cdb1 fff0d4 fffff2
-milk 927481 c3959b e9c8bb fff1e1 fffffd
-lettuce 305632 467d32 74a836 a5d549 e3f57b
-basil 163f38 206240 38863c 6eb743 bbe562
-leek 37613b 619544 89c74c c2e976 f2ffbb
-olive 465828 6a7e28 9eab2d d2cf4d f5eb8c
-pickle 254634 41783a 6aa144 99ce42 dcf17a
-kelp 172631 233940 315547 497042 779e53
-nori 151724 242130 303345 41505b 60787a
-beef 461e24 682628 903729 b95931 e18d51
-pork 62232d 8e3125 c84b2b e97842 f8ab69
-sausage 5c1e2a 913026 bf3e26 e75f30 fd9b4e
-roast 70311e 99391d c05f20 e68b2d ffc257
-chicken 924426 b66433 d98e4a f5b966 ffdf93
-ham 8b3743 bb4d53 d96661 fa9480 ffc1a2
-salmon 9b3741 c64b3d e97150 ff9c72 ffd2a0
-cod b36c50 d29469 eeb98c ffdeaa fff6da
-tomato 821f30 ac2023 da3220 fa5832 ff9861
-chili 69122c 861322 bd1c17 e73519 ff7629
-carrot b4411d d85913 f77c16 ffab2e ffdb6c
+bread 783729 af5127 e18a3a f8bb59 ffe79b
+crumb b56839 d68e47 efb966 ffda8d fff3c2
+toast 763128 aa5027 d97b34 f5ae4c ffda84
+bun af7453 d59c72 f2c896 ffe3b6 fff4d6
+rice a98071 d9b794 f4dfbc fff4d9 fffef1
+fried 9d4020 c36121 ef9427 ffc750 ffe992
+yolk be4418 e67014 ff9e0b ffd033 fff899
+cheese b7521b da7917 f5a723 ffd55c fff4ac
+butter d6842d eead47 ffda77 fff0ad fffbd9
+cream b08977 d7b198 f6dac0 fff2df fffff8
+milk a37783 d3a5a2 fad6c3 fff2df fffff9
+lettuce 21513c 40803e 80b939 bbdf51 f0fa95
+basil 163e38 1f6445 429747 85c545 cdee78
+leek 326647 639f46 9ad24f d5ef86 f6ffcc
+olive 48532e 6d7f30 a6b437 e2db63 fff1ac
+pickle 24533f 3c8242 75b342 b6db57 eff694
+kelp 162833 1f4745 34654f 609548 a2c962
+nori 1e2331 273542 355052 487266 83a281
+beef 51202b 812e29 b4482a df743a ffac62
+pork 712435 a3362c d95b32 f58949 ffc381
+sausage 66202c 99312a cf4b29 ef713d ffae68
+roast 742a21 ab4221 d76c25 f59d38 ffd26b
+chicken 934223 c3652b e8923f ffc368 ffe7a5
+ham 963548 c85159 e87870 ffa58d ffd6b0
+salmon a83f48 dc5341 f47b54 ffa877 ffe3ad
+cod b86b51 de936b f8c28f ffe2b8 fff8e3
+tomato 862037 b92729 ed4027 ff6736 ffab6a
+chili 771732 aa1925 d82919 f74a1b ff9037
+carrot b83c21 e05a17 ff8219 ffb338 ffe581
 melon 609056 91b865 bcdc8b e7f6b2 fffbdc
-berry 601530 911436 c9253c f64854 ff9390
-blueberry 241944 34245f 51449e 766cca b6b4ff
+berry 771536 a91e3d e13548 ff6460 ffafa0
+blueberry 352151 483075 6259b2 8983dc cac9ff
 peach 9d3858 c5526d e97d91 ffaeb0 ffdad0
-mint 227158 319a70 55c691 87e7ae d2ffcd
-ube 552655 793a83 9a53ab c384d6 f2bcf0
+mint 23685c 31967b 5dc398 a1edb6 e6ffd7
+ube 592c5f 80428e af68bc de9ae2 ffd3f4
 chorus 451c44 742856 a94077 dd66a4 f9acce
-choco 351a23 55242b 783634 99523c c87f58
+choco 391d27 622f30 8d4537 b26b48 e3a369
 bean 45152c 6c1f32 903030 b44c39 de8151
-broth 994823 ba6828 d98b39 eeb252 ffdf87
-stock 70332b 973f23 b95a24 de7c2b ffb654
-red_oil 7c1920 a62312 ce3913 f1601d ff9f34
-curry 75301e 96411b b85a14 e07a18 ffa233
-stew 51222a 722b24 903e24 b75425 e78a3a
+broth a84b28 c7732b e59a42 f9c362 ffe695
+stock 79352c a64925 cd6928 ef9638 ffcc68
+red_oil 8d1a28 b62919 dc4419 ff7426 ffbc51
+curry 8e331c b94e1b d97517 f8a520 ffd15b
+stew 622731 893329 a94c27 d5752e ffb854
 corn b95917 d98419 f6ae1d ffd344 fff184
 pasta ba6b27 da9037 f9b948 ffda73 fff2a3
 pesto 56611f 7f8c23 a2af2f c3d258 f1ee93
 edamame 225444 388144 5fa448 91ca5c d4ee8b
 mushroom 694031 905339 b5794d d9a376 f1c793
-crimson 501337 7b1641 b52543 de3842 f78750
-warped 104047 106064 15877f 1bb7a0 62f0b7
-dragon 271a34 452244 682d4a 984154 db7b68
+crimson 651c40 982040 ca3643 f05943 ff9b57
+warped 164451 166263 248d80 4bb498 9be6ab
+dragon 372039 652744 913747 c55b4d f79969
 honey a64c0c cc7211 e8920f ffbf19 ffe763
 ash 383046 59506b 82768c b1a8a4 e1d3bf
 """
@@ -86,6 +86,96 @@ COLORS = {
 }
 # 每个数字索引材质的明暗色阶，每行对应色块的一行像素。
 GRAIN = {
+    "glaze": [
+        "2233333222222222",
+        "2333222222222222",
+        "3322222222222222",
+        "3222222222222222",
+        "2222222222222222",
+        "2222222222222222",
+        "2222222222222222",
+        "2222222222222222",
+    ],
+    "liquid": [
+        "2222222222222222",
+        "2222333222222222",
+        "2233422222222332",
+        "2332222222222222",
+        "2322222222221222",
+        "2222222222222222",
+        "2222222223322222",
+        "2222222232222222",
+    ],
+    "leaf": [
+        "2122322223321122",
+        "2223222333211223",
+        "2233223442112232",
+        "2332233322223322",
+        "3322332212333221",
+        "2223321123322211",
+        "1233211222221122",
+        "2332122233211223",
+    ],
+    "roast": [
+        "2222233322222211",
+        "2333332222111122",
+        "3344222111222223",
+        "3322211222223333",
+        "2222222333333222",
+        "1122233443222221",
+        "2233333222221112",
+        "3322222211122223",
+    ],
+    "crust": [
+        "1222222233332221",
+        "2223333333333222",
+        "2233443332233322",
+        "2333333222233332",
+        "2333222223333322",
+        "2222221233333221",
+        "1222333333222211",
+        "1122222222221112",
+    ],
+    "crisp": [
+        "2223321223332232",
+        "2334422233221233",
+        "3322223332233322",
+        "2212234322334432",
+        "3332222223322221",
+        "3422233212223322",
+        "2223344322333223",
+        "1233222223442223",
+    ],
+    "fruit": [
+        "2222233322222222",
+        "2223333333222222",
+        "2234433332222222",
+        "2334333222222212",
+        "2333322222222112",
+        "2322222223322222",
+        "2222222234322222",
+        "2222222233222221",
+    ],
+    "sea": [
+        "2223322222222221",
+        "2233222222211112",
+        "2322221111222222",
+        "2221112222222222",
+        "2222222222332222",
+        "2222222233322221",
+        "2222222222211112",
+        "2111222222222222",
+    ],
+    "salmon": [
+        "4332222221244332",
+        "3222222112433222",
+        "2222211224322222",
+        "2221122443222221",
+        "2112244332222112",
+        "1224433222211224",
+        "2443322222122443",
+        "4332222221244332",
+    ],
     "wood": [
         "0033332111222233",
         "1122233333333222",
@@ -179,50 +269,59 @@ def swatch(key, side):
     Returns:
         16×16 像素的 RGB 图像。
     """
+    # 窄面只取中央几列，鱼脂、叶脉和油光要在中央也能读出。
     style = "crumb"
-    if key in ("cedar", "walnut", "clay"):
+    if key in ("cedar", "walnut"):
         style = "wood"
-    if key in ("rice", "fried", "bun"):
+    elif key in ("jade", "china", "blue", "clay", "glass"):
+        style = "glaze"
+    elif key == "rice":
         style = "rice"
-    if key in (
-        "broth",
-        "stock",
-        "red_oil",
-        "curry",
-        "stew",
-        "honey",
-        "glass",
-        "jade",
-        "china",
-        "blue",
-        "milk",
-    ):
+    elif key in ("bread", "bun", "toast", "choco"):
+        style = "crust"
+    elif key == "fried":
+        style = "crisp"
+    elif key in ("broth", "stock", "red_oil", "curry", "stew", "honey", "milk"):
         style = "liquid"
-    if key in ("pasta", "pesto"):
+    elif key in ("pasta", "pesto"):
         style = "noodle"
-    if key in ("lettuce", "basil", "kelp", "leek", "nori", "pickle"):
+    elif key in ("lettuce", "basil", "leek", "pickle", "edamame"):
         style = "leaf"
-    if key in ("ham", "salmon", "pork", "beef", "dragon"):
+    elif key in ("kelp", "nori"):
+        style = "sea"
+    elif key in ("ham", "pork", "cod"):
         style = "flesh"
-    if key == "corn":
-        style = "corn"
+    elif key in ("roast", "chicken", "sausage", "beef", "dragon"):
+        style = "roast"
+    elif key in ("salmon", "corn"):
+        style = key
+    elif key in ("berry", "blueberry", "tomato", "chili", "peach", "yolk", "carrot"):
+        style = "fruit"
     pixels = Image.new("RGB", (16, 16))
     for y in range(16):
         for x in range(16):
-            v = int(GRAIN[style][y % 8][(x + (5 if y >= 8 else 0)) % 16])
+            # 上下半幅错开纹理，鱼肉保留连续斜纹。
+            shift = 0 if y < 8 else (2 if style == "salmon" else 5)
+            v = int(GRAIN[style][y % 8][(x + shift) % 16])
             if side:
-                if y in (0, 1):
+                # 薄片仅采样底部两行，保留一行本色，最深阴影只落在局部。
+                if y < 2:
                     v += 1
-                if y >= 11:
+                elif y == 15 or (y >= 12 and x > 11):
                     v -= 1
-                if y >= 15:
-                    v -= 1
+                if style == "wood" and y >= 12:
+                    # 木盘侧边压低横纹反差，避免层叠的盘沿抢过主菜。
+                    v = 1 + int(y < 15 and (x < 10 or v >= 3))
                 if key == "glass" and x in (2, 3, 12):
                     v += 2
+            elif style == "glaze":
+                # 盘心留白，釉色只在边角转折。
+                v = 2 + int(x + y < 8) - int(x + y > 26)
             elif style not in ("liquid", "wood"):
-                if x + y < 6:
+                # 小块切面也能取到左上亮部，避免沿四周描边。
+                if x + y < 9 and v == 2:
                     v += 1
-                if x + y >= 25:
+                elif x + y >= 23:
                     v -= 1
             pixels.putpixel((x, y), COLORS[key][min(4, max(0, v))])
     return pixels
