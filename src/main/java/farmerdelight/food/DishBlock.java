@@ -30,7 +30,7 @@ public final class DishBlock extends HorizontalFacingBlock {
 
     private final int width;
     private final int height;
-    private final int depth;
+    private final int depth; 
     private final VoxelShape northSouth;
     private final VoxelShape eastWest;
 
