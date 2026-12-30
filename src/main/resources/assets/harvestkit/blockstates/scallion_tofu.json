@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "harvestkit:block/scallion_tofu",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "harvestkit:block/scallion_tofu",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "harvestkit:block/scallion_tofu",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "harvestkit:block/scallion_tofu",
+      "y": 270
+    }
+  }
+}

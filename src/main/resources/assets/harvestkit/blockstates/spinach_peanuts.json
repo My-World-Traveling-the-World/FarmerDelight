@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "harvestkit:block/spinach_peanuts",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "harvestkit:block/spinach_peanuts",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "harvestkit:block/spinach_peanuts",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "harvestkit:block/spinach_peanuts",
+      "y": 270
+    }
+  }
+}

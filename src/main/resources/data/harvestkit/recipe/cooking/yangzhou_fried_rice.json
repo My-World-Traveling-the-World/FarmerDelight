@@ -1,0 +1,30 @@
+{
+  "type": "farmersdelight:cooking",
+  "recipe_book_tab": "meals",
+  "ingredients": [
+    {
+      "item": "farmersdelight:rice"
+    },
+    {
+      "item": "minecraft:egg"
+    },
+    {
+      "item": "minecraft:carrot"
+    },
+    {
+      "item": "harvestkit:pea"
+    },
+    {
+      "item": "farmersdelight:bacon"
+    },
+    {
+      "item": "harvestkit:cooking_oil"
+    }
+  ],
+  "cookingtime": 200,
+  "experience": 1.0,
+  "result": {
+    "id": "harvestkit:yangzhou_fried_rice",
+    "count": 1
+  }
+}

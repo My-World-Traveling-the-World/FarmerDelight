@@ -63,7 +63,7 @@ final class BarrelRenderer {
     private static final int AMBER = 0xffe77b20;
 
     /**
-     * 为储酒刻度、瓶内酒液和龙头酒流选择同一款酒的主色。
+     * 为瓶内酒液和龙头酒流选择同一款酒的主色。
      *
      * @param drink 已灌装的酒或桶内散酒，允许空栈，不能为 null
      * @return 不透明的 ARGB 颜色，空桶和外部饮品采用默认琥珀色
@@ -72,7 +72,7 @@ final class BarrelRenderer {
         var id = Registries.ITEM.getId(drink.getItem());
         // 不按路径误认其他命名空间下的同名饮品。
         if (!id.getNamespace().equals(ModIdentifier.NAMESPACE)) return AMBER;
-        // 按酒体归类，深色酒取瓶图的受光色，保证铭牌在阴影下仍可读。
+        // 按酒体归类，深色酒取瓶图的受光色，保证酒液在阴影下仍可读。
         return switch (id.getPath()) {
             case "grape_wine" -> 0xffb64688;
             case "rose_grape_wine", "orchard_wine" -> 0xfffb7388;
@@ -129,7 +129,7 @@ final class BarrelRenderer {
     }
 
     /**
-     * 在朝向已校正的局部坐标中绘制液位、托盘和灌装动画。
+     * 在朝向已校正的局部坐标中绘制托盘和灌装动画。
      *
      * @param barrel 当前操作的桶实体，不能为 null
      * @param delta 当前游戏刻内的插值比例，范围为 0 到 1
@@ -139,7 +139,6 @@ final class BarrelRenderer {
         matrices.scale(1 / 16f, 1 / 16f, 1 / 16f);
         // 以 1/16 格为单位移到前一格，再按龙头中心向内偏移 1.75 个单位。
         matrices.translate(8, 0, -16 + 1.75f);
-        gauge(barrel.wine().getCount(), new Tile(color(barrel.wine())));
         fittings();
         tray();
         if (!barrel.bottle().isEmpty()) {
@@ -237,8 +236,6 @@ final class BarrelRenderer {
     /** 出酒口高度，单位为 1/16 格，增大时外露酒流更长。 */
     private static final float SPOUT = 11.5f;
 
-    /** 空余容量的暗色刻度。 */
-    private static final Tile UNLIT = new Tile(0xff77604b);
     /** 半透明玻璃底色。 */
     private static final Tile GLASS = new Tile(0xab88bdd4);
     /** 玻璃阴影色。 */
@@ -247,14 +244,6 @@ final class BarrelRenderer {
     private static final Tile LIGHT_GLASS = new Tile(0xe1c0e7f3);
     /** 瓶塞侧面颜色。 */
     private static final Tile STOPPER = new Tile(0xffa45d32);
-
-    private void gauge(int amount, Tile lit) {
-        for (int i = 0; i < PreservingBlockEntity.CAPACITY; i++) {
-            float left = -4.9f + (i % 6) * 1.68f;
-            float bottom = 30.25f + (i / 6) * 2;
-            wall(left, 1.68f, left + 1.36f, 1.68f, bottom, bottom + 1.5f, i < amount ? lit : UNLIT);
-        }
-    }
 
     // 只绘制台阶露出的矩形环，避免相邻玻璃层共面。
     private void rim(float y, float x, float z, float innerX, float innerZ, Tile tile, boolean up) {

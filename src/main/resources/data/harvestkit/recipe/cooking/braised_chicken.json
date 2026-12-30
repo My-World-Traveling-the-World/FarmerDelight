@@ -1,0 +1,27 @@
+{
+  "type": "farmersdelight:cooking",
+  "recipe_book_tab": "meals",
+  "ingredients": [
+    {
+      "item": "farmersdelight:chicken_cuts"
+    },
+    {
+      "item": "minecraft:potato"
+    },
+    {
+      "item": "minecraft:brown_mushroom"
+    },
+    {
+      "item": "harvestkit:bell_pepper"
+    },
+    {
+      "item": "harvestkit:soy_sauce"
+    }
+  ],
+  "cookingtime": 300,
+  "experience": 1.0,
+  "result": {
+    "id": "harvestkit:braised_chicken",
+    "count": 1
+  }
+}

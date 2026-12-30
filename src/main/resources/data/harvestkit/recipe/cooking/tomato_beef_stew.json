@@ -1,0 +1,24 @@
+{
+  "type": "farmersdelight:cooking",
+  "recipe_book_tab": "meals",
+  "ingredients": [
+    {
+      "item": "minecraft:beef"
+    },
+    {
+      "item": "farmersdelight:tomato"
+    },
+    {
+      "item": "farmersdelight:onion"
+    },
+    {
+      "item": "harvestkit:ginger"
+    }
+  ],
+  "cookingtime": 300,
+  "experience": 1.0,
+  "result": {
+    "id": "harvestkit:tomato_beef_stew",
+    "count": 1
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "harvestkit:tofu"
+    },
+    {
+      "item": "harvestkit:chives"
+    },
+    {
+      "item": "harvestkit:sea_salt"
+    },
+    {
+      "item": "minecraft:bowl"
+    }
+  ],
+  "result": {
+    "id": "harvestkit:scallion_tofu",
+    "count": 1
+  }
+}

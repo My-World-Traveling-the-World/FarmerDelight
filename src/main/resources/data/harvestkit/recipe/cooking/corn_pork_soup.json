@@ -1,0 +1,24 @@
+{
+  "type": "farmersdelight:cooking",
+  "recipe_book_tab": "meals",
+  "ingredients": [
+    {
+      "item": "harvestkit:corn"
+    },
+    {
+      "item": "minecraft:porkchop"
+    },
+    {
+      "item": "minecraft:carrot"
+    },
+    {
+      "item": "harvestkit:ginger"
+    }
+  ],
+  "cookingtime": 300,
+  "experience": 1.0,
+  "result": {
+    "id": "harvestkit:corn_pork_soup",
+    "count": 1
+  }
+}

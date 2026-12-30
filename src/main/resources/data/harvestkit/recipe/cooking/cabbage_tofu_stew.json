@@ -1,0 +1,24 @@
+{
+  "type": "farmersdelight:cooking",
+  "recipe_book_tab": "meals",
+  "ingredients": [
+    {
+      "item": "harvestkit:chinese_cabbage"
+    },
+    {
+      "item": "harvestkit:tofu"
+    },
+    {
+      "item": "harvestkit:ginger"
+    },
+    {
+      "item": "harvestkit:sea_salt"
+    }
+  ],
+  "cookingtime": 240,
+  "experience": 1.0,
+  "result": {
+    "id": "harvestkit:cabbage_tofu_stew",
+    "count": 1
+  }
+}

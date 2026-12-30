@@ -1,0 +1,24 @@
+{
+  "type": "farmersdelight:cooking",
+  "recipe_book_tab": "meals",
+  "ingredients": [
+    {
+      "item": "minecraft:beef"
+    },
+    {
+      "item": "minecraft:potato"
+    },
+    {
+      "item": "minecraft:carrot"
+    },
+    {
+      "item": "harvestkit:soy_sauce"
+    }
+  ],
+  "cookingtime": 300,
+  "experience": 1.0,
+  "result": {
+    "id": "harvestkit:potato_beef_stew",
+    "count": 1
+  }
+}

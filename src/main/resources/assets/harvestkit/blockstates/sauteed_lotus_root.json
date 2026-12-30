@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "harvestkit:block/sauteed_lotus_root",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "harvestkit:block/sauteed_lotus_root",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "harvestkit:block/sauteed_lotus_root",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "harvestkit:block/sauteed_lotus_root",
+      "y": 270
+    }
+  }
+}

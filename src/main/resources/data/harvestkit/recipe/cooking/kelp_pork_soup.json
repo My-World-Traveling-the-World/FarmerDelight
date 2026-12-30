@@ -1,0 +1,24 @@
+{
+  "type": "farmersdelight:cooking",
+  "recipe_book_tab": "meals",
+  "ingredients": [
+    {
+      "item": "minecraft:dried_kelp"
+    },
+    {
+      "item": "minecraft:porkchop"
+    },
+    {
+      "item": "harvestkit:ginger"
+    },
+    {
+      "item": "harvestkit:sea_salt"
+    }
+  ],
+  "cookingtime": 300,
+  "experience": 1.0,
+  "result": {
+    "id": "harvestkit:kelp_pork_soup",
+    "count": 1
+  }
+}

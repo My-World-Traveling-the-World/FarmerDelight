@@ -1,0 +1,21 @@
+{
+  "type": "farmersdelight:cooking",
+  "recipe_book_tab": "meals",
+  "ingredients": [
+    {
+      "item": "minecraft:pumpkin"
+    },
+    {
+      "item": "harvestkit:millet"
+    },
+    {
+      "item": "minecraft:sugar"
+    }
+  ],
+  "cookingtime": 240,
+  "experience": 1.0,
+  "result": {
+    "id": "harvestkit:pumpkin_millet_congee",
+    "count": 1
+  }
+}

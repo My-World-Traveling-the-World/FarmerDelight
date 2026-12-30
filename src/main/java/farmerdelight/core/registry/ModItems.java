@@ -200,6 +200,12 @@ public final class ModItems {
         bowl("pepper_steak", 11, ModEffects.NOURISHMENT, 14, 5, 14);
         bowl("honey_wings", 10, ModEffects.NOURISHMENT, 14, 5, 14);
 
+        // 豆腐先作为可继续下锅的基础食材登记，家常菜沿用统一的食用与返碗规则。
+        snack("tofu", 3);
+        for (var meal : HomeCookingMenu.all()) {
+            bowl(meal.id(), meal.nutrition(), meal.effect(), meal.width(), meal.height(), meal.depth());
+        }
+
         // 饮品
         drink("golden_milk", 4, ModEffects.COMFORT);
         drink("eggnog", 5, ModEffects.COMFORT);

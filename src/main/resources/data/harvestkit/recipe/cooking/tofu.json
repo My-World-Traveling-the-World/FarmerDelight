@@ -1,0 +1,21 @@
+{
+  "type": "farmersdelight:cooking",
+  "recipe_book_tab": "misc",
+  "ingredients": [
+    {
+      "item": "harvestkit:soybean"
+    },
+    {
+      "item": "harvestkit:soybean"
+    },
+    {
+      "item": "harvestkit:brine"
+    }
+  ],
+  "cookingtime": 200,
+  "experience": 0.5,
+  "result": {
+    "id": "harvestkit:tofu",
+    "count": 2
+  }
+}

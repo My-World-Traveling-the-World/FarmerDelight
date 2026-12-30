@@ -1,0 +1,27 @@
+{
+  "type": "farmersdelight:cooking",
+  "recipe_book_tab": "meals",
+  "ingredients": [
+    {
+      "item": "harvestkit:tofu"
+    },
+    {
+      "item": "harvestkit:bell_pepper"
+    },
+    {
+      "item": "minecraft:brown_mushroom"
+    },
+    {
+      "item": "harvestkit:soy_sauce"
+    },
+    {
+      "item": "harvestkit:cooking_oil"
+    }
+  ],
+  "cookingtime": 200,
+  "experience": 1.0,
+  "result": {
+    "id": "harvestkit:homestyle_tofu",
+    "count": 1
+  }
+}

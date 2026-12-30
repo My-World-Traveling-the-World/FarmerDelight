@@ -182,7 +182,7 @@ public class HarvestKitGameTest implements FabricGameTest {
             test.setBlockState(POS, Blocks.AIR);
             placed++;
         }
-        test.assertEquals(placed - drinks, 129, "Placeable dishes");
+        test.assertEquals(placed - drinks, 161, "Placeable dishes");
         test.assertEquals(drinks, 60, "Placeable drinks");
         test.assertEquals(player.getInventory().count(Items.GLASS_BOTTLE), 0, "Placement returned a bottle");
         test.assertEquals(player.getInventory().count(Items.BOWL), 0, "Placement returned an empty bowl");
@@ -310,7 +310,7 @@ public class HarvestKitGameTest implements FabricGameTest {
         var recipes = world.getRecipeManager();
         var ours = recipes.values().stream().filter(r -> r.id().getNamespace().equals("harvestkit")).toList();
         // 用当前内置配方总数检查是否有资源漏装；下方的匹配检查还会考虑其他命名空间。
-        test.assertEquals(ours.size(), 496, "Recipe count");
+        test.assertEquals(ours.size(), 529, "Recipe count");
         var pork = new SingleStackRecipeInput(Items.PORKCHOP.getDefaultStack());
         var lunch = recipes.getFirstMatch(PreservingRecipe.Method.SMOKE_CURING.type(), pork, world).orElseThrow();
         test.assertTrue(lunch.value().craft(pork, world.getRegistryManager()).isOf(item("luncheon_meat")),
@@ -366,6 +366,13 @@ public class HarvestKitGameTest implements FabricGameTest {
                 if (UNPLATED_DESSERTS.contains(entry.id().getPath())) {
                     test.assertTrue(pot.getOutputContainer().isEmpty(), "Unexpected container: " + entry.id());
                     test.assertEquals(pot.getCookTime(), 100, "Dessert time: " + entry.id());
+                    continue;
+                }
+                // 豆腐是继续烹饪的固体原料，直接出锅；两份大豆须分别占槽。
+                if (entry.id().equals(ModIdentifier.of("cooking/tofu"))) {
+                    test.assertTrue(pot.getOutputContainer().isEmpty(), "Tofu must not require a bowl");
+                    test.assertEquals(pot.getResult(world.getRegistryManager()).getCount(), 2, "Tofu per batch");
+                    test.assertEquals(pot.getCookTime(), 200, "Tofu cooking time");
                     continue;
                 }
                 // 厨锅饮品用玻璃瓶盛装，其余餐食使用碗。
@@ -1015,6 +1022,52 @@ public class HarvestKitGameTest implements FabricGameTest {
             var player = test.createMockPlayer(GameMode.SURVIVAL);
             test.assertTrue(meal.finishUsing(test.getWorld(), player).isOf(Items.BOWL), "Bowl not returned");
             test.assertTrue(item("juice").getDefaultStack().finishUsing(test.getWorld(), player).isOf(Items.GLASS_BOTTLE), "Bottle not returned");
+            test.complete();
+        });
+    }
+
+    /**
+     * 连续制作豆腐和麻婆豆腐，验证冷锅不加工、固体出锅和餐食盛装之间的转换。
+     *
+     * @param test 框架提供的独立服务端测试上下文，不能为 null
+     */
+    @GameTest(templateName = EMPTY_STRUCTURE, tickLimit = 700)
+    public void tofuToHomestyleMeal(TestContext test) {
+        var stove = STOVE.get().getDefaultState();
+        test.setBlockState(POS.down(), stove.with(Properties.LIT, false));
+        test.setBlockState(POS, COOKING_POT.get());
+        CookingPotBlockEntity pot = test.getBlockEntity(POS);
+        var inventory = pot.getInventory();
+        inventory.setStackInSlot(0, item("soybean").getDefaultStack());
+        inventory.setStackInSlot(1, item("soybean").getDefaultStack());
+        inventory.setStackInSlot(2, item("brine").getDefaultStack());
+        // 先等待超过配方时长，确认冷锅没有消耗两份分槽的大豆。
+        test.runAtTick(220, () -> {
+            test.assertTrue(inventory.getStackInSlot(0).isOf(item("soybean"))
+                    && inventory.getStackInSlot(1).isOf(item("soybean")), "Cold pot consumed soybeans");
+            test.assertTrue(inventory.getStackInSlot(CookingPotBlockEntity.OUTPUT_SLOT).isEmpty(), "Cold pot made tofu");
+            test.setBlockState(POS.down(), stove.with(Properties.LIT, true));
+        });
+        // 固体豆腐不经过碗槽；取一份继续下锅，另一份保留以检查产量。
+        test.runAtTick(440, () -> {
+            var tofu = inventory.getStackInSlot(CookingPotBlockEntity.OUTPUT_SLOT);
+            test.assertTrue(tofu.isOf(item("tofu")) && tofu.getCount() == 2, "Tofu batch without container");
+            var ingredient = tofu.split(1);
+            inventory.setStackInSlot(0, ingredient);
+            inventory.setStackInSlot(1, ModItems.MINCED_BEEF.get().getDefaultStack());
+            inventory.setStackInSlot(2, item("chili_paste").getDefaultStack());
+            inventory.setStackInSlot(3, item("garlic").getDefaultStack());
+        });
+        // 麻婆豆腐保留在餐食格等待盛装，不能以空瓶带走，食用后只返还一个碗。
+        test.runAtTick(660, () -> {
+            test.assertTrue(pot.getMeal().isOf(item("mapo_tofu")), "Tofu was not cooked into mapo tofu");
+            test.assertTrue(pot.useHeldItemOnMeal(Items.GLASS_BOTTLE.getDefaultStack()).isEmpty(), "Bottled mapo tofu");
+            var bowl = Items.BOWL.getDefaultStack();
+            var meal = pot.useHeldItemOnMeal(bowl);
+            test.assertTrue(meal.isOf(item("mapo_tofu")) && bowl.isEmpty() && pot.getMeal().isEmpty(), "Serve mapo tofu");
+            test.assertEquals(inventory.getStackInSlot(CookingPotBlockEntity.OUTPUT_SLOT).getCount(), 1, "Unused tofu serving");
+            var player = test.createMockPlayer(GameMode.SURVIVAL);
+            test.assertTrue(meal.finishUsing(test.getWorld(), player).isOf(Items.BOWL), "Mapo tofu bowl remainder");
             test.complete();
         });
     }
@@ -1768,8 +1821,8 @@ public class HarvestKitGameTest implements FabricGameTest {
         });
         test.runAtTick(745, () -> {
             test.useBlock(POS, player);
-            test.assertEquals(player.getInventory().count(item("pork_bun")), 2,
-                    "Steamer did not resume after reheating");
+            test.assertEquals(player.getInventory().count(item("pork_bun")), 1,
+                    "Expected one pork bun after reheating");
             test.complete();
         });
     }

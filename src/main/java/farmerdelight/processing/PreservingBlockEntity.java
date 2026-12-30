@@ -486,8 +486,10 @@ public final class PreservingBlockEntity extends BlockEntity {
                         finished ? 4 : 2, 0.13, 0.02, 0.01, 0);
             }
         } else {
-            world.playSound(null, pos, finished ? SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME
-                    : SoundEvents.ITEM_BUCKET_FILL_POWDER_SNOW, SoundCategory.BLOCKS, 0.52F, pitch);
+            // 冰桶只在搅拌时发声，完成时用雪花粒子提示。
+            if (!finished) {
+                world.playSound(null, pos, SoundEvents.ITEM_BUCKET_FILL_POWDER_SNOW, SoundCategory.BLOCKS, 0.52F, pitch);
+            }
             world.spawnParticles(ParticleTypes.SNOWFLAKE, x, y + 0.94, z,
                     finished ? 14 : 6, 0.24, 0.08, 0.24, 0.035);
             world.spawnParticles(ParticleTypes.CLOUD, x, y + 0.82, z, 2, 0.18, 0.02, 0.18, 0.012);
@@ -530,11 +532,12 @@ public final class PreservingBlockEntity extends BlockEntity {
         }
         // 相同加工阶段也可能有新的食材加入或单个位置完成。
         world.getChunkManager().markForUpdate(pos);
-        // 机械运转与完成时已有专属音效，避免叠加通用提示音。
+        // 自动完工只同步状态，避免风干架上的多份食材接连触发提示音。
+        if (finished) return;
+        // 机械运行时已有专属音效，避免叠加木桶声。
         if (stage != 0 && (getCachedState().isOf(ModBlocks.OIL_PRESS) || getCachedState().isOf(ModBlocks.ICE_CHURN)
                 || getCachedState().isOf(ModBlocks.COFFEE_GRINDER))) return;
-        world.playSound(null, pos, finished ? SoundEvents.BLOCK_NOTE_BLOCK_PLING.value() : SoundEvents.BLOCK_BARREL_CLOSE,
-                SoundCategory.BLOCKS, 0.5F, 1.2F);
+        world.playSound(null, pos, SoundEvents.BLOCK_BARREL_CLOSE, SoundCategory.BLOCKS, 0.5F, 1.2F);
     }
 
     /**
