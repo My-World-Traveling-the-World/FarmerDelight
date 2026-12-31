@@ -1,7 +1,22 @@
 {
   "variants": {
-    "": {
-      "model": "harvestkit:block/wild_raspberry"
-    }
+    "": [
+      {
+        "model": "harvestkit:block/wild_raspberry",
+        "y": 0
+      },
+      {
+        "model": "harvestkit:block/wild_raspberry",
+        "y": 90
+      },
+      {
+        "model": "harvestkit:block/wild_raspberry",
+        "y": 180
+      },
+      {
+        "model": "harvestkit:block/wild_raspberry",
+        "y": 270
+      }
+    ]
   }
 }

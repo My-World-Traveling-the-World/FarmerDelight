@@ -1,7 +1,22 @@
 {
   "variants": {
-    "": {
-      "model": "harvestkit:block/wild_leaf_lettuce"
-    }
+    "": [
+      {
+        "model": "harvestkit:block/wild_leaf_lettuce",
+        "y": 0
+      },
+      {
+        "model": "harvestkit:block/wild_leaf_lettuce",
+        "y": 90
+      },
+      {
+        "model": "harvestkit:block/wild_leaf_lettuce",
+        "y": 180
+      },
+      {
+        "model": "harvestkit:block/wild_leaf_lettuce",
+        "y": 270
+      }
+    ]
   }
 }

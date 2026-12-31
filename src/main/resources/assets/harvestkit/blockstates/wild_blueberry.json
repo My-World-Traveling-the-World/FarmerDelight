@@ -1,7 +1,22 @@
 {
   "variants": {
-    "": {
-      "model": "harvestkit:block/wild_blueberry"
-    }
+    "": [
+      {
+        "model": "harvestkit:block/wild_blueberry",
+        "y": 0
+      },
+      {
+        "model": "harvestkit:block/wild_blueberry",
+        "y": 90
+      },
+      {
+        "model": "harvestkit:block/wild_blueberry",
+        "y": 180
+      },
+      {
+        "model": "harvestkit:block/wild_blueberry",
+        "y": 270
+      }
+    ]
   }
 }

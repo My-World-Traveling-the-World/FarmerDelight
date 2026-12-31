@@ -1,7 +1,22 @@
 {
   "variants": {
-    "": {
-      "model": "harvestkit:block/wild_tea"
-    }
+    "": [
+      {
+        "model": "harvestkit:block/wild_tea",
+        "y": 0
+      },
+      {
+        "model": "harvestkit:block/wild_tea",
+        "y": 90
+      },
+      {
+        "model": "harvestkit:block/wild_tea",
+        "y": 180
+      },
+      {
+        "model": "harvestkit:block/wild_tea",
+        "y": 270
+      }
+    ]
   }
 }

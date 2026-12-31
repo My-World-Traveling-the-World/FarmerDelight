@@ -1,7 +1,22 @@
 {
   "variants": {
-    "": {
-      "model": "harvestkit:block/wild_white_radish"
-    }
+    "": [
+      {
+        "model": "harvestkit:block/wild_white_radish",
+        "y": 0
+      },
+      {
+        "model": "harvestkit:block/wild_white_radish",
+        "y": 90
+      },
+      {
+        "model": "harvestkit:block/wild_white_radish",
+        "y": 180
+      },
+      {
+        "model": "harvestkit:block/wild_white_radish",
+        "y": 270
+      }
+    ]
   }
 }

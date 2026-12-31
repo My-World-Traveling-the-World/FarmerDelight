@@ -1,7 +1,22 @@
 {
   "variants": {
-    "": {
-      "model": "harvestkit:block/wild_cherry_tomato"
-    }
+    "": [
+      {
+        "model": "harvestkit:block/wild_cherry_tomato",
+        "y": 0
+      },
+      {
+        "model": "harvestkit:block/wild_cherry_tomato",
+        "y": 90
+      },
+      {
+        "model": "harvestkit:block/wild_cherry_tomato",
+        "y": 180
+      },
+      {
+        "model": "harvestkit:block/wild_cherry_tomato",
+        "y": 270
+      }
+    ]
   }
 }

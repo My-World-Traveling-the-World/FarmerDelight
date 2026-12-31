@@ -1,7 +1,22 @@
 {
   "variants": {
-    "": {
-      "model": "harvestkit:block/wild_peanut"
-    }
+    "": [
+      {
+        "model": "harvestkit:block/wild_peanut",
+        "y": 0
+      },
+      {
+        "model": "harvestkit:block/wild_peanut",
+        "y": 90
+      },
+      {
+        "model": "harvestkit:block/wild_peanut",
+        "y": 180
+      },
+      {
+        "model": "harvestkit:block/wild_peanut",
+        "y": 270
+      }
+    ]
   }
 }

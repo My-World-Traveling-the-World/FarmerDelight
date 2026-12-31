@@ -1,7 +1,22 @@
 {
   "variants": {
-    "": {
-      "model": "harvestkit:block/wild_celery"
-    }
+    "": [
+      {
+        "model": "harvestkit:block/wild_celery",
+        "y": 0
+      },
+      {
+        "model": "harvestkit:block/wild_celery",
+        "y": 90
+      },
+      {
+        "model": "harvestkit:block/wild_celery",
+        "y": 180
+      },
+      {
+        "model": "harvestkit:block/wild_celery",
+        "y": 270
+      }
+    ]
   }
 }

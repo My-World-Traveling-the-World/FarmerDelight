@@ -31,7 +31,7 @@ public final class HarvestKitClient implements ClientModInitializer {
     /** 在公共注册完成后为植株和风干架指定镂空渲染层，并标明可摆放的食物与食材加工配方。 */
     @Override
     public void onInitializeClient() {
-        // 耕地作物的镂空叶片和野生植株的交叉贴图都需要裁去透明像素。
+        // 耕地作物和野生植株的双面叶片都需要裁去透明像素，才能保留叶缘与叶片间的空隙。
         for (CropDefinition crop : ModCrops.all()) {
             BlockRenderLayerMap.INSTANCE.putBlock(crop.block(), RenderLayer.getCutout());
             BlockRenderLayerMap.INSTANCE.putBlock(crop.wild(), RenderLayer.getCutout());

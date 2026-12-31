@@ -1,7 +1,22 @@
 {
   "variants": {
-    "": {
-      "model": "harvestkit:block/wild_cowpea"
-    }
+    "": [
+      {
+        "model": "harvestkit:block/wild_cowpea",
+        "y": 0
+      },
+      {
+        "model": "harvestkit:block/wild_cowpea",
+        "y": 90
+      },
+      {
+        "model": "harvestkit:block/wild_cowpea",
+        "y": 180
+      },
+      {
+        "model": "harvestkit:block/wild_cowpea",
+        "y": 270
+      }
+    ]
   }
 }

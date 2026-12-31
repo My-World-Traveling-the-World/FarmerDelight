@@ -1,7 +1,22 @@
 {
   "variants": {
-    "": {
-      "model": "harvestkit:block/wild_ube"
-    }
+    "": [
+      {
+        "model": "harvestkit:block/wild_ube",
+        "y": 0
+      },
+      {
+        "model": "harvestkit:block/wild_ube",
+        "y": 90
+      },
+      {
+        "model": "harvestkit:block/wild_ube",
+        "y": 180
+      },
+      {
+        "model": "harvestkit:block/wild_ube",
+        "y": 270
+      }
+    ]
   }
 }

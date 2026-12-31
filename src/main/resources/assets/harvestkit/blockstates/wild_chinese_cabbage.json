@@ -1,7 +1,22 @@
 {
   "variants": {
-    "": {
-      "model": "harvestkit:block/wild_chinese_cabbage"
-    }
+    "": [
+      {
+        "model": "harvestkit:block/wild_chinese_cabbage",
+        "y": 0
+      },
+      {
+        "model": "harvestkit:block/wild_chinese_cabbage",
+        "y": 90
+      },
+      {
+        "model": "harvestkit:block/wild_chinese_cabbage",
+        "y": 180
+      },
+      {
+        "model": "harvestkit:block/wild_chinese_cabbage",
+        "y": 270
+      }
+    ]
   }
 }

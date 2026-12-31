@@ -1,7 +1,22 @@
 {
   "variants": {
-    "": {
-      "model": "harvestkit:block/wild_cinnamon"
-    }
+    "": [
+      {
+        "model": "harvestkit:block/wild_cinnamon",
+        "y": 0
+      },
+      {
+        "model": "harvestkit:block/wild_cinnamon",
+        "y": 90
+      },
+      {
+        "model": "harvestkit:block/wild_cinnamon",
+        "y": 180
+      },
+      {
+        "model": "harvestkit:block/wild_cinnamon",
+        "y": 270
+      }
+    ]
   }
 }

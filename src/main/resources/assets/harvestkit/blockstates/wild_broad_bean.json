@@ -1,7 +1,22 @@
 {
   "variants": {
-    "": {
-      "model": "harvestkit:block/wild_broad_bean"
-    }
+    "": [
+      {
+        "model": "harvestkit:block/wild_broad_bean",
+        "y": 0
+      },
+      {
+        "model": "harvestkit:block/wild_broad_bean",
+        "y": 90
+      },
+      {
+        "model": "harvestkit:block/wild_broad_bean",
+        "y": 180
+      },
+      {
+        "model": "harvestkit:block/wild_broad_bean",
+        "y": 270
+      }
+    ]
   }
 }

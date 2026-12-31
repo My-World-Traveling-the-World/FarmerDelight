@@ -19,5 +19,5 @@ skills/
 hs_err_pid*
 建模/
 
-# 家常菜资源生成器的 Python 缓存
-scripts/__pycache__/
+# 资源生成器的 Python 缓存
+scripts/**/__pycache__/

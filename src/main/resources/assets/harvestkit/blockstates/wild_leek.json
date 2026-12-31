@@ -1,7 +1,22 @@
 {
   "variants": {
-    "": {
-      "model": "harvestkit:block/wild_leek"
-    }
+    "": [
+      {
+        "model": "harvestkit:block/wild_leek",
+        "y": 0
+      },
+      {
+        "model": "harvestkit:block/wild_leek",
+        "y": 90
+      },
+      {
+        "model": "harvestkit:block/wild_leek",
+        "y": 180
+      },
+      {
+        "model": "harvestkit:block/wild_leek",
+        "y": 270
+      }
+    ]
   }
 }

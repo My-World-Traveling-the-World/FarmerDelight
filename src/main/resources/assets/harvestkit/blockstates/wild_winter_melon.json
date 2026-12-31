@@ -1,7 +1,22 @@
 {
   "variants": {
-    "": {
-      "model": "harvestkit:block/wild_winter_melon"
-    }
+    "": [
+      {
+        "model": "harvestkit:block/wild_winter_melon",
+        "y": 0
+      },
+      {
+        "model": "harvestkit:block/wild_winter_melon",
+        "y": 90
+      },
+      {
+        "model": "harvestkit:block/wild_winter_melon",
+        "y": 180
+      },
+      {
+        "model": "harvestkit:block/wild_winter_melon",
+        "y": 270
+      }
+    ]
   }
 }
